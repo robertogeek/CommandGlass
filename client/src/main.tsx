@@ -15,6 +15,7 @@ import { AlertCenter } from './components/AlertCenter.tsx';
 import { LangProvider } from './lang.tsx';
 import { LiveProvider } from './live.tsx';
 import { startClientLog } from './clientLog.ts';
+import { ThemeProvider } from './theme.tsx';
 
 // Navegador, pantalla y errores de la interfaz al registro del PC (para el informe de diagnóstico).
 startClientLog('tablet');
@@ -23,12 +24,14 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* El idioma va por fuera: al cambiarlo se reabre la conexión en directo y llegan los textos del servidor ya traducidos. */}
     <LangProvider>
-      <LiveProvider>
-        <App />
-        <ContractToast />
-        <AlertCenter />
-        <InstallGuide />
-      </LiveProvider>
+      <ThemeProvider>
+        <LiveProvider>
+          <App />
+          <ContractToast />
+          <AlertCenter />
+          <InstallGuide />
+        </LiveProvider>
+      </ThemeProvider>
     </LangProvider>
   </StrictMode>,
 );

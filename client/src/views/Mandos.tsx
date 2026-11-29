@@ -3,7 +3,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import logo from '../assets/space-cowboys.png';
+import { ThemeLogo } from '../theme.tsx';
 import { hhmm } from '../format.ts';
 import { tr, useLang } from '../lang.tsx';
 import { getJson, useLive } from '../live.tsx';
@@ -288,7 +288,7 @@ export function Mandos({ onExit }: { onExit: () => void }) {
         <header className="mx-head">
           <button type="button" className="mx-back" onClick={onExit} aria-label={t('Volver a las secciones de CommandGlass', 'Back to the CommandGlass sections')}>
             <ChevronLeft size={18} aria-hidden />
-            <img src={logo} alt="" width={40} height={34} />
+            <ThemeLogo width={40} height={34} decorative />
             <span>CommandGlass</span>
           </button>
           <div className="mx-tabs" role="tablist" aria-label={t('Modo', 'Mode')}>
@@ -337,7 +337,7 @@ export function Mandos({ onExit }: { onExit: () => void }) {
 
         <footer className="mx-dock" aria-label={t('Siempre a mano', 'Always at hand')}>
           {DOCK_LEFT.map((btn, i) => <Pad key={`dl${i}`} btn={btn} className="dock" />)}
-          <div className="mx-dock-emblem" aria-hidden><img src={logo} alt="" width={62} height={53} /></div>
+          <div className="mx-dock-emblem" aria-hidden><ThemeLogo width={62} height={53} decorative /></div>
           {DOCK_RIGHT.map((btn, i) => <Pad key={`dr${i}`} btn={btn} className="dock" />)}
           <button type="button" className={`mx-cover ${downed ? 'alert' : ''}`} onClick={() => setOverlay('emergency')} aria-label={t('Emergencia: levantar la tapa', 'Emergency: lift the cover')}>
             <Lock size={18} strokeWidth={1.7} aria-hidden />

@@ -1,0 +1,145 @@
+/* Color tokens only: upstream owns layout, typography, spacing and shapes. */
+:root {
+  --frame: #060a10;
+  --frame-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='%234db0ff' fill-opacity='0.06'/%3E%3C/svg%3E");
+  --well: #070c12;
+  --key-bg: #060b11;
+  --pad-well: #070b11;
+  --pad-top: #101b27;
+  --pad-bottom: #0a131b;
+  --pad-text: #dce7ef;
+  --pad-border: #1d2b39;
+  --input-rgb: 3, 7, 11;
+  --void-rgb: 4, 7, 11;
+  --hull-rgb: 10, 17, 25;
+  --hull-2-rgb: 13, 22, 33;
+  --pad-rgb: 16, 27, 39;
+  --ambient-rgb: 40, 110, 190;
+  --grid-rgb: 130, 170, 205;
+  --cell-rgb: 120, 165, 210;
+  --accent-rgb: 77, 176, 255;
+  --map-disc: #1b3247;
+  --instrument-muted: #71859a;
+}
+
+:root[data-theme="Anvil"] {
+  --void: #03110f;
+  --hull: #0b2521;
+  --hull-2: #10332d;
+  --hull-solid: #0b2521;
+  --seam: #16483d;
+  --seam-hi: #2b7764;
+  --line: rgba(116, 207, 178, 0.14);
+  --cell: rgba(116, 207, 178, 0.045);
+  --cell-hi: rgba(116, 207, 178, 0.09);
+  --frame: #061a17;
+  --frame-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='%2354f3c2' fill-opacity='0.06'/%3E%3C/svg%3E");
+  --well: #061c18;
+  --key-bg: #041713;
+  --pad-well: #051b16;
+  --pad-top: #103b30;
+  --pad-bottom: #08271f;
+  --pad-text: #d1f5e8;
+  --pad-border: #205647;
+  --input-rgb: 3, 19, 15;
+  --void-rgb: 3, 17, 15;
+  --hull-rgb: 11, 37, 33;
+  --hull-2-rgb: 16, 51, 45;
+  --pad-rgb: 16, 59, 48;
+  --ambient-rgb: 42, 191, 147;
+  --grid-rgb: 116, 207, 178;
+  --cell-rgb: 116, 207, 178;
+  --map-disc: #154d3e;
+  --instrument-muted: #83ad9f;
+  --frost: #dcfff1;
+  --text: #c5e5db;
+  --muted: #8bb5a8;
+  --faint: #638d80;
+  --accent: #54f3c2;
+  --accent-rgb: 84, 243, 194;
+}
+
+:root[data-theme="Grey"] {
+  --void: #080c04;
+  --hull: #141d0b;
+  --hull-2: #1c2810;
+  --hull-solid: #141d0b;
+  --seam: #33451d;
+  --seam-hi: #5d7935;
+  --line: rgba(180, 209, 124, 0.14);
+  --cell: rgba(180, 209, 124, 0.045);
+  --cell-hi: rgba(180, 209, 124, 0.09);
+  --frame: #0b1006;
+  --frame-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23a8df58' fill-opacity='0.06'/%3E%3C/svg%3E");
+  --well: #0c1306;
+  --key-bg: #0a1005;
+  --pad-well: #0c1206;
+  --pad-top: #233314;
+  --pad-bottom: #17220c;
+  --pad-text: #e4f2c9;
+  --pad-border: #3e5424;
+  --input-rgb: 7, 12, 3;
+  --void-rgb: 8, 12, 4;
+  --hull-rgb: 20, 29, 11;
+  --hull-2-rgb: 28, 40, 16;
+  --pad-rgb: 35, 51, 20;
+  --ambient-rgb: 132, 185, 57;
+  --grid-rgb: 180, 209, 124;
+  --cell-rgb: 180, 209, 124;
+  --map-disc: #344a1d;
+  --instrument-muted: #a1b67d;
+  --frost: #eff9dc;
+  --text: #d6e4bd;
+  --muted: #a5b78a;
+  --faint: #788a5c;
+  --accent: #a8df58;
+  --accent-rgb: 168, 223, 88;
+}
+
+:root[data-theme="Drake"] {
+  --void: #100c07;
+  --hull: #241b10;
+  --hull-2: #302416;
+  --hull-solid: #241b10;
+  --seam: #4b3821;
+  --seam-hi: #806039;
+  --line: rgba(219, 176, 116, 0.14);
+  --cell: rgba(219, 176, 116, 0.045);
+  --cell-hi: rgba(219, 176, 116, 0.09);
+  --frame: #171008;
+  --frame-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23efb35f' fill-opacity='0.06'/%3E%3C/svg%3E");
+  --well: #191109;
+  --key-bg: #140e07;
+  --pad-well: #181108;
+  --pad-top: #3b2b17;
+  --pad-bottom: #291c0e;
+  --pad-text: #f5e1bd;
+  --pad-border: #594025;
+  --input-rgb: 15, 10, 5;
+  --void-rgb: 16, 12, 7;
+  --hull-rgb: 36, 27, 16;
+  --hull-2-rgb: 48, 36, 22;
+  --pad-rgb: 59, 43, 23;
+  --ambient-rgb: 193, 125, 48;
+  --grid-rgb: 219, 176, 116;
+  --cell-rgb: 219, 176, 116;
+  --map-disc: #50391c;
+  --instrument-muted: #b79a70;
+  --frost: #fff0d7;
+  --text: #ead7b8;
+  --muted: #bea481;
+  --faint: #907655;
+  --accent: #efb35f;
+  --accent-rgb: 239, 179, 95;
+}
+
+:root[data-theme] {
+  --accent-dim: rgba(var(--accent-rgb), 0.12);
+  --accent-edge: rgba(var(--accent-rgb), 0.55);
+  --accent-glow: rgba(var(--accent-rgb), 0.3);
+}
+
+.theme-selector { display: inline-flex; align-items: center; gap: 8px; }
+.theme-selector .select { min-width: 0; }
+/* Keep each existing logo slot's aspect ratio, including responsive widths. */
+img.org-logo.theme-logo { aspect-ratio: 60 / 51; object-fit: contain; filter: brightness(0) invert(1); }

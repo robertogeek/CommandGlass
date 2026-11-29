@@ -29,6 +29,7 @@ import { hostileNames } from '../store/contacts.ts';
 import { localizeEvent, type Store, type StoredEvent } from '../store/db.ts';
 import { shardInfo } from '../parser/names.ts';
 import type { LiveState } from '../state/reducer.ts';
+import { automaticTheme, isThemePreference, type Theme, type ThemePreference } from '../../../shared/theme.ts';
 import { NetworkChoice } from '../netcheck/choice.ts';
 import { handleNetworkApi } from '../netcheck/routes.ts';
 
@@ -98,6 +99,9 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
   // Idioma de la interfaz guardado; si no hay, el de Windows.
   const saved = getSetting<string>(store, 'lang');
   setLang(saved === 'es' || saved === 'en' ? saved : defaultLang());
+  const savedTheme = getSetting<unknown>(store, 'theme');
+  let themePreference: ThemePreference = isThemePreference(savedTheme) ? savedTheme : 'CommandGlass';
+  let autoTheme: Theme = 'RSI';
 
   tailer.on('events', (raw: StoredEvent[], state: LiveState) => {
     const events = raw.map(localizeEvent);
@@ -567,6 +571,24 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
 
       if (path === '/api/contacts') {
         return json(res, 200, listContacts(store, tailer.status().sessionId));
+      }
+
+      if (path === '/api/theme') {
+        if (req.method === 'POST') {
+          if (!isLoopback(req)) return json(res, 403, { error: tx('Solo desde este PC', 'Only from this PC') });
+          if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Se esperaba JSON' });
+          const body = (await readJson(req)) as { preference?: unknown } | null;
+          if (!isThemePreference(body?.preference)) return json(res, 400, { error: tx('Tema no válido', 'Invalid theme') });
+          setSetting(store, 'theme', body.preference);
+          themePreference = body.preference;
+        } else if (req.method !== 'GET') {
+          return json(res, 405, { error: 'Usa GET o POST' });
+        }
+        if (themePreference === 'Auto') {
+          telemetry.touch();
+          autoTheme = automaticTheme(telemetry.snapshot(), autoTheme);
+        }
+        return json(res, 200, { preference: themePreference, theme: themePreference === 'Auto' ? autoTheme : themePreference });
       }
 
       if (path === '/api/settings') {

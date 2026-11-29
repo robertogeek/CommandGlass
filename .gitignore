@@ -7,3 +7,5 @@ release/
 *.log
 .DS_Store
 scripts/mode.txt
+client/test-results/
+client/playwright-report/

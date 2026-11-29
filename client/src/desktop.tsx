@@ -8,7 +8,7 @@ import './desktop.css';
 import { Activity, CheckCircle2, Coffee, Copy, Download, ExternalLink, FileDown, FolderOpen, FolderSearch, KeyRound, LifeBuoy, MessagesSquare, Monitor, Power, Radio, RefreshCw, Tablet, TriangleAlert } from 'lucide-react';
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import logo from './assets/space-cowboys.png';
+import { ThemeLogo, ThemeProvider, ThemeSelector } from './theme.tsx';
 import madeByCommunity from './assets/made-by-the-community.png';
 import { hhmm } from './format.ts';
 import { LangProvider, LangSwitch, useLang } from './lang.tsx';
@@ -300,13 +300,14 @@ function Desktop() {
     <div className="desk">
       {info && <WhatsNew version={info.version} />}
       <header className="desk-head">
-        <img className="org-logo" src={logo} alt="Space Cowboys" width={64} height={54} />
+        <ThemeLogo width={64} height={54} />
         <div>
           <h1>CommandGlass</h1>
           <p className="faint">{t('Tu mobiGlas para Star Citizen', 'Your mobiGlas for Star Citizen')}{info ? ` · ${info.version}` : ''}</p>
         </div>
         <div className="desk-head-tools">
           <UpdateNotice />
+          <ThemeSelector />
           <LangSwitch />
           <MadeByCommunity />
         </div>
@@ -741,12 +742,13 @@ function Setup({ info, chooseDir, choosing, dirMsg }: { info: DesktopInfo; choos
   return (
     <div className="desk">
       <header className="desk-head setup">
-        <img className="org-logo" src={logo} alt="Space Cowboys" width={56} height={48} />
+        <ThemeLogo width={56} height={48} />
         <div>
           <h1>CommandGlass</h1>
           <p className="faint">{t('Configuración inicial', 'Initial setup')} · {info.version}</p>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <ThemeSelector />
           <LangSwitch />
           <MadeByCommunity />
         </div>
@@ -856,7 +858,7 @@ function Setup({ info, chooseDir, choosing, dirMsg }: { info: DesktopInfo; choos
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
-      <Desktop />
+      <ThemeProvider><Desktop /></ThemeProvider>
     </LangProvider>
   </StrictMode>,
 );

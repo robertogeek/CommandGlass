@@ -1,7 +1,7 @@
 import { Activity, Archive, Coins, FileCheck, FileText, Gamepad2, MapIcon, MapPin, Radar, Rocket, ScrollText, Server, ShieldAlert, ShieldCheck, Swords, Timer, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Emblem } from './components/Emblem.tsx';
-import logo from './assets/space-cowboys.png';
+import { ThemeLogo } from './theme.tsx';
 import { duration, hhmm } from './format.ts';
 import { LangSwitch, useLang } from './lang.tsx';
 import { useLive } from './live.tsx';
@@ -145,7 +145,7 @@ function TopBar({ title }: { title: string }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <img className="org-logo" src={logo} alt="Space Cowboys" width={60} height={51} />
+        <ThemeLogo width={60} height={51} />
         <span>CommandGlass</span>
       </div>
       <h1 className="title">{title}</h1>
@@ -182,7 +182,7 @@ function StatusBar() {
       />
       <Seg k={t('Nave', 'Ship')} icon={Rocket} v={s ? (s.ship?.name ?? t('A pie', 'On foot')) : '—'} className="opt" />
       <div className="status-emblem" aria-hidden>
-        <img className="org-logo" src={logo} alt="" width={64} height={54} />
+        <ThemeLogo width={64} height={54} decorative />
       </div>
       <Seg k={t('Contratos', 'Contracts')} icon={FileText} v={s ? t(`${s.missions.length} activos`, `${s.missions.length} active`) : '—'} className="opt" />
       <Seg k={s?.endedAt ? t('Última sesión', 'Last session') : t('Sesión', 'Session')} icon={Timer} v={session ?? '—'} />
