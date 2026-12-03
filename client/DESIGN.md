@@ -197,3 +197,30 @@ la especificación de la sesión de telemetría; lo esencial:
   Lienzo: https://claude.ai/artifact/PS255xP7gZVmSgvjgeTZit
 - **Novedades** (`whatsNew.tsx`): un `<dialog>` centrado la primera vez que se abre cada versión, con su sección de
   CHANGELOG.md en el idioma de la app y las gracias a los colaboradores que salen en ella (enlaces a su GitHub).
+
+## Cabina (Corsair Xeneon Edge)
+
+Para la Xeneon Edge (táctil, 2560×720, 14,5", unos 183 ppp). Lienzo del diseño, página «2 · Cabina modular»:
+https://claude.ai/artifact/8r4YqCF8ndBX2dybsCKSHC. Código en `src/edge/` (`Cabina.tsx`, `cabina.css`, clases `cab-`).
+
+- **Solo en la Xeneon Edge.** La app de escritorio la reconoce por el nombre del monitor (`desktop/screens.ts`) y
+  abre la página con `?device=xeneon-edge`; `App` pinta `<Cabina>` si llega esa marca y la ventana está en horizontal
+  (ancho ≥ 3 × alto). Cualquier otra pantalla, aunque sea muy apaisada (32:9), sigue con la interfaz de siempre.
+- **Escala por altura:** todo se dibuja a 720 px de alto y se escala con `zoom = alto de la ventana / 720`, así que
+  Windows al 100, 125 o 150 % se ve igual. Letra y objetivos táctiles más grandes que en el tablet (≥ 60 px).
+- **Sin pestañas arriba** (en la pantalla real la barra la hace aún más estrecha). Columna izquierda: emblema, hora y
+  foco del juego, **situación**, dónde estás, línea de avisos de los botones, **Editar módulos** y la tapa de
+  emergencia (la misma hoja que Mandos). Las secciones salen del borde izquierdo y la bitácora del derecho, en paneles
+  que se cierran tocando fuera; Mandos completo se abre desde Secciones.
+- **Situación:** a pie, en tierra, en vuelo, combate, torreta, tripulante, minería y chatarreo. Automática con
+  telemetría: el puesto manda sobre la nave (bloque `turret` presente o artillero → torreta; tripulante →
+  tripulante), luego combate (luces HIT o MISL en alerta, y 30 s más), luego aterrizada o en vuelo. Sin telemetría,
+  el Game.log solo distingue nave o a pie. Se puede anclar a mano. **Solo cambia lo que se ve: nunca pulsa nada.**
+- **Módulos** (S 280, M 420, L 560 px de ancho, en fila con scroll horizontal): mezclan datos de la telemetría con
+  botones de Mandos (`Pad`: nombre oficial, «mientras pulses», tapa 1,5 s en los delicados). El estado bajo un botón
+  sale de la telemetría (energía, tren, VTOL, contramedidas), nunca de un interruptor inventado. Cada situación
+  guarda sus módulos y su orden en `localStorage` (`cg-cabina`).
+- **Casco** (Game.log): puesto, colgado del cinturón, en la mano o guardado; rojo y aviso en «Dónde estás» si la
+  atmósfera no es respirable y no está en la cabeza.
+- **Nombres:** nave con su nombre oficial del catálogo (si no lo hay, la clase tal cual) y asiento con su nombre
+  interno del juego, en monoespaciada.

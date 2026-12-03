@@ -2,7 +2,7 @@ import {
   Check, ChevronLeft, Crosshair, Keyboard, Lock, MessageSquare, Pickaxe, Rocket, Search, Target, User, Wrench, X,
   type LucideIcon,
 } from 'lucide-react';
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import logo from '../assets/space-cowboys.png';
 import { hhmm } from '../format.ts';
 import { tr, useLang } from '../lang.tsx';
@@ -23,7 +23,7 @@ type Bi = { es: string; en: string };
 type Tone = 'accent' | 'green' | 'red' | 'amber' | 'violet';
 type ModeId = 'nave' | 'combate' | 'pie' | 'mineria' | 'chatarreo' | 'social';
 
-interface Btn {
+export interface Btn {
   /** Acción del juego, "mapa.acción". */
   id: string;
   tone?: Tone;
@@ -51,7 +51,7 @@ interface Mode {
   row: Btn[];
 }
 
-const b = (id: string, o?: Omit<Btn, 'id'>): Btn => ({ id, ...o });
+export const b = (id: string, o?: Omit<Btn, 'id'>): Btn => ({ id, ...o });
 const grid = (title: Bi, cols: number, buttons: Btn[]): Group => ({ kind: 'grid', title, cols, buttons });
 
 const MOVE = 'spaceship_movement.';
@@ -177,17 +177,17 @@ export function cleanLabel(label: string): string {
 
 // ---------------------------------------------------------------- estado compartido
 
-interface Ctx {
+export interface Ctx {
   byId: Map<string, BoundAction>;
   notify: (kind: 'warn' | 'err' | 'ok', text: string) => void;
   openMissing: () => void;
 }
-const MandosCtx = createContext<Ctx>({ byId: new Map(), notify: () => {}, openMissing: () => {} });
+export const MandosCtx = createContext<Ctx>({ byId: new Map(), notify: () => {}, openMissing: () => {} });
 const useMandos = () => useContext(MandosCtx);
 
 type Avail = 'ok' | 'none' | 'mouse' | 'missing';
 
-function availability(a: BoundAction | undefined): Avail {
+export function availability(a: BoundAction | undefined): Avail {
   if (!a) return 'missing';
   if (!a.keys) return 'none';
   if (!a.sendable) return 'mouse';
@@ -226,19 +226,13 @@ function loadSaved(): Saved {
 export function Mandos({ onExit }: { onExit: () => void }) {
   const { snapshot, liveEvents } = useLive();
   const { lang, t } = useLang();
-  const [data, setData] = useState<ControlsResponse | null>(null);
   const [saved, setSaved] = useState<Saved>(loadSaved);
   const [overlay, setOverlay] = useState<'none' | 'emergency' | 'search'>('none');
   const [searchMissing, setSearchMissing] = useState(false);
   const [toast, setToast] = useState<{ kind: 'warn' | 'err' | 'ok'; text: string } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const focus = useFocus();
-
-  useEffect(() => {
-    getJson<ControlsResponse>('/api/controls').then(setData).catch(() =>
-      setData({ available: false, error: tr('No se ha podido cargar la lista de controles.', "Couldn't load the list of controls."), catalog: null }),
-    );
-  }, [lang]);
+  const data = useControls(lang, focus.controls);
 
   const byId = useMemo(() => {
     const m = new Map<string, BoundAction>();
@@ -356,7 +350,7 @@ export function Mandos({ onExit }: { onExit: () => void }) {
  * Acciones de modo «mantener» del juego: se envían mientras el dedo está encima.
  * Acciones delicadas: mantener 1,5 s para confirmar; si se suelta antes, no se envía nada.
  */
-function Pad({ btn, className = '', children, style, label: labelOverride }: { btn: Btn; className?: string; children?: ReactNode; style?: CSSProperties; label?: string }) {
+export function Pad({ btn, className = '', children, style, label: labelOverride }: { btn: Btn; className?: string; children?: ReactNode; style?: CSSProperties; label?: string }) {
   const { byId, notify } = useMandos();
   const { t } = useLang();
   const [phase, setPhase] = useState<'idle' | 'busy' | 'ok' | 'err' | 'holding' | 'arming'>('idle');
@@ -654,7 +648,7 @@ function InviteLabel({ id }: { id: string }) {
 
 // ---------------------------------------------------------------- emergencia y búsqueda
 
-function EmergencySheet({ onClose }: { onClose: () => void }) {
+export function EmergencySheet({ onClose }: { onClose: () => void }) {
   const { t } = useLang();
   return (
     <div className="mx-overlay">
@@ -755,13 +749,41 @@ function SearchSheet({ missingOnly, setMissingOnly, onClose }: { missingOnly: bo
 
 // ---------------------------------------------------------------- foco del juego
 
-interface Focus {
+export interface Focus {
   focused: boolean | null;
   foreground: string | null;
+  /** Sello de los controles: cambia cuando cambias un atajo en el juego (o llega un parche). */
+  controls?: string | null;
+}
+
+/**
+ * Lista de controles. Se pide al abrir y otra vez solo cuando cambia el sello que llega con el foco
+ * (cambias un atajo en las opciones del juego): así una tecla nueva vale sin cerrar nada.
+ */
+export function useControls(lang: string, stamp: string | null | undefined): ControlsResponse | null {
+  const [data, setData] = useState<ControlsResponse | null>(null);
+  const seen = useRef<string | null>(null);
+  const load = useCallback(
+    () =>
+      getJson<ControlsResponse>('/api/controls').then(setData).catch(() =>
+        setData({ available: false, error: tr('No se ha podido cargar la lista de controles.', "Couldn't load the list of controls."), catalog: null }),
+      ),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [lang, load]);
+  useEffect(() => {
+    if (!stamp) return;
+    // El primer sello solo se apunta: la lista acaba de pedirse al abrir.
+    if (seen.current !== null && seen.current !== stamp) load();
+    seen.current = stamp;
+  }, [stamp, load]);
+  return data;
 }
 
 /** Pregunta cada pocos segundos si Star Citizen está en primer plano en el PC. */
-function useFocus(): Focus {
+export function useFocus(): Focus {
   const [focus, setFocus] = useState<Focus>({ focused: null, foreground: null });
   useEffect(() => {
     let alive = true;

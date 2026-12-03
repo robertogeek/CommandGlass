@@ -15,6 +15,7 @@ import { Contratos } from './views/Contratos.tsx';
 import { Mapa } from './views/Mapa.tsx';
 import { Mandos } from './views/Mandos.tsx';
 import { Telemetria } from './views/Telemetria.tsx';
+import { Cabina, useCabinaScreen } from './edge/Cabina.tsx';
 
 type Bilingual = { es: string; en: string };
 
@@ -64,6 +65,10 @@ export function App() {
   const [sectionId, go] = useHashSection();
   const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0]!;
   const { t } = useLang();
+  const cabina = useCabinaScreen();
+
+  // En la Corsair Xeneon Edge: la cabina, con su propia forma de moverse por las secciones.
+  if (cabina) return <Cabina />;
 
   // Mandos ocupa toda la pantalla: sin barra lateral, cabecera ni franja de estado, para que quepan los controles.
   if (section.id === 'mandos') {

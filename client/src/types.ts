@@ -247,6 +247,8 @@ export interface LiveState {
   injuries?: { part: string; severity: string; tier: number; at: string }[];
   downedAt?: string | null;
   lastDeathAt?: string | null;
+  /** Dónde está tu casco según el Game.log (null = aún no se ha movido en esta sesión). */
+  helmet?: { where: 'on' | 'hook' | 'hand' | 'stored'; cls: string; at: string } | null;
   stats: {
     rewardsAuec: number;
     spentAuec: number;

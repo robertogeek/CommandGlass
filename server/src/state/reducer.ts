@@ -43,6 +43,8 @@ export interface LiveState {
   missionInfo: Record<string, { generator: string | null; contract: string | null }>;
   /** Equipo personal visto en esta sesión: puerto → clase del objeto. */
   loadout: Record<string, { cls: string; at: string }>;
+  /** Dónde está tu casco según el último movimiento del Game.log (null = aún no se ha movido en esta sesión). */
+  helmet: { where: 'on' | 'hook' | 'hand' | 'stored'; cls: string; at: string } | null;
   /** Naves en tu hangar según el juego (ASOP). */
   fleet: { total: number; entitlements: number; at: string } | null;
   /** Heridas activas: se borran con la cama médica o al morir. */
@@ -69,6 +71,7 @@ export function emptyState(): LiveState {
     lastDeathAt: null,
     missionInfo: {},
     loadout: {},
+    helmet: null,
     fleet: null,
     injuries: [],
     downedAt: null,
@@ -235,7 +238,16 @@ export function applyEvent(s: LiveState, e: GameEvent): LiveState {
     case 'gear.stored':
       s.loadout ??= {};
       for (const [port, v] of Object.entries(s.loadout)) if (v.cls === d.cls) delete s.loadout[port];
+      if (s.helmet && s.helmet.cls === d.cls) s.helmet = { ...s.helmet, where: 'stored', at: e.ts };
       break;
+    case 'gear.helmet': {
+      const where = d.where === 'on' || d.where === 'hook' || d.where === 'hand' ? d.where : null;
+      if (!where) break;
+      s.helmet = { where, cls: String(d.cls), at: e.ts };
+      // Fuera de la cabeza ya no es parte del equipo puesto.
+      if (where !== 'on' && s.loadout) for (const [port, v] of Object.entries(s.loadout)) if (v.cls === d.cls) delete s.loadout[port];
+      break;
+    }
     case 'ship.fleet':
       s.fleet = { total: Number(d.total) || 0, entitlements: Number(d.entitlements) || 0, at: e.ts };
       break;

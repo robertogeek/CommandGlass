@@ -298,7 +298,11 @@ Nombres de campo tal como aparecen en el esquema:
   - `state`: `locomotion` (ON_FOOT, EVA, SEATED), `crew_role` (PILOT, GUNNER, CREW), `seat_name` y **`uec_balance`**.
   - `environment`: `external_temperature`, `ambient_radiation_rate` y `breathable_atmosphere`.
 - **`events`**: `ACTOR_ENTER_SEAT` y `ACTOR_LEAVE_SEAT` (de los demás tipos, ver «No confirmado»).
-- **`force_feedback`** y **`turret`**: datos para hápticos. A CommandGlass no le sirven.
+- **`force_feedback`** y **`turret`**: datos para hápticos. A CommandGlass no le sirven, salvo una cosa: el bloque
+  `turret` (campo 8) llega, aunque vacío, **solo mientras manejas una torreta**, y sirve para saberlo. Visto el
+  2026-12-03: torreta de morro de la Ironclad Assault (`crew_role` 2, artillero) y torreta remota de la Hermes desde
+  el asiento del piloto (ahí `crew_role` pasa de 1 a **3, tripulante**, y el asiento sigue siendo el del piloto).
+  Pilotando normal no llega.
 
 **No vienen**: posición ni coordenadas, sistema, planeta o estación, nivel de escudos, casco,
 calor, munición, reparto de energía, carga, contratos, jugadores cercanos ni datos de minería

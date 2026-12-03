@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join, normalize } from 'node:path';
 import QRCode from 'qrcode';
 import { APP_VERSION, CLIENT_DIST, DATA_DIR, SHARED_DIR, type AppConfig } from '../config.ts';
+import { record } from '../game/recorder.ts';
 import type { LiveTailer } from '../ingest/tailer.ts';
 import type { BindingsService, GameLang } from '../game/bindings.ts';
 import { runAsAdminMarked, type KeySender, type SendResult } from '../game/keysender.ts';
@@ -89,6 +90,21 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
   const clients = new Map<ServerResponse, { remote: boolean; since: string; agent: string }>();
   // Límite de informes de los tablets por dirección (por si una interfaz rota se pone a mandar errores sin parar).
   const clientLogHits = new Map<string, number[]>();
+  // Clase de nave → nombre oficial. La telemetría se pide 4 veces por segundo: el índice se guarda 10 minutos en
+  // memoria y cada clase se resuelve una vez.
+  let shipIndex: { at: number; resolve: ReturnType<typeof nameIndex> } | null = null;
+  const shipNames = new Map<string, string | null>();
+  const shipNameOf = async (cls: string): Promise<string | null> => {
+    if (shipNames.has(cls)) return shipNames.get(cls)!;
+    try {
+      if (!shipIndex || Date.now() - shipIndex.at > 600_000) shipIndex = { at: Date.now(), resolve: nameIndex(await catalog.vehicleNames()) };
+      const name = shipIndex.resolve(cls)?.name ?? null;
+      shipNames.set(cls, name);
+      return name;
+    } catch {
+      return null;
+    }
+  };
 
   const broadcast = (event: string, data: unknown) => {
     const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -590,7 +606,14 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
 
       if (path === '/api/controls/focus') {
         const fg = await keys.foreground();
-        return json(res, 200, { foreground: fg, focused: fg === 'StarCitizen' });
+        // `controls` cambia cuando cambias un atajo en el juego: así Mandos y la cabina recargan las teclas solos.
+        let controls: string | null = null;
+        try {
+          controls = bindings.version();
+        } catch {
+          /* sin juego */
+        }
+        return json(res, 200, { foreground: fg, focused: fg === 'StarCitizen', controls });
       }
 
       if (path === '/api/controls/send') {
@@ -600,7 +623,11 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         const id = typeof body?.id === 'string' ? body.id : '';
         const phase = body?.phase === 'down' || body?.phase === 'up' ? body.phase : 'tap';
         // Soltar siempre se permite, aunque la acción haya desaparecido del catálogo.
-        if (phase === 'up') return json(res, 200, await keys.up(id));
+        if (phase === 'up') {
+          const up = await keys.up(id);
+          record('mando', { id, phase, ok: up.ok });
+          return json(res, 200, up);
+        }
         const action = bindings.find(id);
         if (!action) return json(res, 404, { ok: false, reason: 'unbound', message: tx('Esa acción no existe en tus controles.', 'That action does not exist in your controls.') });
         if (!action.keys || !action.sendable) {
@@ -617,6 +644,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         }
         const result = phase === 'down' ? await keys.down(id, action.keys) : await keys.tap(action.keys, action.plan);
         logKeyResult(action.name, result);
+        record('mando', { id, phase, keys: action.keys, ok: result.ok, reason: result.ok ? undefined : result.reason });
         return json(res, 200, result);
       }
 
@@ -641,7 +669,10 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
       if (path === '/api/telemetry') {
         telemetry.touch();
         const snap = telemetry.snapshot();
-        return json(res, 200, url.searchParams.get('debug') === '1' ? { ...snap, debug: telemetry.debug() } : snap);
+        // Nombre oficial de la nave (catálogo de la wiki); sin él, null y la pantalla usa la clase tal cual.
+        const vehicleName = snap.vehicle ? await shipNameOf(snap.vehicle.className) : null;
+        const out = { ...snap, vehicleName };
+        return json(res, 200, url.searchParams.get('debug') === '1' ? { ...out, debug: telemetry.debug() } : out);
       }
 
       if (path === '/api/stream') {

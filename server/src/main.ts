@@ -19,6 +19,7 @@ import { Store } from './store/db.ts';
 import { getSetting } from './store/economy.ts';
 import { readUexToken } from './store/uexToken.ts';
 import { UexMarket } from './game/uex.ts';
+import { enableRecorder, stopRecorder } from './game/recorder.ts';
 import { GameTelemetry } from './game/telemetry.ts';
 import { VIRTUAL_NAME } from './netcheck/scan.ts';
 
@@ -104,6 +105,8 @@ const starmap = new GameStarmap(DATA_DIR);
 void starmap.refresh();
 // Telemetría del juego (gRPC local, solo lectura): se conecta solo mientras el tablet tiene abierta la pestaña.
 const telemetry = new GameTelemetry();
+// Grabadora de sesiones de prueba (solo con CG_RECORD=1): telemetría y mandos pulsados, en DATA_DIR/grabaciones/.
+if (process.env.CG_RECORD === '1') console.log(`[grabación] ${enableRecorder(DATA_DIR)}`);
 const { server, pairUrl } = startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, telemetry });
 
 server.on('listening', () => {
@@ -146,6 +149,7 @@ const shutdown = () => {
   tailer.stop();
   keys.stop();
   telemetry.stop();
+  stopRecorder();
   store.close();
   process.exit(0);
 };

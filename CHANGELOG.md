@@ -13,6 +13,24 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.10-beta — 2026-12-04
+
+- **Experimental: una cabina para la Corsair Xeneon Edge.** Si tienes la Xeneon Edge (la pantalla táctil alargada de 2560×720) y abres CommandGlass en ella desde la ventana del PC (**O en una pantalla táctil de este PC**), sale una interfaz hecha para ella: sin pestañas arriba, a la izquierda la situación y en el centro módulos que juntan los datos de la telemetría con los botones de Mandos. Solo sale en la Xeneon Edge (se reconoce por el nombre del monitor): en cualquier otra pantalla, aunque sea muy alargada, sigue la de siempre. Se ve igual con Windows al 100, 125 o 150 %.
+- **La cabina cambia según lo que haces**: a pie, en tierra, en vuelo, combate (cuando se encienden las luces de impacto o de misil), torreta (también la remota que se maneja desde el asiento del piloto) y tripulante. Lo sabe por la telemetría; sin ella, por el Game.log. Puedes fijar una situación a mano, y en cada una eliges qué módulos salen y en qué orden con **Editar módulos**. Solo cambia lo que ves: nunca pulsa nada por ti.
+- En la cabina, las secciones (Contratos, Mapa, Combate…) salen tocando el borde izquierdo y la bitácora tocando el derecho. Mandos completo y la emergencia (tras la tapa, se mantiene 1,5 s) siguen a mano.
+- **Casco**: la cabina sabe si llevas el casco puesto, colgado del cinturón o en la mano (el Game.log lo apunta cada vez que lo mueves) y avisa en rojo si la atmósfera no es respirable y no lo llevas puesto.
+- **Mandos coge al momento los atajos que cambias en el juego.** Antes, si cambiabas una tecla en las opciones de Star Citizen, había que cerrar y volver a abrir Mandos para que la usara; ahora la usa en unos segundos, en el tablet y en las pantallas del PC.
+- Para colaborar: `npm run setup` instala exactamente lo que dice `package-lock.json` (con `npm ci`) y ya no lo reescribe.
+
+**English**
+
+- **Experimental: a cockpit for the Corsair Xeneon Edge.** If you have the Xeneon Edge (the long 2560×720 touchscreen) and open CommandGlass on it from the PC window (**Or on a touchscreen of this PC**), you get an interface made for it: no tabs at the top, your situation on the left and, in the middle, modules that combine telemetry readouts with Controls buttons. It only shows up on the Xeneon Edge (recognised by the monitor's name): any other screen, however wide, keeps the usual one. It looks the same with Windows at 100, 125 or 150 %.
+- **The cockpit changes with what you're doing**: on foot, landed, flying, combat (when the hit or missile warning lights come on), turret (including a remote turret operated from the pilot seat) and crew. It knows from the telemetry; without it, from the Game.log. You can pin a situation by hand, and for each one choose which modules show and in what order with **Edit modules**. It only changes what you see: it never presses anything for you.
+- In the cockpit, the sections (Contracts, Map, Combat…) slide out from the left edge and the logbook from the right. Full Controls and the emergency actions (behind the cover, hold 1.5 s) are still at hand.
+- **Helmet**: the cockpit knows whether your helmet is on, hanging on your belt or in your hand (the Game.log notes it every time you move it), and warns in red if the atmosphere isn't breathable and you're not wearing it.
+- **Controls picks up the bindings you change in the game right away.** Before, if you changed a key in Star Citizen's options, you had to close and reopen Controls for it to use it; now it does within a few seconds, on the tablet and on the PC's displays.
+- For contributors: `npm run setup` installs exactly what `package-lock.json` says (with `npm ci`) and no longer rewrites it.
+
 ## 0.1.9-beta — 2026-11-28
 
 - **El QR va a la red buena.** Si tu PC tiene varias redes (wifi y cable, o una VPN como ZeroTier o Tailscale), el QR ya no sale con la que no toca: usa la tarjeta del PC por la que sale internet. Si hay más de una, debajo del QR eliges otra con un toque y el QR cambia al momento. Si el cortafuegos de Windows no deja entrar al tablet (por ejemplo, porque la red está como pública), lo avisa y te lleva a los ajustes. Idea y primera versión de [@kp1304](https://github.com/kp1304) ([#1](https://github.com/robertogeek/CommandGlass/pull/1)).

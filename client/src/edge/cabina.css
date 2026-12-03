@@ -1,0 +1,471 @@
+/* Cabina (Xeneon Edge y pantallas muy apaisadas). Medidas a 720 px de alto: .cab-scale lo ajusta a la ventana.
+   Diseño: client/DESIGN.md › Cabina. */
+
+.cab-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--void); }
+.cab-scale { position: relative; }
+
+.cab {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+}
+/* bisel exterior como el marco del tablet */
+.cab::before, .cab::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.cab::before { inset: 4px; background: var(--seam-hi); }
+.cab::after {
+  inset: 5px;
+  background:
+    radial-gradient(1400px 500px at 50% -30%, rgba(40, 110, 190, 0.14), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='%234db0ff' fill-opacity='0.06'/%3E%3C/svg%3E"),
+    #060a10;
+}
+.cab .hud-notch { position: absolute; left: 50%; top: 4px; z-index: 1; }
+
+.cab-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- tiradores de los bordes */
+
+.cab-handle {
+  flex: none;
+  width: 56px;
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-ctl);
+  color: #6cc0ff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cab-handle.left { background: linear-gradient(90deg, rgba(77, 176, 255, 0.1), rgba(77, 176, 255, 0.02)); }
+.cab-handle.right { background: linear-gradient(270deg, rgba(77, 176, 255, 0.1), rgba(77, 176, 255, 0.02)); }
+.cab-handle[aria-expanded='true'] { border-color: var(--accent-edge); background: var(--accent-dim); }
+.cab-handle-text { writing-mode: vertical-rl; font: 600 15px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; }
+.cab-handle.left .cab-handle-text { transform: rotate(180deg); }
+.cab-handle-badge {
+  min-width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #04070b;
+  font: 700 14px/1 var(--display);
+}
+
+/* ---------------------------------------------------------------- columna de situación */
+
+.cab-side {
+  flex: none;
+  width: 300px;
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.cab-brand { display: flex; align-items: center; gap: 12px; padding: 2px 4px 0; }
+.cab-brand img { width: 52px; height: 44px; object-fit: contain; }
+.cab-clock { margin-left: auto; display: grid; justify-items: end; gap: 4px; }
+.cab-clock strong { font: 600 32px/1 var(--display); color: var(--frost); }
+.cab-clock small { display: flex; align-items: center; gap: 6px; font: 600 12px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.cab-clock small i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.cab-clock.live small { color: var(--green); }
+.cab-clock.live small i { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.cab-clock.warn small { color: var(--amber); }
+.cab-clock.warn small i { background: var(--amber); }
+
+.cab-scene {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, rgba(77, 176, 255, 0.14), rgba(77, 176, 255, 0.04));
+  box-shadow: 0 0 22px rgba(77, 176, 255, 0.12);
+  color: var(--frost);
+  cursor: pointer;
+}
+.cab-scene .cab-k svg { margin-left: auto; color: #6cc0ff; }
+.cab-scene-name { font: 600 36px/1.05 var(--display); }
+.cab-source { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--green); }
+.cab-source i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.cab-source.pinned { color: var(--amber); }
+
+.cab-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; border: 1px solid var(--accent-edge); border-radius: var(--r-panel); background: var(--hull); }
+.cab-picker > .cab-pick:first-child { grid-column: 1 / -1; }
+/* Eligiendo situación no hay sitio para la línea de ayuda: se quita mientras tanto (la tapa de emergencia no se mueve). */
+.cab-picker ~ .cab-toast { display: none; }
+.cab-pick {
+  min-height: 52px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-ctl);
+  background: var(--cell);
+  color: var(--text);
+  font: 600 19px/1 var(--display);
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+}
+.cab-pick.on { border-color: var(--accent-edge); background: var(--accent-dim); color: var(--frost); }
+.cab-pick-tag { margin-left: auto; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); }
+
+.cab-where { display: grid; gap: 6px; padding: 12px 16px; border: 1px solid var(--seam); border-radius: var(--r-panel); background: var(--cell); }
+.cab-where-name { font-size: 22px; line-height: 1.15; color: var(--frost); }
+.cab-where-sub { font-size: 16px; color: var(--muted); }
+.cab-chip {
+  justify-self: start;
+  padding: 5px 9px;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-tag);
+  font: 700 14px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.cab-chip.warn { border-color: rgba(240, 181, 74, 0.6); color: var(--amber); }
+.cab-chip.safe { border-color: rgba(111, 209, 138, 0.55); color: var(--green); }
+
+.cab-toast {
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-panel);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.cab-toast.ok { border-color: rgba(111, 209, 138, 0.55); color: var(--green); background: rgba(111, 209, 138, 0.08); }
+.cab-toast.warn, .cab-toast.err { border-color: rgba(240, 181, 74, 0.6); color: var(--amber); background: rgba(240, 181, 74, 0.08); }
+.cab-spacer { flex: 1; }
+
+.cab-edit, .cab-cover {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--r-ctl);
+  font: 600 16px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cab-edit { border: 1px solid var(--seam-hi); background: var(--cell); color: var(--frost); }
+.cab-edit.on { border-color: var(--accent-edge); background: var(--accent-dim); }
+.cab-cover {
+  min-height: 62px;
+  border: 1px solid rgba(240, 138, 138, 0.7);
+  background: repeating-linear-gradient(135deg, rgba(240, 138, 138, 0.18) 0 10px, rgba(240, 138, 138, 0.06) 10px 20px);
+  color: var(--red);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+/* ---------------------------------------------------------------- módulos */
+
+.cab-mods {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 6px 0;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.cab-mods::-webkit-scrollbar { display: none; }
+.cab-error { flex: none; align-self: start; padding: 12px 16px; border: 1px solid rgba(240, 181, 74, 0.6); border-radius: var(--r-panel); color: var(--amber); }
+
+.cab-mod {
+  flex: none;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  scroll-snap-align: start;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, var(--hull), var(--hull-2));
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  animation: cab-in var(--t-enter) var(--ease-out) both;
+}
+@keyframes cab-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.cab.editing .cab-mod { border-style: dashed; border-color: var(--accent-edge); }
+
+.cab-mod-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.cab-mod-head h2 { margin: 0; font: 600 16px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--frost); }
+.cab-mod-head > i { flex: 1; height: 1px; background: var(--line); }
+.cab-src { font: 600 12px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.cab-src.on { color: #6cc0ff; }
+.cab-mod-tools { display: flex; gap: 6px; }
+/* editando: las flechas y la × van en su propia fila, que en los módulos estrechos no caben junto al título */
+.cab.editing .cab-mod-head { flex-wrap: wrap; row-gap: 8px; }
+.cab.editing .cab-src { display: none; }
+.cab.editing .cab-mod-tools { order: 3; width: 100%; justify-content: flex-end; }
+.cab-mod-tools button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-ctl);
+  background: #101b27;
+  color: var(--text);
+  cursor: pointer;
+}
+.cab-mod-tools button:disabled { opacity: 0.35; cursor: default; }
+.cab-mod-tools button.rm { border-color: rgba(240, 138, 138, 0.5); background: rgba(240, 138, 138, 0.08); color: var(--red); }
+
+.cab-note { margin: 0; padding: 10px 12px; border: 1px dashed var(--seam-hi); border-radius: var(--r-ctl); font-size: 16px; color: var(--muted); }
+.cab-empty { margin: 0; font-size: 18px; line-height: 1.35; color: var(--muted); }
+
+.cab-stat { display: grid; gap: 6px; min-width: 0; }
+.cab-v { font: 600 40px/1 var(--display); color: var(--frost); white-space: nowrap; }
+.cab-v small { font-size: 18px; color: var(--muted); }
+.cab-stat.big .cab-v { font-size: 72px; line-height: 0.95; }
+.cab-stat.warn .cab-v { color: var(--amber); }
+.cab-stat.bad .cab-v { color: var(--red); }
+.cab-row3 { display: grid; grid-template-columns: 1.5fr 1fr 1fr; align-items: end; gap: 16px; }
+.cab-row3 > * + *, .cab-row2 > * + * { padding-left: 16px; border-left: 1px solid var(--line); }
+.cab-row2 { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 16px; }
+.cab-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cab-grid3 .cab-v { font-size: 34px; }
+.cab-line { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 17px; color: var(--muted); }
+.cab-line .ok { color: var(--green); }
+.cab-line .warn { color: var(--amber); }
+
+.cab-bars { display: grid; gap: 18px; }
+.cab-bar { display: grid; gap: 8px; }
+.cab-bar-k { display: flex; justify-content: space-between; font: 600 15px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.cab-bar-k strong { color: var(--frost); font-weight: 600; }
+.cab-bar-track { height: 16px; border-radius: 2px; background: rgba(120, 165, 210, 0.09); overflow: hidden; }
+.cab-bar-track i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 12px rgba(77, 176, 255, 0.45); }
+.cab-bar.warn .cab-bar-track i { background: var(--amber); box-shadow: none; }
+
+.cab-lights { margin: 0; padding: 0; list-style: none; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; }
+.cab-lights li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(111, 209, 138, 0.3);
+  border-radius: var(--r-ctl);
+  background: rgba(111, 209, 138, 0.06);
+  color: var(--green);
+}
+.cab-lights strong { font: 700 20px/1 var(--display); }
+.cab-lights span { font-size: 13px; opacity: 0.85; }
+.cab-lights li.off { border-color: var(--seam); background: none; color: var(--muted); }
+.cab-lights li.minor { border-color: rgba(240, 181, 74, 0.65); background: rgba(240, 181, 74, 0.14); color: var(--amber); }
+.cab-lights li.major { border-color: #ff6b6b; background: #b8323a; color: #ffffff; }
+.cab-lights li.flash { animation: cab-blink 1s steps(1) infinite; }
+@keyframes cab-blink { 50% { opacity: 0.4; } }
+
+.cab-weapons, .cab-missions, .cab-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.cab-weapons li {
+  min-height: 46px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-ctl);
+  background: var(--cell);
+  font-size: 16px;
+  color: var(--frost);
+}
+.cab-weapons li.muted { color: var(--muted); }
+.cab-weapons strong { font: 700 14px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cab-weapons strong.ok { color: var(--green); }
+.cab-missions li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--seam); border-radius: var(--r-ctl); background: var(--cell); }
+.cab-missions strong { font-size: 18px; font-weight: 500; color: var(--frost); }
+.cab-missions span { font-size: 16px; color: #6cc0ff; }
+.cab-events { overflow: hidden; }
+.cab-events li { min-height: 44px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); font-size: 17px; color: var(--text); }
+.cab-events li span:first-child { flex: none; width: 50px; font: 600 16px/1 var(--display); color: var(--muted); }
+.cab-events li.imp0 { color: var(--muted); }
+.cab-events li.imp2 { color: var(--frost); font-weight: 600; }
+
+/* botones dentro de los módulos: los de Mandos, más altos para el dedo en la Edge */
+.cab-pads { margin-top: auto; display: grid; gap: 8px; }
+.cab-pads + .cab-pads, .cab-tracks + .cab-pads { margin-top: 0; }
+.cab-mod .mpad { min-height: 64px; }
+.cab-mod .mpad-label { font-size: 17px; }
+.cab-mod .mpad.big .mpad-label { font-size: 21px; }
+.cab-pads.tall { flex: 1; grid-auto-rows: minmax(64px, 1fr); }
+.cab-pad-status { position: relative; font: 500 14px/1.1 var(--body); color: var(--muted); }
+.cab-pad-status.on { color: var(--green); }
+.cab-pad-status.off { color: var(--muted); }
+.cab-pad-status.warn { color: var(--amber); }
+
+.cab-tracks { margin-top: auto; display: grid; gap: 8px; }
+.cab-track { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 8px; }
+.cab-track > span { text-align: center; font: 600 16px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); }
+.cab-track .mpad { min-height: 56px; }
+
+.cab-add {
+  flex: none;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  border: 1px dashed var(--accent-edge);
+  border-radius: var(--r-panel);
+  background: rgba(77, 176, 255, 0.04);
+}
+.cab-add h2 { margin: 0 0 4px; font: 600 16px/1.2 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #6cc0ff; }
+.cab-add button {
+  flex: none;
+  min-height: 52px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--seam);
+  border-radius: var(--r-ctl);
+  background: var(--cell);
+  color: var(--frost);
+  font: 600 16px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.cab-add button svg { color: var(--accent); }
+.cab-add .cab-reset { margin-top: auto; color: var(--muted); }
+
+/* ---------------------------------------------------------------- paneles que salen de los bordes */
+
+.cab-scrim { position: absolute; inset: 0; z-index: 5; border: 0; background: rgba(2, 4, 8, 0.55); cursor: pointer; }
+.cab-drawer {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  z-index: 6;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, #0b1520, var(--hull));
+}
+.cab-drawer.left { left: 14px; width: min(1240px, calc(100% - 140px)); box-shadow: 30px 0 60px rgba(0, 0, 0, 0.6); animation: cab-from-left var(--t-enter) var(--ease-out); }
+.cab-drawer.right { right: 14px; width: min(960px, calc(100% - 140px)); box-shadow: -30px 0 60px rgba(0, 0, 0, 0.6); animation: cab-from-right var(--t-enter) var(--ease-out); }
+@keyframes cab-from-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes cab-from-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+.cab-drawer-head { display: flex; align-items: center; gap: 14px; }
+.cab-drawer-head h2 { margin: 0; font: 400 30px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--frost); }
+.cab-back, .cab-close {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-ctl);
+  background: var(--cell);
+  color: var(--frost);
+  cursor: pointer;
+}
+.cab-back { padding: 0 16px; font: 600 16px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
+.cab-close { width: 56px; margin-left: auto; }
+.cab-drawer-view { flex: 1; min-height: 0; overflow-y: auto; }
+
+.cab-sections { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 12px; }
+.cab-sections button {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  text-align: left;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, var(--hull-2), var(--hull));
+  color: var(--frost);
+  cursor: pointer;
+}
+.cab-sec-name { font: 600 24px/1.05 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.cab-sec-sum { font-size: 16px; color: var(--muted); }
+
+/* El botón del sonido de los avisos (AlertCenter) va fuera de la escala: se coloca junto al emblema con unidades de
+   alto de ventana (1 px de diseño = 100vh / 720). */
+body:has(.cab) .alert-sound {
+  left: calc(100vh * 150 / 720);
+  top: calc(100vh * 26 / 720);
+  bottom: auto;
+  width: calc(100vh * 44 / 720);
+  height: calc(100vh * 44 / 720);
+}
+/* Va por encima de todo (z-index global): con un panel lateral o la emergencia abiertos se quita, como en Mandos. */
+body:has(.cab-scrim) .alert-sound,
+body:has(.cab > .mx-overlay) .alert-sound { display: none; }
+
+/* la emergencia de Mandos ocupa toda la cabina */
+.cab > .mx-overlay { z-index: 8; padding: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cab-mod, .cab-drawer, .cab-lights li.flash { animation: none; }
+}
+
+/* nombre interno del asiento (tal cual llega del juego) */
+.cab-seat { margin: 0; font: 500 15px/1.3 Consolas, 'Cascadia Mono', ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Tu puesto: el puesto y, debajo, la nave a todo lo ancho (los nombres de nave son largos) */
+.cab-seat-head { display: grid; gap: 14px; }
+.cab-seat-head .cab-v { font-size: 52px; }
+.cab-seat-ship { display: grid; gap: 6px; min-width: 0; }
+.cab-seat-ship strong { font: 600 28px/1.1 var(--display); color: var(--frost); overflow-wrap: anywhere; }
+
+/* Casco: dónde está, según el Game.log */
+.cab-helmet { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border: 1px solid var(--seam); border-radius: var(--r-ctl); background: var(--cell); }
+.cab-helmet strong { font: 600 22px/1 var(--display); color: var(--frost); }
+.cab-helmet.ok strong { color: var(--green); }
+.cab-helmet.bad { border-color: var(--red); }
+.cab-helmet.bad strong { color: var(--red); }
+.cab-helmet em { margin-left: auto; font: 600 14px/1 var(--display); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+.cab-chip.bad { color: var(--red); border-color: var(--red); }

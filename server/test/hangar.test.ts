@@ -49,9 +49,33 @@ test('equipo personal: casco y arma al aparecer, se guarda y desaparece', () => 
   const s = emptyState();
   const types: string[] = [];
   for (const l of lines) for (const e of p.feed(l)) (types.push(e.type), applyEvent(s, e));
-  assert.deepEqual(types, ['gear.equipped', 'gear.equipped', 'gear.stored', 'ship.fleet']);
+  assert.deepEqual(types, ['gear.equipped', 'gear.helmet', 'gear.equipped', 'gear.stored', 'ship.fleet']);
   assert.deepEqual(Object.keys(s.loadout), ['Armor_Helmet']);
+  assert.equal(s.helmet?.where, 'on');
   assert.deepEqual(s.fleet && { t: s.fleet.total, e: s.fleet.entitlements }, { t: 30, e: 25 });
+});
+
+test('casco: en la mano, colgado y puesto, siempre el último movimiento (sin filtro de repetición)', () => {
+  const p = new LogParser({ playerName: 'Piloto', playerGeid: '100' });
+  const at = (ts: string, cls: string, port: string) =>
+    `<2026-12-03T23:20:${ts}Z> [Notice] <AttachmentReceived> Player[Piloto] Attachment[${cls}_9, ${cls}, 9] Status[persistent] Port[${port}] Elapsed[1] [Team_CoreGameplayFeatures][Inventory]`;
+  const H = 'qrt_combat_medium_helmet_01_01_15';
+  const s = emptyState();
+  const seen: (string | undefined)[] = [];
+  const feed = (l: string) => {
+    for (const e of p.feed(l)) applyEvent(s, e);
+    seen.push(s.helmet?.where);
+  };
+  feed(at('00.000', H, 'Armor_Helmet'));
+  feed(at('01.632', H, 'weapon_attach_hand_left'));
+  feed(at('01.632', 'FP_Visor', 'helmet_visor'));
+  feed(at('03.931', H, 'helmethook_attach'));
+  feed(at('04.500', H, 'Armor_Helmet'));
+  feed(at('05.011', H, 'weapon_attach_hand_left'));
+  // Un arma en la mano no cambia el casco.
+  feed(at('06.000', 'grin_tractor_01_msn_rwd02', 'weapon_attach_hand_right'));
+  assert.deepEqual(seen, ['on', 'hand', 'hand', 'hook', 'on', 'hand', 'hand']);
+  assert.equal(s.loadout.Armor_Helmet, undefined);
 });
 
 test('componentes de serie desde los puertos de la wiki', () => {

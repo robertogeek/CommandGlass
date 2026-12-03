@@ -11,12 +11,12 @@ import { getJson } from '../live.tsx';
 
 // ---------------------------------------------------------------- datos (espejo de server/src/game/telemetry.ts)
 
-interface Vital {
+export interface Vital {
   current: number;
   max: number;
 }
 
-interface Actor {
+export interface Actor {
   health: Vital;
   oxygen: Vital;
   hunger: Vital;
@@ -35,7 +35,7 @@ interface Actor {
   breathable: boolean;
 }
 
-interface Vehicle {
+export interface Vehicle {
   name: string;
   className: string;
   type: number;
@@ -58,14 +58,14 @@ interface Vehicle {
   ifcs: boolean[];
 }
 
-interface Weapons {
+export interface Weapons {
   weapons: { name: string; powered: boolean; ready: boolean; inGroup: boolean }[];
   countermeasures: { type: number; amount: number }[];
 }
 
-type Link = 'off' | 'waiting' | 'live' | 'stale';
+export type Link = 'off' | 'waiting' | 'live' | 'stale';
 
-interface Snapshot {
+export interface Snapshot {
   link: Link;
   port: number | null;
   hz: number;
@@ -76,6 +76,8 @@ interface Snapshot {
   actor: Actor | null;
   vehicle: Vehicle | null;
   weapons: Weapons | null;
+  /** Nombre oficial de la nave en la que vas (catálogo de la wiki), si se conoce. */
+  vehicleName?: string | null;
   debug?: {
     raw: Record<string, unknown> | null;
     rawBytes: number;
@@ -84,8 +86,10 @@ interface Snapshot {
   };
 }
 
+export type TelemetrySnapshot = Snapshot;
+
 type T = ReturnType<typeof useLang>['t'];
-type Bi = [string, string];
+export type Bi = [string, string];
 
 // ---------------------------------------------------------------- formato
 
@@ -106,7 +110,7 @@ function splitId(name: string): [string, string] {
   return m ? [m[1]!, m[2]!] : [name, ''];
 }
 
-const ANN: { code: string; name: Bi }[] = [
+export const ANN: { code: string; name: Bi }[] = [
   { code: 'PWR', name: ['Energía', 'Power'] },
   { code: 'WPN', name: ['Armas', 'Weapons'] },
   { code: 'THR', name: ['Propulsores', 'Thrusters'] },
@@ -118,7 +122,7 @@ const ANN: { code: string; name: Bi }[] = [
   { code: 'HIT', name: ['Impacto', 'Hit'] },
   { code: 'MISL', name: ['Misil', 'Missile'] },
 ];
-const ANN_STATE: Record<number, { label: Bi; tone: 'nom' | 'off' | 'minor' | 'major'; flash: boolean }> = {
+export const ANN_STATE: Record<number, { label: Bi; tone: 'nom' | 'off' | 'minor' | 'major'; flash: boolean }> = {
   1: { label: ['Normal', 'Nominal'], tone: 'nom', flash: false },
   2: { label: ['Apagado', 'Off'], tone: 'off', flash: false },
   3: { label: ['Aviso', 'Caution'], tone: 'minor', flash: true },
@@ -128,15 +132,15 @@ const ANN_STATE: Record<number, { label: Bi; tone: 'nom' | 'off' | 'minor' | 'ma
 };
 const UNKNOWN_STATE = { label: ['Desconocido', 'Unknown'] as Bi, tone: 'off' as const, flash: false };
 
-const POWER: Bi[] = [
+export const POWER: Bi[] = [
   ['Planta de energía', 'Power plant'], ['Motores', 'Engines'], ['Armas', 'Weapons'], ['Refrigeradores', 'Coolers'],
   ['Soporte vital', 'Life support'], ['Gravedad', 'Gravity'], ['Sensores', 'Sensors'], ['Gen. de escudo', 'Shield gen.'], ['Emis. de escudo', 'Shield emit.'],
 ];
 const VEHICLE_TYPE: Record<number, Bi> = { 1: ['Nave espacial', 'Spaceship'], 2: ['Vehículo de tierra', 'Ground vehicle'], 3: ['Gravlev', 'Gravlev'], 4: ['Barco', 'Boat'] };
-const GEAR: Record<number, Bi> = { 1: ['Tren recogido', 'Gear up'], 2: ['Tren bajando', 'Gear lowering'], 3: ['Tren fuera', 'Gear down'], 4: ['Tren subiendo', 'Gear raising'] };
-const VTOL: Record<number, Bi> = { 1: ['VTOL recogida', 'VTOL retracted'], 2: ['VTOL desplegándose', 'VTOL deploying'], 3: ['VTOL desplegada', 'VTOL deployed'], 4: ['VTOL recogiéndose', 'VTOL retracting'] };
+export const GEAR: Record<number, Bi> = { 1: ['Tren recogido', 'Gear up'], 2: ['Tren bajando', 'Gear lowering'], 3: ['Tren fuera', 'Gear down'], 4: ['Tren subiendo', 'Gear raising'] };
+export const VTOL: Record<number, Bi> = { 1: ['VTOL recogida', 'VTOL retracted'], 2: ['VTOL desplegándose', 'VTOL deploying'], 3: ['VTOL desplegada', 'VTOL deployed'], 4: ['VTOL recogiéndose', 'VTOL retracting'] };
 const LOCOMOTION: Record<number, Bi> = { 1: ['A pie', 'On foot'], 2: ['EVA', 'EVA'], 3: ['Sentado', 'Seated'] };
-const ROLE: Record<number, Bi> = { 1: ['Piloto', 'Pilot'], 2: ['Artillero', 'Gunner'], 3: ['Tripulante', 'Crew'] };
+export const ROLE: Record<number, Bi> = { 1: ['Piloto', 'Pilot'], 2: ['Artillero', 'Gunner'], 3: ['Tripulante', 'Crew'] };
 const CM: Record<number, string> = { 1: 'Decoy', 2: 'Noise' };
 
 const COMMAND = [`$env:GRPC_CLIENT_SERVER_ENABLED = 'true'`, `& 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe'`];

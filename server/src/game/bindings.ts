@@ -136,6 +136,15 @@ export class BindingsService {
     return catalog;
   }
 
+  /**
+   * Sello barato (solo fechas de los ficheros) que cambia cuando cambias un atajo en el juego o llega un parche:
+   * los clientes lo consultan a menudo y solo vuelven a pedir el catálogo entero cuando cambia.
+   */
+  version(): string {
+    const m = (p: string) => (existsSync(p) ? statSync(p).mtimeMs : 0);
+    return `${m(this.p4kPath)}:${m(this.userProfilePath)}`;
+  }
+
   /** Busca una acción concreta por "mapa.acción" (las teclas no dependen del idioma). */
   find(id: string): BoundAction | null {
     for (const m of this.get('en').maps) for (const a of m.actions) if (a.id === id) return a;

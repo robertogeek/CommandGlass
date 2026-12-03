@@ -1,4 +1,5 @@
 import http2 from 'node:http2';
+import { recordFrame } from './recorder.ts';
 import net from 'node:net';
 
 /**
@@ -455,6 +456,7 @@ export class GameTelemetry {
     for (const b of frame.blocks) this.blockSeen.set(b, now);
     this.last = frame;
     this.lastRaw = buf;
+    recordFrame(frame, buf);
   }
 
   snapshot(): TelemetrySnapshot {

@@ -63,6 +63,9 @@ export function createScreens(o: Options) {
     }
   };
 
+  /** El nombre que Windows da al monitor (de su EDID): en la Xeneon Edge, «XENEON EDGE». */
+  const isXeneonEdge = (d: Display) => /xeneon\s*edge/i.test(d.label ?? '');
+
   const displayLabel = (d: Display, i: number) => {
     const name = d.label?.trim();
     const n = o.T(`Pantalla ${i + 1}`, `Display ${i + 1}`);
@@ -129,7 +132,10 @@ export function createScreens(o: Options) {
     win.webContents.on('will-navigate', (e, url) => {
       if (!url.startsWith(o.url())) e.preventDefault();
     });
-    void win.loadURL(`${o.url()}${hash ? `#${hash}` : ''}`);
+    // En la Corsair Xeneon Edge la página sale con la cabina (client/src/edge/Cabina.tsx); en cualquier otra
+    // pantalla, con la interfaz de siempre, aunque sea muy apaisada (un monitor 32:9, por ejemplo).
+    const device = isXeneonEdge(d) ? '?device=xeneon-edge' : '';
+    void win.loadURL(`${o.url()}${device}${hash ? `#${hash}` : ''}`);
     o.log(`[pantallas] abierta en ${displayLabel(d, screen.getAllDisplays().findIndex((x) => x.id === d.id))} (${d.bounds.width}×${d.bounds.height})`);
     save();
     o.changed();

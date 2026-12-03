@@ -398,17 +398,44 @@ export function prettyItem(cls: string): string {
   return itemName(cls) ?? cls;
 }
 
+/**
+ * Dónde queda el casco cada vez que se mueve: en la cabeza, colgado del cinturón o en la mano. Sin filtro de
+ * repetición (el estado tiene que ser siempre el último movimiento); en la bitácora solo sale con «detalles».
+ */
+const HELMET_WHERE: [RegExp, 'on' | 'hook' | 'hand'][] = [
+  [/^Armor_Helmet$/i, 'on'],
+  [/^helmethook_attach$/i, 'hook'],
+  [/^weapon_attach_hand_(left|right)$/i, 'hand'],
+];
+const HELMET_SAY = {
+  on: ['Te pones el casco', 'You put your helmet on'],
+  hook: ['Cuelgas el casco del cinturón', 'You hang your helmet on your belt'],
+  hand: ['Llevas el casco en la mano', 'You hold your helmet in your hand'],
+} as const;
+
+export function helmetEvent(port: string, cls: string): EventDraft | null {
+  const where = HELMET_WHERE.find(([re]) => re.test(port))?.[1];
+  // En la mano puede ir cualquier cosa: ahí solo cuenta si el objeto es un casco.
+  if (!where || (where === 'hand' && !/helmet/i.test(cls))) return null;
+  return { type: 'gear.helmet', category: 'system', importance: 0, ...say(HELMET_SAY[where][0], HELMET_SAY[where][1]), data: { where, cls } };
+}
+
+const gearAndHelmet = (port: string, cls: string, api: RuleApi, ts: string): EventDraft[] | null => {
+  const out = [gearEvent(port, cls, api, ts), helmetEvent(port, cls)].filter((e): e is EventDraft => e !== null);
+  return out.length ? out : null;
+};
+
 const attachmentReceived: Rule = (l, api) => {
   const m = /Player\[([^\]]+)\] Attachment\[[^,]+, ([^,]+), \d+\] Status\[[^\]]*\] Port\[([^\]]+)\]/.exec(l.body);
   if (!m || !api.isMe(m[1])) return null;
-  return gearEvent(m[3]!, m[2]!, api, l.ts);
+  return gearAndHelmet(m[3]!, m[2]!, api, l.ts);
 };
 
 const equipItem: Rule = (l, api) => {
   const m = /Class\[([^\]]+)\].*?Port\[([^\]]+)\]/.exec(l.body);
   if (!m) return null;
   const port = m[2]!.split(':').pop()!;
-  return gearEvent(port, m[1]!, api, l.ts);
+  return gearAndHelmet(port, m[1]!, api, l.ts);
 };
 
 const storeItem: Rule = (l, api) => {
