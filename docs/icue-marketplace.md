@@ -9,7 +9,8 @@ Decisión: el widget es **gratis**. Sirve de escaparate de CommandGlass, que tam
 - Revisión de cada producto y de cada versión: de 4 a 10 días laborables. Las respuestas llegan por correo.
 - Ficha en inglés.
 - Si el producto depende de otro programa (nuestro caso: CommandGlass en el PC), piden un **vídeo de demostración**.
-- Hay que crear una organización en la Maker Console y aceptar el «Maker Agreement».
+- Hay que crear una organización en la Maker Console (https://maker.elgato.com; lo pide la primera vez que entras) y firmar el «Maker Agreement» antes de enviar nada. Luego se puede consultar en Settings → Manage Organization.
+- La Maker Console aún no tiene los widgets de iCUE entre sus tipos de producto. Se envían por correo a maker@elgato.com, asunto «New Product Submission», con: nombre, descripción (hasta 1.500 caracteres), precio («free»), 1 miniatura y al menos 3 imágenes de galería, y el `.icuewidget`. El vídeo es opcional en el correo: MP4 de 1920×1080, 50 MB como máximo, con una miniatura de 1920×960 en PNG o JPEG.
 - Pago: 70 % para el creador y 30 % para Elgato, por Stripe Connect (España está admitida). Para un widget gratis no hace falta Stripe.
 
 ## Ficha (texto en inglés)
