@@ -91,6 +91,15 @@ La sección **Mandos** convierte el iPad en una botonera: cada botón pulsa en e
 - Un toque es una acción: no hay macros ni secuencias automáticas. Autodestrucción, eyectar, salida de emergencia y reaparecer piden un segundo toque para confirmar.
 - Si ejecutas Star Citizen como administrador, Windows bloquea las pulsaciones que llegan de otro programa: arranca CommandGlass también como administrador, o el juego sin esos permisos.
 
+## Xeneon Edge y widget de iCUE
+
+En la Corsair Xeneon Edge (2560×720, táctil) CommandGlass enseña la **cabina**: situación a la izquierda y módulos que juntan telemetría y botones de Mandos. Hay dos formas de verla:
+
+- **Desde la app**: en la ventana del PC, **Pantallas de este PC → Xeneon Edge**. La app reconoce la Edge por el nombre del monitor.
+- **Como widget de iCUE**: cada release trae `commandglass_cabina_v.….icuewidget`. Haz doble clic (o «+» en Widgets de iCUE) y ponlo en tamaño **Extra Large**. Así convive con tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: el widget solo muestra la cabina que sirve la app en `localhost:8777`, y si la app está cerrada lo dice y la busca cada pocos segundos.
+
+El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la herramienta oficial de Corsair (`icuewidget-cli`) en `release/`. Para probarlo en el navegador: configuración `widget` de `.claude/launch.json` (puerto 5180) y `?port=8778` contra un segundo servidor (`PORT=8778 npm start`). iCUE lee el `<head>` de `index.html` como XML estricto y solo en ASCII, y no permite cargar scripts de internet.
+
 ## Configuración
 
 `data/config.json` se crea solo la primera vez:
@@ -110,6 +119,7 @@ La sección **Mandos** convierte el iPad en una botonera: cada botón pulsa en e
 | `npm run stats` | Resumen de la base de datos (para comprobar el parser) |
 | `npm test` | Pruebas del parser con líneas reales del log |
 | `npm run typecheck` | Comprobación de tipos de servidor y cliente |
+| `npm run widget` | Empaqueta el widget de iCUE en `release/` |
 | `npm run dev:client` | Interfaz en modo desarrollo (Vite en el puerto 5173, con el servidor arrancado) |
 
 ## Cómo está hecho
