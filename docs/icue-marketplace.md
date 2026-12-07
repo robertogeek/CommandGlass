@@ -37,7 +37,8 @@ Decisión: el widget es **gratis**. Sirve de escaparate de CommandGlass, que tam
 
 ## Pendiente antes de enviarlo
 
-- Confirmar en la Edge que tocar un pad no le quita el foco a Star Citizen. Si se lo quita, quitar «controls» de la ficha o explicar que los botones necesitan la ventana de CommandGlass.
+Comprobado en la Edge real (2026-12-07): tocar los pads del widget no le quita el foco a Star Citizen y las teclas llegan al juego.
+
 - Capturas de la Edge a 2536×696: en vuelo, en tierra y la pantalla de «Open CommandGlass».
 - Vídeo corto: abrir la app, poner el widget y que la cabina cambie al despegar.
 - Revisar la ficha de GameGlass, que usa el mismo modelo (widget gratis más su programa del PC), para ver cómo presentan el requisito.
