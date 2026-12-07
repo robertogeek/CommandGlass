@@ -17,7 +17,8 @@ import { LiveProvider } from './live.tsx';
 import { startClientLog } from './clientLog.ts';
 
 // Navegador, pantalla y errores de la interfaz al registro del PC (para el informe de diagnóstico).
-startClientLog('tablet');
+// El widget de iCUE (widget/commandglass) carga la cabina con ?via=icue: así se distingue en el informe.
+startClientLog(new URLSearchParams(window.location.search).get('via') === 'icue' ? 'widget iCUE' : 'tablet');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
