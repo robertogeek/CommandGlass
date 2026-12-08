@@ -13,7 +13,7 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
-## 0.1.11-beta (en desarrollo)
+## 0.1.11-beta — 2026-12-08
 
 - **Nuevo: la cabina como widget de iCUE para la Xeneon Edge.** Si usas iCUE con la Xeneon Edge, instálalo con un clic desde la ventana del PC (**O en tu Xeneon Edge, como widget de iCUE → Instalar en iCUE**) o desde el icono de la bandeja, acepta en iCUE y ponlo en tamaño **Extra Large**. La ventana te dice si ya lo tienes y te deja actualizarlo cuando la app trae uno más nuevo. También está suelto en la release (`commandglass_cabina_v.….icuewidget`). Sale la misma cabina que abre la app, así que puedes tenerla en la Edge sin quitar tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: si está cerrado, el widget te lo dice y la cabina aparece sola en cuanto lo abres.
 - **Nuevo: Minería.**
