@@ -20,6 +20,24 @@ const CHUNK = 16 * 1024 * 1024;
 export function extractFromP4k(p4kPath: string, wanted: string[]): Map<string, Buffer> {
   const norm = (s: string) => s.replace(/\\/g, '/').toLowerCase();
   const want = new Map(wanted.map((w) => [norm(w), w]));
+  const out = new Map<string, Buffer>();
+  for (const [name, data] of walkP4k(p4kPath, (n) => want.has(norm(n)), want.size)) out.set(want.get(norm(name))!, data);
+  return out;
+}
+
+/** Rutas (con /) de las entradas que cumplen el filtro. Recorre el índice entero (1,4 millones de entradas). */
+export function listP4k(p4kPath: string, test: (path: string) => boolean): string[] {
+  const out: string[] = [];
+  walkP4k(p4kPath, (n) => {
+    const p = n.replace(/\\/g, '/');
+    if (test(p)) out.push(p);
+    return false;
+  });
+  return out;
+}
+
+/** Recorre el índice y devuelve el contenido de las entradas elegidas (para en cuanto tiene `limit`). */
+function walkP4k(p4kPath: string, pick: (name: string) => boolean, limit = Infinity): Map<string, Buffer> {
   const fd = openSync(p4kPath, 'r');
   try {
     const size = fstatSync(fd).size;
@@ -43,7 +61,7 @@ export function extractFromP4k(p4kPath: string, wanted: string[]): Map<string, B
     let pos = cdOff;
     let buf = Buffer.alloc(0);
     let p = 0;
-    for (let i = 0; i < total && found.size < want.size; i++) {
+    for (let i = 0; i < total && found.size < limit; i++) {
       // Asegura que la cabecera completa está en el búfer.
       if (buf.length - p < 46 || buf.length - p < 46 + buf.readUInt16LE(p + 28) + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32)) {
         const remaining = cdOff + cdSize - pos;
@@ -62,8 +80,8 @@ export function extractFromP4k(p4kPath: string, wanted: string[]): Map<string, B
       const exLen = buf.readUInt16LE(p + 30);
       const cmLen = buf.readUInt16LE(p + 32);
       let offset = buf.readUInt32LE(p + 42);
-      const name = norm(buf.toString('utf8', p + 46, p + 46 + fnLen));
-      if (want.has(name)) {
+      const name = buf.toString('utf8', p + 46, p + 46 + fnLen);
+      if (pick(name)) {
         const extra = buf.subarray(p + 46 + fnLen, p + 46 + fnLen + exLen);
         for (let q = 0; q + 4 <= extra.length; ) {
           const id = extra.readUInt16LE(q);
@@ -91,10 +109,36 @@ export function extractFromP4k(p4kPath: string, wanted: string[]): Map<string, B
       else if (e.method === 100) data = zstdDecompressSync(raw);
       else if (e.method === 8) data = inflateRawSync(raw);
       else continue; // método desconocido (o cifrado): se ignora
-      out.set(want.get(name)!, data);
+      out.set(name, data);
     }
     return out;
   } finally {
     closeSync(fd);
+  }
+}
+
+/** Entradas de un ZIP pequeño ya en memoria (los .socpak de dentro de Data.p4k). */
+export function* zipEntries(z: Buffer): Generator<{ name: string; data: () => Buffer }> {
+  const e = z.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (e < 0) return;
+  const n = z.readUInt16LE(e + 10);
+  let p = z.readUInt32LE(e + 16);
+  for (let i = 0; i < n && p + 46 <= z.length; i++) {
+    const method = z.readUInt16LE(p + 10);
+    const cs = z.readUInt32LE(p + 20);
+    const fl = z.readUInt16LE(p + 28);
+    const xl = z.readUInt16LE(p + 30);
+    const cl = z.readUInt16LE(p + 32);
+    const off = z.readUInt32LE(p + 42);
+    const name = z.toString('utf8', p + 46, p + 46 + fl).replace(/\\/g, '/');
+    p += 46 + fl + xl + cl;
+    yield {
+      name,
+      data: () => {
+        const at = off + 30 + z.readUInt16LE(off + 26) + z.readUInt16LE(off + 28);
+        const raw = z.subarray(at, at + cs);
+        return method === 0 ? raw : method === 8 ? inflateRawSync(raw) : method === 100 ? zstdDecompressSync(raw) : Buffer.alloc(0);
+      },
+    };
   }
 }

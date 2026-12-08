@@ -18,6 +18,7 @@ import { itemName } from '../parser/names.ts';
 import { loadShips, nameIndex } from '../store/hangar.ts';
 import { jumpVisits, loadPlaces, placeInfo, placeLocator } from '../store/places.ts';
 import type { GameStarmap } from '../game/starmap.ts';
+import { miningMarket, type MiningData } from '../game/mining.ts';
 import type { GameTelemetry } from '../game/telemetry.ts';
 import { addClientReport, buildDiagnostics } from '../diagnostics.ts';
 import { getSetting, loadEconomy, setSetting, walletEstimate, type Purchase } from '../store/economy.ts';
@@ -59,6 +60,7 @@ export interface ServerDeps {
   community: CommunityContracts;
   uex: UexMarket;
   starmap: GameStarmap;
+  mining: MiningData;
   telemetry: GameTelemetry;
 }
 
@@ -85,7 +87,9 @@ function logKeyResult(action: string, r: SendResult): void {
 }
 const adminNote = () => (runAsAdminMarked() ? ' · el RSI Launcher o el juego están marcados «Ejecutar como administrador»' : '');
 
-export function startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, telemetry }: ServerDeps) {
+export function startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry }: ServerDeps) {
+  /** Firmas tecleadas en el escáner de minería (las comparten el tablet y la Edge). */
+  const miningScans: { rs: number; at: string; place: string | null }[] = [];
   // Conexiones en directo abiertas; "remote" = desde otro dispositivo (el iPad), no desde este PC.
   const clients = new Map<ServerResponse, { remote: boolean; since: string; agent: string }>();
   // Límite de informes de los tablets por dirección (por si una interfaz rota se pone a mandar errores sin parar).
@@ -350,6 +354,31 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
       }
 
       if (path === '/api/combat') return json(res, 200, loadCombat(store));
+
+      // Minería: datos del juego y, con token de UEX, precios y refinerías.
+      if (path === '/api/mining') {
+        const data = mining.get();
+        let market = null;
+        let ships = null;
+        if (data && uex.configured) {
+          const [prices, terminals, commodities, yields, methods, vehicles] = await Promise.all([uex.prices(), uex.terminals(), uex.commodities(), uex.refineryYields(), uex.refineryMethods(), uex.vehicles()]);
+          market = miningMarket(data, { prices, terminals, commodities, yields, methods });
+          // Naves de minería y de chatarreo (para que la cabina se ponga sola en esa situación).
+          ships = { mining: vehicles.filter((v) => v.is_mining).map((v) => v.name), salvage: vehicles.filter((v) => v.is_salvage).map((v) => v.name) };
+        }
+        return json(res, 200, { info: mining.info, data, market, ships });
+      }
+      if (path === '/api/mining/scans') {
+        if (req.method === 'POST') {
+          const body = (await readJson(req, 1024)) as { rs?: unknown } | null;
+          const rs = Number(body?.rs);
+          if (!Number.isInteger(rs) || rs < 1 || rs > 1_000_000) return json(res, 400, { error: tx('Firma no válida', 'Invalid signature') });
+          miningScans.unshift({ rs, at: new Date().toISOString(), place: tailer.state?.location?.name ?? null });
+          miningScans.length = Math.min(miningScans.length, 50);
+        }
+        if (req.method === 'DELETE') miningScans.length = 0;
+        return json(res, 200, { scans: miningScans });
+      }
 
       const summaryRoute = /^\/api\/sessions\/(\d+|last)\/summary$/.exec(path);
       if (summaryRoute) {

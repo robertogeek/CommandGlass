@@ -1,4 +1,4 @@
-import { Activity, Archive, Coins, FileCheck, FileText, Gamepad2, MapIcon, MapPin, Radar, Rocket, ScrollText, Server, ShieldAlert, ShieldCheck, Swords, Timer, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Activity, Archive, Coins, FileCheck, FileText, Gamepad2, MapIcon, MapPin, Pickaxe, Radar, Rocket, ScrollText, Server, ShieldAlert, ShieldCheck, Swords, Timer, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Emblem } from './components/Emblem.tsx';
 import logo from './assets/space-cowboys.png';
@@ -13,6 +13,7 @@ import { Comercio } from './views/Comercio.tsx';
 import { Contactos } from './views/Contactos.tsx';
 import { Contratos } from './views/Contratos.tsx';
 import { Mapa } from './views/Mapa.tsx';
+import { Mineria } from './views/Mineria.tsx';
 import { Mandos } from './views/Mandos.tsx';
 import { Telemetria } from './views/Telemetria.tsx';
 import { Cabina, useCabinaScreen } from './edge/Cabina.tsx';
@@ -39,6 +40,7 @@ const SECTIONS: Section[] = [
   { id: 'contratos', label: { es: 'Contratos', en: 'Contracts' }, title: { es: 'Contratos', en: 'Contracts' }, icon: FileCheck, view: () => <Contratos /> },
   { id: 'combate', label: { es: 'Combate', en: 'Combat' }, title: { es: 'Combate', en: 'Combat' }, icon: Swords, view: () => <Combate /> },
   { id: 'comercio', label: { es: 'Comercio', en: 'Trade' }, title: { es: 'Comercio', en: 'Trade' }, icon: Coins, view: () => <Comercio /> },
+  { id: 'mineria', label: { es: 'Minería', en: 'Mining' }, title: { es: 'Minería', en: 'Mining' }, icon: Pickaxe, view: () => <Mineria /> },
   { id: 'mapa', label: { es: 'Mapa', en: 'Map' }, title: { es: 'Mapa', en: 'Map' }, icon: MapIcon, view: () => <Mapa /> },
   { id: 'archivo', label: { es: 'Archivo', en: 'Archive' }, title: { es: 'Archivo', en: 'Archive' }, icon: Archive, view: () => <Archivo /> },
 ];

@@ -224,3 +224,20 @@ https://claude.ai/artifact/8r4YqCF8ndBX2dybsCKSHC. Código en `src/edge/` (`Cabi
   atmósfera no es respirable y no está en la cabeza.
 - **Nombres:** nave con su nombre oficial del catálogo (si no lo hay, la clase tal cual) y asiento con su nombre
   interno del juego, en monoespaciada.
+
+## Minería (tablet y cabina)
+
+Sección `Minería` (`src/views/Mineria.tsx`) y piezas compartidas en `src/mining/` (`data.ts`, `identify.ts`, `Escaner.tsx`, `mining.css`, clases `mn-`).
+Los datos salen de los ficheros del juego (`server/src/game/mining.ts`, una vez por parche); precios y refinerías, de UEX.
+
+- **Cuatro pestañas** (`.mn-tabs`, mismo aspecto que las de Telemetría): Escáner, Minerales, Dónde minar y Refinar. A la derecha, el
+  **sitio** donde minas: sale del código de ubicación del Game.log (`Stanton3a_…` → Lyria, `RR_ARC_L1` → ARC L1) y se puede
+  elegir a mano (en un cinturón el log no siempre lo dice).
+- **Escáner:** teclado numérico grande (`.mn-key`, 64 px; también teclado físico: cifras, retroceso, Esc y Enter) y la firma en
+  grande. El resultado (`.mn-card`) dice cuántas rocas y de qué, con rareza, inestabilidad y resistencia en barras, calidad,
+  volátil en rojo, composición en barras de rango, mejor venta y refinerías con bonificación. Las alternativas van en `.chip`.
+  ✓ guarda la firma en el historial que comparten el tablet y la Edge (`/api/mining/scans`).
+- **Orden de los candidatos:** lo que sale en el sitio actual, luego lo que sale en algún sitio fijo, luego exactitud y menos rocas.
+- **Rareza** con su color (`.badge.rar-*`): común gris, poco común verde, rara azul, épica violeta y legendaria ámbar.
+- **En la cabina:** módulos `escaner` (XL, 720 px, con `Escaner compact`) y `aqui` (M, chuleta de firmas del sitio). La
+  situación Minería se pone sola en una nave de minería (UEX `is_mining`) salvo en NAV; Chatarreo, en una de chatarreo.

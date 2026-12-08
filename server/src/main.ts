@@ -8,6 +8,7 @@ import { WikiMissions } from './game/wiki.ts';
 import { WikiCatalog } from './game/catalog.ts';
 import { CommunityContracts } from './game/starstrings.ts';
 import { GameStarmap } from './game/starmap.ts';
+import { MiningData } from './game/mining.ts';
 import { setupLog } from './log.ts';
 import { loadGameNames } from './game/gamenames.ts';
 import { setGameNames } from './parser/names.ts';
@@ -103,11 +104,14 @@ const uex = new UexMarket(DATA_DIR, () => readUexToken(store, SHARED_DIR));
 // Starmap del juego (posiciones reales de cada parche), extraído por la Star Citizen Wiki.
 const starmap = new GameStarmap(DATA_DIR);
 void starmap.refresh();
+// Minería (minerales, firmas de las rocas y sitios), sacada del propio juego una vez por parche.
+const mining = new MiningData(config.gameDir, DATA_DIR);
+void mining.refresh();
 // Telemetría del juego (gRPC local, solo lectura): se conecta solo mientras el tablet tiene abierta la pestaña.
 const telemetry = new GameTelemetry();
 // Grabadora de sesiones de prueba (solo con CG_RECORD=1): telemetría y mandos pulsados, en DATA_DIR/grabaciones/.
 if (process.env.CG_RECORD === '1') console.log(`[grabación] ${enableRecorder(DATA_DIR)}`);
-const { server, pairUrl } = startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, telemetry });
+const { server, pairUrl } = startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry });
 
 server.on('listening', () => {
   started = true;

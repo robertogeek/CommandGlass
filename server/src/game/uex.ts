@@ -82,11 +82,34 @@ export interface UexVehicle {
   name_full: string;
   scu: number;
   company_name: string | null;
+  is_mining?: number;
+  is_salvage?: number;
 }
 
 interface Cached<T> {
   fetchedAt: string;
   data: T[];
+}
+
+export interface UexRefineryYield {
+  id_commodity: number;
+  id_terminal: number;
+  value: number;
+  commodity_name: string;
+  star_system_name: string | null;
+  space_station_name: string | null;
+  city_name: string | null;
+  terminal_name: string;
+  date_modified: number;
+}
+
+export interface UexRefineryMethod {
+  id: number;
+  name: string;
+  code: string;
+  rating_yield: number;
+  rating_cost: number;
+  rating_speed: number;
 }
 
 export const normName = (s: string) =>
@@ -284,6 +307,9 @@ export class UexMarket {
   commodities = () => this.get<UexCommodity>('commodities', DAY);
   vehicles = () => this.get<UexVehicle>('vehicles', DAY);
   prices = () => this.get<UexPrice>('commodities_prices_all', PRICES_MAX_AGE);
+  /** Rendimiento de cada refinería por mineral (en %, positivo o negativo). */
+  refineryYields = () => this.get<UexRefineryYield>('refineries_yields', DAY);
+  refineryMethods = () => this.get<UexRefineryMethod>('refineries_methods', 7 * DAY);
 
   /** Borra lo descargado con el token anterior para que no se mezcle. */
   forget() {

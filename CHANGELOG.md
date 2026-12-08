@@ -16,12 +16,41 @@ y sale en la lista de colaboradores del README.
 ## 0.1.11-beta (en desarrollo)
 
 - **Nuevo: la cabina como widget de iCUE para la Xeneon Edge.** Si usas iCUE con la Xeneon Edge, en la release tienes `commandglass_cabina_v.….icuewidget`: haz doble clic (o «+» en Widgets de iCUE) y ponlo en tamaño **Extra Large**. Sale la misma cabina que abre la app, así que puedes tenerla en la Edge sin quitar tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: si está cerrado, el widget te lo dice y la cabina aparece sola en cuanto lo abres.
-- Para colaborar: `npm run widget` empaqueta el widget con la herramienta oficial de Corsair (`icuewidget-cli`).
+- **Nuevo: Minería.**
+  - **Escáner de firmas:** haz ping, teclea la cifra que sale junto a la roca y te dice qué es y cuántas hay (por ejemplo, 6340 son 2 rocas de Cuantanio). Si hay varias posibilidades, primero las que salen donde estás. Debajo aparecen:
+    - la composición de la roca;
+    - la inestabilidad y la resistencia;
+    - la calidad;
+    - si es volátil;
+    - la mejor venta;
+    - las refinerías con bonificación.
+  - **Minerales:** la ficha de cada uno, con sus firmas de 1 a 10 rocas, dónde sale y dónde refinarlo.
+  - **Dónde minar:** qué rocas hay en cada planeta, luna, cinturón y punto de Lagrange, y con qué probabilidad.
+  - **Refinar:** el rendimiento de cada refinería con cada mineral.
+  - **Origen de los datos:** salen de los ficheros del propio juego y se actualizan solos en cada parche. Incluyen los asteroides de tipo C, E, I, M, P, Q y S de las bases mineras. Los precios y las refinerías vienen de UEX, con tu token.
+  - **Por qué hay que teclear la firma:** el juego no apunta el escaneo en el registro ni en la telemetría.
+- **En la cabina de la Xeneon Edge,** la situación Minería trae el escáner y las rocas del sitio donde estás. Además, se pone sola cuando vas en una nave de minería (y Chatarreo en una de chatarreo), salvo en modo NAV. La sección Minería también sale en el cajón de la izquierda.
+- Para colaborar: `node scripts/validar-mineria.mjs` compara los datos de minería con los de SCMINER.
 
 **English**
 
 - **New: the cockpit as an iCUE widget for the Xeneon Edge.** If you use iCUE with the Xeneon Edge, the release includes `commandglass_cabina_v.….icuewidget`: double-click it (or use «+» under iCUE Widgets) and set it to **Extra Large**. It's the same cockpit the app opens, so you can have it on the Edge alongside your other iCUE widgets. It needs CommandGlass running on the PC: if it's closed, the widget says so and the cockpit shows up by itself as soon as you open it.
 - For contributors: `npm run widget` packages the widget with Corsair's official tool (`icuewidget-cli`).
+- **New: Mining.**
+  - **Signature scanner:** ping, type the number shown next to the rock and it tells you what it is and how many there are (for example, 6340 is 2 Quantainium rocks). If there are several possibilities, the ones found where you are come first. Below it shows:
+    - the rock's composition;
+    - its instability and resistance;
+    - its quality;
+    - whether it's volatile;
+    - the best sale price;
+    - the refineries with a bonus.
+  - **Minerals:** a sheet for each one, with its signatures for 1 to 10 rocks, where it spawns and where to refine it.
+  - **Where to mine:** which rocks you find on each planet, moon, belt and Lagrange point, and how likely each one is.
+  - **Refine:** how much each refinery yields for each mineral.
+  - **Where the data comes from:** it's read from the game's own files and updates itself with each patch. It includes the C, E, I, M, P, Q and S-type asteroids from the mining bases. Prices and refineries come from UEX, with your token.
+  - **Why you type the signature:** the game doesn't record scans in its log or in the telemetry.
+- **On the Xeneon Edge cockpit,** the Mining situation brings the scanner and the rocks where you are. It also switches on by itself when you're in a mining ship (and Salvage in a salvage ship), except in NAV mode. The Mining section is also in the left-hand drawer.
+- For contributors: `node scripts/validar-mineria.mjs` compares the mining data with SCMINER's.
 
 ## 0.1.10-beta — 2026-12-04
 

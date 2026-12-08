@@ -13,6 +13,9 @@ import { Comercio } from '../views/Comercio.tsx';
 import { Contactos } from '../views/Contactos.tsx';
 import { Contratos } from '../views/Contratos.tsx';
 import { Mapa } from '../views/Mapa.tsx';
+import { HereBadge, HereCheat, Mineria, useHereSpot } from '../views/Mineria.tsx';
+import { useMining, useScans, workOf, type MiningResponse } from '../mining/data.ts';
+import { Escaner } from '../mining/Escaner.tsx';
 import { b, cleanLabel, EmergencySheet, Mandos, MandosCtx, Pad, useControls, useFocus, type Ctx, type Focus } from '../views/Mandos.tsx';
 import { ANN, ANN_STATE, GEAR, ROLE, Telemetria, VTOL, type Snapshot as Tele, type Vital } from '../views/Telemetria.tsx';
 import './cabina.css';
@@ -28,16 +31,17 @@ import './cabina.css';
  */
 
 type T = ReturnType<typeof useLang>['t'];
-type Size = 'S' | 'M' | 'L';
+type Size = 'S' | 'M' | 'L' | 'XL';
 type SceneId = 'pie' | 'tierra' | 'vuelo' | 'combate' | 'torreta' | 'tripulante' | 'mineria' | 'chatarreo';
 type ModId =
   | 'vuelo' | 'salto' | 'energia' | 'aterrizaje' | 'combustible' | 'avisos' | 'armas' | 'contramedidas'
-  | 'personaje' | 'armasPie' | 'equipo' | 'social' | 'contratos' | 'bitacora' | 'mineria' | 'chatarreo' | 'torreta' | 'puesto';
-type SectionId = 'ahora' | 'contratos' | 'bitacora' | 'mapa' | 'contactos' | 'combate' | 'comercio' | 'archivo' | 'telemetria' | 'mandos';
+  | 'personaje' | 'armasPie' | 'equipo' | 'social' | 'contratos' | 'bitacora' | 'mineria' | 'chatarreo' | 'torreta' | 'puesto'
+  | 'escaner' | 'aqui';
+type SectionId = 'ahora' | 'contratos' | 'bitacora' | 'mapa' | 'contactos' | 'combate' | 'comercio' | 'mineria' | 'archivo' | 'telemetria' | 'mandos';
 
 /** Alto de diseño: todo se dibuja a 720 px de alto y se escala a la ventana (Windows al 100, 125 o 150 % se ve igual). */
 const BASE_H = 720;
-const WIDTH: Record<Size, number> = { S: 280, M: 420, L: 560 };
+const WIDTH: Record<Size, number> = { S: 280, M: 420, L: 560, XL: 720 };
 
 const MOVE = 'spaceship_movement.';
 const POWER = 'spaceship_power.';
@@ -67,7 +71,7 @@ const DEFAULT_LAYOUTS: Record<SceneId, ModId[]> = {
   combate: ['vuelo', 'armas', 'contramedidas', 'energia', 'avisos'],
   torreta: ['torreta', 'armas', 'puesto', 'avisos'],
   tripulante: ['puesto', 'avisos', 'combustible', 'contratos', 'bitacora'],
-  mineria: ['mineria', 'energia', 'combustible', 'avisos'],
+  mineria: ['escaner', 'mineria', 'aqui', 'avisos'],
   chatarreo: ['chatarreo', 'energia', 'combustible', 'avisos'],
 };
 
@@ -136,6 +140,8 @@ function useTelemetry(): Tele | null {
 }
 
 const STORE = 'cg-cabina';
+/** La situación Minería de la 0.1.10, antes del escáner. */
+const OLD_MINERIA = ['mineria', 'energia', 'combustible', 'avisos'];
 interface Saved { pinned: SceneId | null; layouts: Record<SceneId, ModId[]> }
 
 function loadSaved(): Saved {
@@ -146,6 +152,8 @@ function loadSaved(): Saved {
       for (const sc of SCENES) {
         const l = s.layouts?.[sc.id];
         if (Array.isArray(l)) layouts[sc.id] = l.filter((m): m is ModId => m in MODS);
+        // Quien no tocó la situación Minería recibe la nueva, con el escáner de firmas.
+        if (sc.id === 'mineria' && JSON.stringify(l) === JSON.stringify(OLD_MINERIA)) layouts.mineria = DEFAULT_LAYOUTS.mineria;
       }
       return { pinned: SCENES.some((x) => x.id === s.pinned) ? (s.pinned as SceneId) : null, layouts };
     }
@@ -161,7 +169,7 @@ const COMBAT_HOLD_MS = 30_000;
 /** Situación automática. Con telemetría: a pie; sentado de artillero, torreta; de tripulante, tripulante; si no, en
  *  tierra, en vuelo o combate (impacto o misil en alerta, y 30 s más para que no parpadee). Sin ella, el Game.log
  *  solo sabe si vas en una nave. */
-function useAutoScene(tele: Tele | null, state: LiveState | null): { scene: SceneId; source: 'tele' | 'log' } {
+function useAutoScene(tele: Tele | null, state: LiveState | null, ships: MiningResponse['ships']): { scene: SceneId; source: 'tele' | 'log' } {
   const lastCombat = useRef(0);
   const live = tele?.link === 'live' || tele?.link === 'stale';
   if (live && tele?.actor) {
@@ -178,6 +186,14 @@ function useAutoScene(tele: Tele | null, state: LiveState | null): { scene: Scen
     const misl = ANN.findIndex((a) => a.code === 'MISL');
     if (isAlert(v.annunciators[hit]) || isAlert(v.annunciators[misl])) lastCombat.current = Date.now();
     if (Date.now() - lastCombat.current < COMBAT_HOLD_MS) return { scene: 'combate', source: 'tele' };
+    // En una nave de minería o de chatarreo, su situación. El juego no dice si estás en modo minería (ni en
+    // escaneo): solo se nota NAV (escudos apagados y cuántico listo), y ahí vuelve a «En vuelo». Un vehículo de
+    // tierra (ROC) mina estando en el suelo.
+    const work = workOf({ name: tele.vehicleName ?? v.name, className: v.className }, ships);
+    const shld = ANN.findIndex((a) => a.code === 'SHLD');
+    const qdrv = ANN.findIndex((a) => a.code === 'QDRV');
+    const nav = v.annunciators[shld] === 2 && v.annunciators[qdrv] === 1;
+    if (work && !nav && (!v.landed || v.type === 2)) return { scene: work, source: 'tele' };
     return { scene: v.landed ? 'tierra' : 'vuelo', source: 'tele' };
   }
   return { scene: state?.ship ? 'vuelo' : 'pie', source: 'log' };
@@ -227,7 +243,8 @@ export function Cabina() {
     openMissing: () => setFull('mandos'),
   }), [byId]);
 
-  const auto = useAutoScene(tele, state);
+  const mining = useMining();
+  const auto = useAutoScene(tele, state, mining?.ships ?? null);
   const scene = saved.pinned ?? auto.scene;
   const layout = saved.layouts[scene] ?? [];
   const teleLive = tele?.link === 'live' || tele?.link === 'stale';
@@ -475,6 +492,7 @@ const SECTIONS: { id: SectionId; name: [string, string]; sum: (t: T, s: LiveStat
   { id: 'contactos', name: ['Contactos', 'Contacts'], sum: (t) => t('Con quién te has cruzado', "Who you've come across") },
   { id: 'combate', name: ['Combate', 'Combat'], sum: (t, s) => (s ? t(`${s.stats.kills} bajas en la sesión`, `${s.stats.kills} kills this session`) : '—') },
   { id: 'comercio', name: ['Comercio', 'Trade'], sum: (t) => t('Saldo y mercado', 'Balance and market') },
+  { id: 'mineria', name: ['Minería', 'Mining'], sum: (t) => t('Minerales, sitios y refinerías', 'Minerals, places and refineries') },
   { id: 'telemetria', name: ['Telemetría', 'Telemetry'], sum: (t) => t('Todos los datos', 'All the data') },
   { id: 'archivo', name: ['Archivo', 'Archive'], sum: (t) => t('Sesiones anteriores', 'Past sessions') },
   { id: 'ahora', name: ['Ahora', 'Now'], sum: (t) => t('El resumen de siempre', 'The usual summary') },
@@ -495,6 +513,7 @@ function sectionView(id: SectionId): ReactNode {
     case 'contactos': return <Contactos />;
     case 'combate': return <Combate />;
     case 'comercio': return <Comercio />;
+    case 'mineria': return <Mineria />;
     case 'archivo': return <Archivo />;
     case 'telemetria': return <Telemetria />;
     default: return null;
@@ -519,7 +538,7 @@ interface ModDef {
   /** Solo datos, sin botones: sin telemetría no tiene nada que enseñar. */
   dataOnly?: boolean;
   /** De dónde salen los datos, para la etiqueta de la cabecera. */
-  src: 'tele' | 'log' | 'keys';
+  src: 'tele' | 'log' | 'keys' | 'data';
   Body: (p: ModProps) => ReactNode;
 }
 
@@ -529,7 +548,11 @@ function Module({ id, p, edit, index, first, last, onLeft, onRight, onRemove }: 
   const { t } = p;
   const d = MODS[id];
   const noTele = !!d.tele && !p.tele;
-  const src = d.src === 'tele' ? (p.tele ? t('Telemetría + teclas', 'Telemetry + keys') : t('Teclas', 'Keys')) : d.src === 'log' ? 'Game.log' : t('Teclas', 'Keys');
+  const src =
+    d.src === 'tele' ? (p.tele ? t('Telemetría + teclas', 'Telemetry + keys') : t('Teclas', 'Keys'))
+    : d.src === 'log' ? 'Game.log'
+    : d.src === 'data' ? t('Datos del juego', 'Game data')
+    : t('Teclas', 'Keys');
   const title = t(d.title[0], d.title[1]);
   return (
     <section className={`cab-mod s-${d.size}`} style={{ width: WIDTH[d.size], animationDelay: `${index * 40}ms` }} aria-label={title}>
@@ -861,6 +884,14 @@ const MODS: Record<ModId, ModDef> = {
       </>
     ),
   },
+  escaner: {
+    title: ['Escáner de firmas', 'Signature scanner'], size: 'XL', src: 'data',
+    Body: ({ t }) => <ScanModule t={t} />,
+  },
+  aqui: {
+    title: ['Rocas de aquí', 'Rocks here'], size: 'M', src: 'data',
+    Body: ({ t }) => <HereModule t={t} />,
+  },
   torreta: {
     title: ['Torreta', 'Turret'], size: 'L', src: 'keys',
     Body: () => (
@@ -906,3 +937,31 @@ const MODS: Record<ModId, ModDef> = {
     ),
   },
 };
+
+// ---------------------------------------------------------------- minería
+
+/** Escáner de firmas: la firma se teclea (el juego no la apunta en ningún sitio) y dice qué roca es. */
+function ScanModule({ t }: { t: T }) {
+  const res = useMining();
+  const here = useHereSpot(res);
+  const { add } = useScans();
+  if (!res?.data) return <p className="cab-note">{t('Leyendo los datos de minería del juego…', "Reading the game's mining data…")}</p>;
+  return <Escaner res={res} spot={here.spot} onSave={add} compact />;
+}
+
+/** Las rocas del sitio donde estás, con su firma para 1–4 rocas. */
+function HereModule({ t }: { t: T }) {
+  const res = useMining();
+  const here = useHereSpot(res);
+  if (!res?.data) return <p className="cab-note">{t('Leyendo los datos de minería del juego…', "Reading the game's mining data…")}</p>;
+  return (
+    <div className="cab-here">
+      <HereBadge here={here} spots={res.data.spots} />
+      {here.spot ? (
+        <HereCheat res={res} spot={here.spot} rocks={4} title={false} />
+      ) : (
+        <p className="cab-note">{t('Elige el sitio donde minas: el Game.log no siempre lo dice en un cinturón o un punto de Lagrange.', "Pick where you're mining: the Game.log doesn't always say so in a belt or a Lagrange point.")}</p>
+      )}
+    </div>
+  );
+}
