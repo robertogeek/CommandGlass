@@ -239,5 +239,10 @@ Los datos salen de los ficheros del juego (`server/src/game/mining.ts`, una vez 
   ✓ guarda la firma en el historial que comparten el tablet y la Edge (`/api/mining/scans`).
 - **Orden de los candidatos:** lo que sale en el sitio actual, luego lo que sale en algún sitio fijo, luego exactitud y menos rocas.
 - **Rareza** con su color (`.badge.rar-*`): común gris, poco común verde, rara azul, épica violeta y legendaria ámbar.
-- **En la cabina:** módulos `escaner` (XL, 720 px, con `Escaner compact`) y `aqui` (M, chuleta de firmas del sitio). La
+- **En la cabina:** módulos `escaner` (XL, 720 px, con `Escaner compact`) y `aqui` (M, chuleta de firmas del sitio, de 1 a 3
+  rocas para que quepan en una línea). El escáner ocupa todo el alto del módulo: teclado de 290 px con las teclas repartidas en
+  el alto (unos 120 px cada una), cifras de 38 px y firma de 52 px; a la derecha, el resultado con letra de cabina (nada por
+  debajo de 15 px) y, sin nada tecleado, los últimos escaneos para recuperarlos con un toque. **Cualquier cambio en la cabina
+  se revisa en la Xeneon Edge de verdad** (y dentro del widget de iCUE, 2536×696), como pantalla táctil a un brazo de
+  distancia: una captura que «cabe» no basta. La
   situación Minería se pone sola en una nave de minería (UEX `is_mining`) salvo en NAV; Chatarreo, en una de chatarreo.

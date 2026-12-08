@@ -13,6 +13,16 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.12-beta — 2026-12-08
+
+- **Cabina de la Xeneon Edge: el escáner de firmas, rehecho para la pantalla.** En la 0.1.11 se veía muy pequeño: el teclado ocupaba solo la mitad de arriba del módulo y el texto era diminuto. Ahora el teclado llena todo el alto, con teclas grandes para tocar con el brazo estirado, y el resultado va con letra de cabina. Sin nada tecleado salen tus últimos escaneos, y con un toque vuelves a ver qué eran.
+- **Rocas de aquí**, en la cabina, también se lee mejor: letra más grande, el selector del sitio del tamaño de un botón y las firmas de 1 a 3 rocas en una sola línea.
+
+**English**
+
+- **Xeneon Edge cockpit: the signature scanner, rebuilt for the screen.** In 0.1.11 it looked tiny: the keypad only filled the top half of the module and the text was very small. Now the keypad fills the whole height, with big keys you can tap at arm's length, and the result uses cockpit-size text. With nothing typed it shows your latest scans, and one tap brings back what they were.
+- **Rocks here**, on the cockpit, is easier to read too: bigger text, a button-sized place picker and the signatures for 1 to 3 rocks on a single line.
+
 ## 0.1.11-beta — 2026-12-08
 
 - **Nuevo: la cabina como widget de iCUE para la Xeneon Edge.** Si usas iCUE con la Xeneon Edge, instálalo con un clic desde la ventana del PC (**O en tu Xeneon Edge, como widget de iCUE → Instalar en iCUE**) o desde el icono de la bandeja, acepta en iCUE y ponlo en tamaño **Extra Large**. La ventana te dice si ya lo tienes y te deja actualizarlo cuando la app trae uno más nuevo. También está suelto en la release (`commandglass_cabina_v.….icuewidget`). Sale la misma cabina que abre la app, así que puedes tenerla en la Edge sin quitar tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: si está cerrado, el widget te lo dice y la cabina aparece sola en cuanto lo abres.

@@ -2,7 +2,7 @@ import { AlertTriangle, Check, Delete, Factory, MapPin, Radar } from 'lucide-rea
 import { useEffect, useMemo, useState } from 'react';
 import { dec, n } from '../format.ts';
 import { useLang } from '../lang.tsx';
-import { composition, knownDeposits, METHOD, RARITY, rarityOf, type MDeposit, type MElement, type MiningResponse, type MSpot } from './data.ts';
+import { composition, knownDeposits, METHOD, RARITY, rarityOf, type MDeposit, type MElement, type MiningResponse, type MSpot, type Scan } from './data.ts';
 import { identify, type Match } from './identify.ts';
 import './mining.css';
 
@@ -15,12 +15,15 @@ export function Escaner({
   spot,
   onSave,
   compact = false,
+  recent = [],
 }: {
   res: MiningResponse;
   spot: MSpot | null;
   onSave?: (rs: number) => void;
   /** En la cabina: teclado a la izquierda y resultado resumido. */
   compact?: boolean;
+  /** Últimos escaneos guardados: en la cabina, sin nada tecleado, se recuperan con un toque. */
+  recent?: Scan[];
 }) {
   const { t } = useLang();
   const [digits, setDigits] = useState('');
@@ -80,15 +83,31 @@ export function Escaner({
       </div>
       <div className="mn-result">
         {!digits ? (
-          <div className="mn-hint">
-            <Radar size={compact ? 30 : 40} strokeWidth={1.3} aria-hidden />
-            <p>
-              {t(
-                'Haz ping en modo escáner, apunta a la roca y teclea la cifra que sale junto a ella. Si hay varias rocas juntas, la cifra es la suma.',
-                'Ping in scan mode, point at the rock and type the number shown next to it. If several rocks are together, the number is their sum.',
-              )}
-            </p>
-          </div>
+          <>
+            <div className="mn-hint">
+              <Radar size={compact ? 44 : 40} strokeWidth={1.3} aria-hidden />
+              <p>
+                {t(
+                  'Haz ping en modo escáner, apunta a la roca y teclea la cifra que sale junto a ella. Si hay varias rocas juntas, la cifra es la suma.',
+                  'Ping in scan mode, point at the rock and type the number shown next to it. If several rocks are together, the number is their sum.',
+                )}
+              </p>
+            </div>
+            {compact && recent.length > 0 && (
+              <div className="mn-recent" aria-label={t('Últimos escaneos', 'Latest scans')}>
+                <small>{t('Últimos escaneos', 'Latest scans')}</small>
+                {recent.slice(0, 4).map((s) => {
+                  const best = identify(s.rs, deposits, { spot, known: knownDeposits(res) })[0];
+                  return (
+                    <button key={s.at} type="button" onClick={() => setDigits(String(s.rs))}>
+                      <b>{n(s.rs)}</b>
+                      <span>{best ? `${best.count}× ${t(best.name)}` : t('Sin identificar', 'Unknown')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </>
         ) : rs < 1000 ? (
           <div className="mn-hint faint">{t('Sigue tecleando…', 'Keep typing…')}</div>
         ) : !m ? (

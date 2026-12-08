@@ -944,12 +944,12 @@ const MODS: Record<ModId, ModDef> = {
 function ScanModule({ t }: { t: T }) {
   const res = useMining();
   const here = useHereSpot(res);
-  const { add } = useScans();
+  const { scans, add } = useScans();
   if (!res?.data) return <p className="cab-note">{t('Leyendo los datos de minería del juego…', "Reading the game's mining data…")}</p>;
-  return <Escaner res={res} spot={here.spot} onSave={add} compact />;
+  return <Escaner res={res} spot={here.spot} onSave={add} compact recent={scans} />;
 }
 
-/** Las rocas del sitio donde estás, con su firma para 1–4 rocas. */
+/** Las rocas del sitio donde estás, con su firma para 1–3 rocas (más no caben en una línea a tamaño de cabina). */
 function HereModule({ t }: { t: T }) {
   const res = useMining();
   const here = useHereSpot(res);
@@ -958,7 +958,7 @@ function HereModule({ t }: { t: T }) {
     <div className="cab-here">
       <HereBadge here={here} spots={res.data.spots} />
       {here.spot ? (
-        <HereCheat res={res} spot={here.spot} rocks={4} title={false} />
+        <HereCheat res={res} spot={here.spot} rocks={3} title={false} />
       ) : (
         <p className="cab-note">{t('Elige el sitio donde minas: el Game.log no siempre lo dice en un cinturón o un punto de Lagrange.', "Pick where you're mining: the Game.log doesn't always say so in a belt or a Lagrange point.")}</p>
       )}
