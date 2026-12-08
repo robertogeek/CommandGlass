@@ -309,6 +309,16 @@ calor, munición, reparto de energía, carga, contratos, jugadores cercanos ni d
 (láser, masa de la roca). El estado «en salto cuántico» no viene como campo: Wingman lo deduce de
 `|g_meter| < 0,05`.
 
+**Modo maestro y minería (comprobado en la 4.10 el 2026-12-07, minando con una Prospector).**
+
+- El esquema completo que trae `StarCitizen.exe` (`sc.game.telemetry.v1.*`) no tiene ningún mensaje de escaneo ni de minería.
+- Recorriendo NAV → SCM → escaneo → GUN → minería (extracción y fractura, disparando el láser) → escaneo, el fotograma solo cambia en NAV: `shld` pasa a OFF, `qdrv` a NOMINAL y se apagan los generadores y emisores de escudo.
+- SCM, escaneo, GUN y minería son idénticos. `ready_to_fire` de las armas cambia por su cuenta, no con el modo.
+- El Game.log tampoco apunta el ping, la firma ni la roca escaneada.
+- Por eso, en CommandGlass:
+  - la firma se teclea en el escáner de Minería;
+  - la cabina solo deduce la Minería por el tipo de nave (UEX `is_mining`), y NAV la devuelve a «En vuelo».
+
 ### Qué tiene ya CommandGlass (Game.log)
 
 [`server/src/parser/rules.ts`](../server/src/parser/rules.ts) y

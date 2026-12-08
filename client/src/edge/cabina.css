@@ -469,3 +469,9 @@ body:has(.cab > .mx-overlay) .alert-sound { display: none; }
 .cab-helmet.bad strong { color: var(--red); }
 .cab-helmet em { margin-left: auto; font: 600 14px/1 var(--display); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
 .cab-chip.bad { color: var(--red); border-color: var(--red); }
+
+/* Minería (escáner de firmas y rocas de aquí) */
+.cab-mod.s-XL { flex: none; }
+.cab-here { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.cab-here .mn-cheat-row { grid-template-columns: minmax(110px, 1fr) minmax(0, 1.4fr); }
+.cab-here .mn-here { align-self: flex-start; }
