@@ -28,6 +28,12 @@
       "port": 8779
     },
     {
+      "name": "widget",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-widget.mjs", "widget/commandglass", "5180"],
+      "port": 5180
+    },
+    {
       "name": "client-dev-alt",
       "runtimeExecutable": "node",
       "runtimeArgs": ["client/node_modules/vite/bin/vite.js", "client", "--port", "5174", "--strictPort"],

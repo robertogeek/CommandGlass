@@ -269,7 +269,7 @@ code { color: var(--accent); }
   .desk-tele-what, .desk-tele .desk-howto, .desk-tele .desk-small { display: none; }
   .desk-tele.has-result > p.sub { display: none; }
   .desk-coffee > .sub { display: none; }
-  .desk-screens > .sub { display: none; }
+  .desk-screens > .sub, .desk-widget > .sub { display: none; }
 }
 
 /* Novedades: la primera vez que se abre una versión nueva (whatsNew.tsx). Un panel centrado sobre la ventana. */

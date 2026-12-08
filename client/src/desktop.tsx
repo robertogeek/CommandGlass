@@ -5,7 +5,7 @@ import '@fontsource/saira-semi-condensed/400.css';
 import '@fontsource/saira-semi-condensed/500.css';
 import './styles.css';
 import './desktop.css';
-import { Activity, CheckCircle2, Coffee, Copy, Download, ExternalLink, FileDown, FolderOpen, FolderSearch, KeyRound, LifeBuoy, MessagesSquare, Monitor, Power, Radio, RefreshCw, Tablet, TriangleAlert } from 'lucide-react';
+import { Activity, CheckCircle2, Coffee, Copy, Download, ExternalLink, FileDown, FolderOpen, FolderSearch, KeyRound, LayoutGrid, LifeBuoy, MessagesSquare, Monitor, Power, Radio, RefreshCw, Tablet, TriangleAlert } from 'lucide-react';
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import logo from './assets/space-cowboys.png';
@@ -59,6 +59,9 @@ interface Bridge {
   toggleScreen?(id: number): Promise<{ ok: boolean; message?: string }>;
   onScreens?(cb: (s: ScreenInfo[]) => void): () => void;
   onUpdate?(cb: (s: UpdateState) => void): () => void;
+  /** Widget de iCUE para la Xeneon Edge, que trae la app (desde la 0.1.11). */
+  getWidget?(): Promise<WidgetState | null>;
+  installWidget?(): Promise<{ ok: boolean; message?: string }>;
   /** Ajustes de red de Windows, para marcar la red como privada (desde la 0.1.9). */
   openNetworkSettings?(kind: 'wifi' | 'ethernet' | 'other'): Promise<void>;
 }
@@ -149,6 +152,71 @@ function LocalScreens() {
             {s.primary ? t(' (principal)', ' (main)') : ''}
           </button>
         ))}
+      </div>
+      {msg && <div className="sub" role="status">{msg}</div>}
+    </div>
+  );
+}
+
+interface WidgetState {
+  bundled: boolean;
+  version: string;
+  icue: boolean;
+  installed: string | null;
+  outdated: boolean;
+}
+
+/**
+ * La cabina en la Xeneon Edge como widget de iCUE: el .icuewidget viene dentro de la app y se instala con un clic
+ * (iCUE pregunta si añadirlo). Se vuelve a mirar al volver a la ventana, por si se acaba de aceptar en iCUE.
+ */
+function XeneonWidget() {
+  const { t } = useLang();
+  const [w, setW] = useState<WidgetState | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (!bridge?.getWidget) return;
+    const load = () => void bridge.getWidget?.().then(setW).catch(() => setW(null));
+    load();
+    window.addEventListener('focus', load);
+    const id = window.setInterval(load, 5000);
+    return () => (window.removeEventListener('focus', load), window.clearInterval(id));
+  }, []);
+  if (!w?.bundled || !bridge?.installWidget) return null;
+  const install = async () => {
+    setMsg(null);
+    const r = await bridge.installWidget?.();
+    if (r?.ok) setAsked(true);
+    else setMsg(r?.message ?? t('No se ha podido abrir en iCUE.', "Couldn't open it in iCUE."));
+  };
+  const ready = w.installed !== null && !w.outdated;
+  return (
+    <div className="desk-conn desk-widget" aria-label={t('En tu Xeneon Edge', 'On your Xeneon Edge')}>
+      <div className="desk-sublabel">{t('O en tu Xeneon Edge, como widget de iCUE', 'Or on your Xeneon Edge, as an iCUE widget')}</div>
+      <div className="sub">
+        {!w.icue
+          ? t('Hace falta iCUE de Corsair 5.54 o posterior.', 'Needs Corsair iCUE 5.54 or later.')
+          : ready
+            ? t('En iCUE: XENEON EDGE → Widgets → CommandGlass Cockpit, tamaño Extra Large.', 'In iCUE: XENEON EDGE → Widgets → CommandGlass Cockpit, Extra Large size.')
+            : asked
+              ? t('Acepta en la ventana de iCUE.', 'Accept in the iCUE window.')
+              : t('La cabina en la Edge junto a tus otros widgets. Necesita esta app abierta.', 'The cockpit on the Edge next to your other widgets. Needs this app running.')}
+      </div>
+      <div className="desk-screen-list">
+        {ready && (
+          <span className="desk-ok">
+            <CheckCircle2 size={16} aria-hidden /> {t(`Instalado (${w.installed})`, `Installed (${w.installed})`)}
+          </span>
+        )}
+        <button className={`chip ${ready ? '' : 'on'}`} onClick={() => void install()}>
+          <LayoutGrid size={15} aria-hidden />{' '}
+          {w.outdated
+            ? t(`Actualizar a la ${w.version}`, `Update to ${w.version}`)
+            : ready
+              ? t('Reinstalar', 'Reinstall')
+              : t('Instalar en iCUE', 'Install in iCUE')}
+        </button>
       </div>
       {msg && <div className="sub" role="status">{msg}</div>}
     </div>
@@ -382,6 +450,7 @@ function Desktop() {
             )}
           </div>
           <LocalScreens />
+          <XeneonWidget />
         </section>
 
         <section className={`panel desk-game ${info && !info.gameDirFound ? 'warn' : ''}`} aria-label="Star Citizen">

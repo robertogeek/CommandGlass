@@ -1,7 +1,7 @@
 {
   "name": "sc-master",
   "productName": "CommandGlass",
-  "version": "0.1.10-beta",
+  "version": "0.1.11-beta",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
   "description": "CommandGlass: tu mobiGlas para Star Citizen. Lee Game.log y lo muestra en el tablet.",
@@ -20,10 +20,11 @@
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "setup": "npm ci && npm --prefix client ci && npm run build",
-    "desktop:build": "npm run build && node scripts/build-desktop.mjs",
+    "desktop:build": "npm run build && node scripts/build-desktop.mjs && node scripts/build-widget.mjs",
     "desktop": "npm run desktop:build && electron .",
     "dist:win": "npm run desktop:build && electron-builder --win --publish never --config electron-builder.config.cjs",
-    "dist:store": "npm run desktop:build && electron-builder --win appx --x64 --publish never --config electron-builder.config.cjs"
+    "dist:store": "npm run desktop:build && electron-builder --win appx --x64 --publish never --config electron-builder.config.cjs",
+    "widget": "node scripts/build-widget.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
@@ -35,6 +36,7 @@
     "electron-builder": "26.18.0",
     "electron-updater": "6.8.11",
     "esbuild": "0.28.2",
+    "icuewidget-cli": "0.5.2",
     "typescript": "^5.9.0"
   },
   "allowScripts": {

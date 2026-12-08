@@ -1,0 +1,13 @@
+html, body { height: 100%; margin: 0; }
+body { background: #04070b; overflow: hidden; }
+#cabina { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #04070b; }
+#cabina[hidden], #offline[hidden] { display: none; }
+#offline {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center; gap: 4vh;
+  color: #d8e6f0; font-family: "Segoe UI", system-ui, sans-serif;
+}
+#offline img { width: 14vh; height: 14vh; border-radius: 3vh; }
+#offline h1 { margin: 0 0 1.5vh; font-size: 6vh; font-weight: 600; letter-spacing: 0.02em; }
+#offline p { margin: 0; font-size: 3.6vh; color: #9fb7c7; }
+#offline #offline-status { margin-top: 2vh; font-size: 2.8vh; color: #5f7d90; }

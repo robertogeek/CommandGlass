@@ -76,6 +76,9 @@ jobs:
           # Sin secretos de firma, no intentar buscar certificados en el equipo.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
+      # El widget de iCUE para la Xeneon Edge (widget/commandglass) ya lo ha empaquetado dist:win (desktop:build):
+      # va dentro de la app y, como release/commandglass_cabina_v.….icuewidget, en la misma release que el instalador.
+
       - name: ¿Está firmado?
         shell: pwsh
         run: |
@@ -98,12 +101,15 @@ jobs:
         shell: pwsh
         # Notas desde CHANGELOG.md (la sección de esta versión). Si la release ya existe, solo se cambia el instalador.
         # En las versiones normales van también latest.yml y el .blockmap: es lo que lee la app para actualizarse sola
-        # (desktop/updater.ts mira la release «Latest»). Las de pruebas solo llevan el .exe.
+        # (desktop/updater.ts mira la release «Latest»). Las de pruebas llevan el .exe y el widget de iCUE.
         run: |
           $tag = '${{ github.ref_name }}'
           $exe = Get-ChildItem release -Filter *.exe | Where-Object { $_.Name -notmatch '__uninstaller' } | Select-Object -First 1
           if (-not $exe) { throw 'No hay instalador en release/' }
           $files = @($exe.FullName)
+          $widget = Get-ChildItem release -Filter *.icuewidget | Select-Object -First 1
+          if (-not $widget) { throw 'No hay widget de iCUE en release/' }
+          $files += $widget.FullName
           if (-not $env:CG_TEST_BUILD) {
             if (-not (Test-Path release/latest.yml)) { throw 'Falta release/latest.yml (configuración publish de electron-builder)' }
             $files += (Resolve-Path release/latest.yml).Path

@@ -13,6 +13,16 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.11-beta (en desarrollo)
+
+- **Nuevo: la cabina como widget de iCUE para la Xeneon Edge.** Si usas iCUE con la Xeneon Edge, instálalo con un clic desde la ventana del PC (**O en tu Xeneon Edge, como widget de iCUE → Instalar en iCUE**) o desde el icono de la bandeja, acepta en iCUE y ponlo en tamaño **Extra Large**. La ventana te dice si ya lo tienes y te deja actualizarlo cuando la app trae uno más nuevo. También está suelto en la release (`commandglass_cabina_v.….icuewidget`). Sale la misma cabina que abre la app, así que puedes tenerla en la Edge sin quitar tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: si está cerrado, el widget te lo dice y la cabina aparece sola en cuanto lo abres.
+- Para colaborar: `npm run widget` empaqueta el widget con la herramienta oficial de Corsair (`icuewidget-cli`).
+
+**English**
+
+- **New: the cockpit as an iCUE widget for the Xeneon Edge.** If you use iCUE with the Xeneon Edge, install it with one click from the PC window (**Or on your Xeneon Edge, as an iCUE widget → Install in iCUE**) or from the tray icon, accept in iCUE and set it to **Extra Large**. The window tells you whether you already have it and lets you update it when the app brings a newer one. It is also in the release on its own (`commandglass_cabina_v.….icuewidget`). It's the same cockpit the app opens, so you can have it on the Edge alongside your other iCUE widgets. It needs CommandGlass running on the PC: if it's closed, the widget says so and the cockpit shows up by itself as soon as you open it.
+- For contributors: `npm run widget` packages the widget with Corsair's official tool (`icuewidget-cli`).
+
 ## 0.1.10-beta — 2026-12-04
 
 - **Experimental: una cabina para la Corsair Xeneon Edge.** Si tienes la Xeneon Edge (la pantalla táctil alargada de 2560×720) y abres CommandGlass en ella desde la ventana del PC (**O en una pantalla táctil de este PC**), sale una interfaz hecha para ella: sin pestañas arriba, a la izquierda la situación y en el centro módulos que juntan los datos de la telemetría con los botones de Mandos. Solo sale en la Xeneon Edge (se reconoce por el nombre del monitor): en cualquier otra pantalla, aunque sea muy alargada, sigue la de siempre. Se ve igual con Windows al 100, 125 o 150 %.
