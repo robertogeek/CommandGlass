@@ -5,6 +5,7 @@ import { normalizeGameDir } from '../server/src/game/locate.ts';
 import { isGameRunning, launchWithTelemetry } from './launcher.ts';
 import { startUpdater, updateState } from './updater.ts';
 import { createScreens, MAX_SCREENS } from './screens.ts';
+import { widgetState } from './icue.ts';
 
 /**
  * App de escritorio de CommandGlass.
@@ -34,6 +35,8 @@ const paths = {
   data: isDev ? join(root, 'data') : join(app.getPath('userData'), 'data'),
   // Lo que eligió el usuario en el instalador (carpeta de Star Citizen).
   install: join(dirname(process.execPath), 'install.json'),
+  // Widget de iCUE para la Xeneon Edge: lo deja `npm run widget` (que va dentro de desktop:build).
+  widget: isDev ? join(here, 'commandglass.icuewidget') : join(root, 'widget', 'commandglass.icuewidget'),
 };
 const logFile = join(app.getPath('userData'), 'logs', 'servidor.log');
 
@@ -422,6 +425,11 @@ function createTray() {
             click: () => void screens?.toggle(s.id),
           })),
         },
+        {
+          label: T('Instalar el widget de la Xeneon Edge en iCUE', 'Install the Xeneon Edge widget in iCUE'),
+          enabled: existsSync(paths.widget),
+          click: () => void installWidget(),
+        },
         { type: 'separator' },
         isStore
           ? { label: T('Abrir al iniciar Windows…', 'Open at Windows startup…'), click: () => openStartupSettings() }
@@ -563,6 +571,27 @@ function registerIpc() {
     if (!fromPcWindow(e) || typeof id !== 'number') return { ok: false };
     return screens?.toggle(id) ?? { ok: false };
   });
+  // Widget de iCUE para la Xeneon Edge (desde la 0.1.11).
+  ipcMain.handle('cg:get-widget', (e) => (fromPcWindow(e) ? getWidget() : null));
+  ipcMain.handle('cg:install-widget', (e) => (fromPcWindow(e) ? installWidget() : { ok: false }));
+}
+
+// ---------------------------------------------------------------- widget de iCUE
+
+const getWidget = () => widgetState(paths.widget, app.getVersion(), app.getPath('appData'));
+
+/** Abre el .icuewidget que trae la app: iCUE pregunta si añadirlo (o actualizarlo) y se encarga del resto. */
+async function installWidget(): Promise<{ ok: boolean; message?: string }> {
+  if (!existsSync(paths.widget)) return { ok: false, message: T('No encuentro el widget dentro de la app.', "Can't find the widget inside the app.") };
+  const err = await shell.openPath(paths.widget);
+  appendLog(`[widget] abrir en iCUE: ${err || 'ok'}`);
+  if (!err) return { ok: true };
+  return {
+    ok: false,
+    message: getWidget().icue
+      ? T(`iCUE no ha abierto el widget: ${err}`, `iCUE didn't open the widget: ${err}`)
+      : T('Hace falta iCUE de Corsair (5.54 o posterior).', 'You need Corsair iCUE (5.54 or later).'),
+  };
 }
 
 // ---------------------------------------------------------------- Discord de la comunidad
@@ -597,7 +626,7 @@ async function openDiscord(url: string) {
 
 let updater: ReturnType<typeof startUpdater> | null = null;
 
-/** Una línea en servidor.log con la hora. Las de [telemetría], [pantallas] y [actualización] van al informe de diagnóstico. */
+/** Una línea en servidor.log con la hora. Las de [telemetría], [pantallas], [widget] y [actualización] van al informe de diagnóstico. */
 function appendLog(line: string) {
   try {
     appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`);

@@ -20,7 +20,7 @@
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "setup": "npm ci && npm --prefix client ci && npm run build",
-    "desktop:build": "npm run build && node scripts/build-desktop.mjs",
+    "desktop:build": "npm run build && node scripts/build-desktop.mjs && node scripts/build-widget.mjs",
     "desktop": "npm run desktop:build && electron .",
     "dist:win": "npm run desktop:build && electron-builder --win --publish never --config electron-builder.config.cjs",
     "dist:store": "npm run desktop:build && electron-builder --win appx --x64 --publish never --config electron-builder.config.cjs",

@@ -1,8 +1,9 @@
 // Empaqueta el widget de iCUE (widget/commandglass) con la herramienta oficial de Corsair (icuewidget-cli):
 // copia la carpeta a release/widget, le pone la versión de package.json (iCUE solo acepta x.y.z, sin «-beta»)
-// y deja release/commandglass_cabina_v.X.Y.Z_b.icuewidget junto al instalador.
-// Uso: npm run widget
-import { cp, readFile, rm, writeFile } from 'node:fs/promises';
+// y deja release/commandglass_cabina_v.X.Y.Z_b.icuewidget junto al instalador, para la release.
+// También deja una copia en desktop/dist/commandglass.icuewidget, que va dentro de la app (se instala desde la
+// ventana del PC o la bandeja: desktop/icue.ts). Lo ejecuta desktop:build; a mano: npm run widget
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 
@@ -25,3 +26,8 @@ manifest.version = base;
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
 execFileSync(process.execPath, [cli, 'package', out, '-o', file], { stdio: 'inherit' });
+
+const bundled = join(root, 'desktop', 'dist', 'commandglass.icuewidget');
+await mkdir(join(root, 'desktop', 'dist'), { recursive: true });
+await copyFile(file, bundled);
+console.log(`Dentro de la app: ${bundled}`);

@@ -42,6 +42,8 @@ module.exports = {
     { from: 'desktop/dist/server.mjs', to: 'server/server.mjs' },
     { from: 'client/dist', to: 'client' },
     { from: 'client/public/icon-192.png', to: 'assets/icon.png' },
+    // Widget de iCUE para la Xeneon Edge: se instala desde la ventana del PC o la bandeja (desktop/icue.ts).
+    { from: 'desktop/dist/commandglass.icuewidget', to: 'widget/commandglass.icuewidget' },
   ],
   asar: true,
   // De dónde saca las actualizaciones la versión de GitHub (desktop/updater.ts). No publica nada al construir

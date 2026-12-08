@@ -76,9 +76,8 @@ jobs:
           # Sin secretos de firma, no intentar buscar certificados en el equipo.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      # El widget de iCUE para la Xeneon Edge (widget/commandglass) va en la misma release que el instalador.
-      - name: Widget de iCUE
-        run: npm run widget
+      # El widget de iCUE para la Xeneon Edge (widget/commandglass) ya lo ha empaquetado dist:win (desktop:build):
+      # va dentro de la app y, como release/commandglass_cabina_v.….icuewidget, en la misma release que el instalador.
 
       - name: ¿Está firmado?
         shell: pwsh

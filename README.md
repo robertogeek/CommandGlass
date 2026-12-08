@@ -96,9 +96,9 @@ La sección **Mandos** convierte el iPad en una botonera: cada botón pulsa en e
 En la Corsair Xeneon Edge (2560×720, táctil) CommandGlass enseña la **cabina**: situación a la izquierda y módulos que juntan telemetría y botones de Mandos. Hay dos formas de verla:
 
 - **Desde la app**: en la ventana del PC, **Pantallas de este PC → Xeneon Edge**. La app reconoce la Edge por el nombre del monitor.
-- **Como widget de iCUE**: cada release trae `commandglass_cabina_v.….icuewidget`. Haz doble clic (o «+» en Widgets de iCUE) y ponlo en tamaño **Extra Large**. Así convive con tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: el widget solo muestra la cabina que sirve la app en `localhost:8777`, y si la app está cerrada lo dice y la busca cada pocos segundos.
+- **Como widget de iCUE**: viene dentro de la app. En la ventana del PC, **O en tu Xeneon Edge, como widget de iCUE → Instalar en iCUE** (o desde el icono de la bandeja); acepta en iCUE y ponlo en tamaño **Extra Large**. También va suelto en cada release (`commandglass_cabina_v.….icuewidget`: doble clic o «+» en Widgets de iCUE). Así convive con tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: el widget solo muestra la cabina que sirve la app en `localhost:8777`, y si la app está cerrada lo dice y la busca cada pocos segundos.
 
-El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la herramienta oficial de Corsair (`icuewidget-cli`) en `release/`. Para probarlo en el navegador: configuración `widget` de `.claude/launch.json` (puerto 5180) y `?port=8778` contra un segundo servidor (`PORT=8778 npm start`). iCUE lee el `<head>` de `index.html` como XML estricto y solo en ASCII, y no permite cargar scripts de internet.
+El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la herramienta oficial de Corsair (`icuewidget-cli`) en `release/` y deja la copia que va dentro de la app en `desktop/dist/` (lo hace también `npm run desktop:build`). Para probarlo en el navegador: configuración `widget` de `.claude/launch.json` (puerto 5180) y `?port=8778` contra un segundo servidor (`PORT=8778 npm start`). iCUE lee el `<head>` de `index.html` como XML estricto y solo en ASCII, y no permite cargar scripts de internet.
 
 ## Configuración
 

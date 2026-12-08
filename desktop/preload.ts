@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('commandglass', {
   checkUpdate: () => ipcRenderer.invoke('cg:check-update'),
   getScreens: () => ipcRenderer.invoke('cg:get-screens'),
   toggleScreen: (id: number) => ipcRenderer.invoke('cg:toggle-screen', id),
+  getWidget: () => ipcRenderer.invoke('cg:get-widget'),
+  installWidget: () => ipcRenderer.invoke('cg:install-widget'),
   onScreens: (cb: (s: unknown) => void) => {
     const fn = (_e: unknown, s: unknown) => cb(s);
     ipcRenderer.on('cg:screens', fn);
