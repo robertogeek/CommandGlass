@@ -12,7 +12,7 @@ logbackups/*.log ► importador ┴► parser (reglas) ► SQLite ► servidor l
 1. Descarga `commandglass_v.X.Y.Z_b.exe` y ábrelo. Si Windows muestra «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (pasa mientras el instalador no esté firmado).
 2. Se instala en `C:\Program Files\CommandGlass`. Una página del instalador detecta dónde está Star Citizen: lo busca en el registro del lanzador de RSI y en las rutas habituales, y si no lo encuentra te pide la carpeta.
 3. Al terminar, CommandGlass se abre solo (también está en el menú Inicio y en el escritorio) con la **configuración inicial**: confirma la carpeta de Star Citizen y pega tu **token de UEX**. Es obligatorio y gratis: entra en [uexcorp.space/api/apps](https://uexcorp.space/api/apps) con tu cuenta y copia tu **Bearer Token** (no hace falta crear ninguna aplicación; el token no cambia). CommandGlass lo comprueba con UEX y lo guarda solo en tu PC.
-4. Después aparece un **QR**. Escanéalo con la cámara del tablet. La primera vez, la app te enseña cómo añadirla a la pantalla de inicio (en iPad: **Compartir → Añadir a pantalla de inicio**) o, en Android, a ponerla a pantalla completa.
+4. Después aparece un **QR**. Escanéalo con la cámara del tablet o, sin cámara, abre en su navegador la dirección que sale debajo y escribe el **código de 6 dígitos**. La primera vez, la app te enseña cómo añadirla a la pantalla de inicio (en iPad: **Compartir → Añadir a pantalla de inicio**) o, en Android, a ponerla a pantalla completa.
 
 Cerrar la ventana no apaga CommandGlass: sigue en la bandeja del sistema, junto al reloj, mientras juegas. Para tenerlo en la barra de tareas: clic derecho en su icono → **Anclar a la barra de tareas** (Windows no deja que un instalador lo haga por ti).
 

@@ -36,6 +36,8 @@ import { shardInfo } from '../parser/names.ts';
 import type { LiveState } from '../state/reducer.ts';
 import { NetworkChoice } from '../netcheck/choice.ts';
 import { handleNetworkApi } from '../netcheck/routes.ts';
+import { keyMatches, PairCode, type Pairing } from '../pairing.ts';
+import { PAIR_PUBLIC, pairCodePage } from './pairPage.ts';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -204,7 +206,10 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
   }
 
   // let: la red del QR puede cambiar sin reiniciar (netcheck/choice.ts).
-  let pairUrl = `${lanUrl}/?k=${config.pairKey}`;
+  const pairPath = `/?k=${config.pairing.key}`;
+  let pairUrl = `${lanUrl}${pairPath}`;
+  /** El código de 6 dígitos: lo mismo que el QR, para quien no puede escanearlo. */
+  const pairCode = new PairCode();
   // Red del QR: la elegida en la ventana del PC o la tarjeta física por la que sale internet. Arranca con la IP de
   // main.ts y la corrige en segundo plano.
   const network = new NetworkChoice({
@@ -212,7 +217,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
     currentIp: () => new URL(lanUrl).hostname,
     setLanIp: (ip) => {
       lanUrl = `http://${ip}:${config.port}`;
-      pairUrl = `${lanUrl}/?k=${config.pairKey}`;
+      pairUrl = `${lanUrl}${pairPath}`;
     },
   });
   network.start();
@@ -236,9 +241,24 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         if (!sameHost) return json(res, 403, { error: tx('Origen no permitido', 'Origin not allowed') });
       }
 
-      if (!authorize(req, res, url, config.pairKey)) {
+      // Cambiar el código de 6 dígitos por la dirección del QR. Es lo único que puede pedir un dispositivo sin emparejar.
+      if (path === '/api/pair/claim' && req.method === 'POST') {
+        const body = (await readJson(req, 256)) as { code?: unknown } | null;
+        const result = pairCode.claim(typeof body?.code === 'string' ? body.code : '');
+        const device = deviceName(req.headers['user-agent']);
+        if (result === 'ok') {
+          console.log(`[tablet] ${device} emparejado con el código`);
+          return json(res, 200, { url: pairPath });
+        }
+        console.log(`[tablet] ${device}: código no aceptado (${result})`);
+        return json(res, 403, { reason: result });
+      }
+
+      if (!authorize(req, res, url, config.pairing)) {
+        // Letra e icono de la pantalla del código: no llevan nada del jugador.
+        if (req.method === 'GET' && PAIR_PUBLIC.test(path)) return serveStatic(res, path);
         if (path.startsWith('/api/')) return json(res, 401, { error: tx('Empareja este dispositivo desde el PC', 'Pair this device from the PC') });
-        return html(res, 401, unauthorizedPage());
+        return send(res, 401, MIME['.html']!, pairCodePage(CLIENT_DIST), { 'Cache-Control': 'no-store' });
       }
 
       if (path === '/pair') {
@@ -263,6 +283,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
           version: APP_VERSION,
           pairUrl,
           lanUrl,
+          pairCode: pairCode.view(),
           qrSvg,
           gameDir: config.gameDir,
           gameDirFound: config.gameDirFound,
@@ -273,6 +294,12 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
           // La configuración inicial no termina hasta que hay un token de UEX válido.
           uexConfigured: uex.configured,
         });
+      }
+
+      // «Crear otro código», tras demasiados fallos. Solo desde este PC.
+      if (path === '/api/pair/code' && req.method === 'POST') {
+        if (!isLoopback(req)) return json(res, 403, { error: tx('Solo desde este PC', 'Only from this PC') });
+        return json(res, 200, pairCode.renew());
       }
 
       // Qué red de este PC va en el QR. Solo desde este PC.
@@ -325,7 +352,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
 
       if (path === '/manifest.webmanifest') {
         // start_url lleva la clave: la app de pantalla de inicio de iOS no comparte cookies con Safari.
-        return send(res, 200, MIME['.webmanifest']!, JSON.stringify(manifest(config.pairKey)));
+        return send(res, 200, MIME['.webmanifest']!, JSON.stringify(manifest(config.pairing.key)));
       }
 
       if (path === '/api/state') return json(res, 200, snapshot(tailer.state));
@@ -801,17 +828,21 @@ function isLoopback(req: IncomingMessage): boolean {
   return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
 }
 
-function authorize(req: IncomingMessage, res: ServerResponse, url: URL, key: string): boolean {
+function authorize(req: IncomingMessage, res: ServerResponse, url: URL, pairing: Pairing): boolean {
   if (isLoopback(req)) return true;
-  const fromQuery = url.searchParams.get('k');
-  if (fromQuery === key) {
-    res.setHeader('Set-Cookie', `${COOKIE}=${key}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`);
+  // Siempre se guarda la clave común, aunque llegue con una de las antiguas.
+  const remember = () => res.setHeader('Set-Cookie', `${COOKIE}=${pairing.key}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`);
+  if (keyMatches(pairing, url.searchParams.get('k'))) {
+    remember();
     return true;
   }
-  const cookie = req.headers.cookie ?? '';
-  const m = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(cookie);
-  if (m?.[1] === key) return true;
-  return req.headers['x-scm-key'] === key;
+  const cookie = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(req.headers.cookie ?? '')?.[1];
+  if (keyMatches(pairing, cookie)) {
+    if (cookie !== pairing.key) remember();
+    return true;
+  }
+  const header = req.headers['x-scm-key'];
+  return keyMatches(pairing, typeof header === 'string' ? header : null);
 }
 
 // ---------------------------------------------------------------- respuestas
@@ -894,15 +925,6 @@ function manifest(key: string) {
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
   };
-}
-
-function unauthorizedPage(): string {
-  return tx(
-    `<div><h1>CommandGlass</h1><p>Este dispositivo aún no está emparejado.</p>
-<p>En el PC abre <code>http://localhost:8777/pair</code> y escanea el código QR con el iPad.</p></div>`,
-    `<div><h1>CommandGlass</h1><p>This device is not paired yet.</p>
-<p>On the PC open <code>http://localhost:8777/pair</code> and scan the QR code with your iPad.</p></div>`,
-  );
 }
 
 function pairPage(svg: string, url: string): string {

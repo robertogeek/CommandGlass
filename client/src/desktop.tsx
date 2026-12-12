@@ -24,11 +24,15 @@ startClientLog('ventana del PC');
  * Las acciones nativas (elegir carpeta, iniciar con Windows) llegan por window.commandglass (preload de Electron).
  */
 
+interface PairCodeView { code: string | null; expiresAt: string | null }
+
 interface DesktopInfo {
   version: string;
   pairUrl: string;
   lanUrl: string;
   qrSvg: string;
+  /** El código de 6 dígitos (desde la 0.1.14). code null = anulado por demasiados fallos. */
+  pairCode?: PairCodeView;
   gameDir: string;
   gameDirFound: boolean;
   dataDir: string;
@@ -311,6 +315,52 @@ function useDesktopInfo() {
   return { info, error };
 }
 
+/** Emparejar sin cámara: la dirección de este PC y un código de 6 dígitos que se teclean en el tablet. */
+function PairByCode({ lanUrl, pair }: { lanUrl: string; pair: PairCodeView }) {
+  const { t } = useLang();
+  const [fresh, setFresh] = useState<PairCodeView | null>(null);
+  const [now, setNow] = useState(Date.now);
+  // El que llega del servidor cada 3 s manda; `fresh` solo adelanta el que se acaba de pedir.
+  useEffect(() => setFresh(null), [pair.code]);
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const renew = async () => {
+    const r = await fetch('/api/pair/code', { method: 'POST' }).catch(() => null);
+    if (r?.ok) setFresh((await r.json()) as PairCodeView);
+  };
+  const { code, expiresAt } = fresh ?? pair;
+  // El reloj de aquí va a golpes de un segundo: recién creado no puede pasar de 5:00.
+  const left = expiresAt ? Math.min(300, Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000))) : 0;
+  return (
+    <div className="desk-code">
+      <div className="desk-code-how">
+        <strong>{t('¿Sin cámara?', 'No camera?')}</strong>
+        {code ? (
+          <span>
+            {t('Abre', 'Open')} <b className="desk-code-url">{lanUrl.replace(/^https?:\/\//, '')}</b> {t('en el navegador del tablet y escribe este código.', 'in the tablet\'s browser and type this code.')}
+          </span>
+        ) : (
+          <span>{t('Demasiados intentos con un código equivocado. Crea otro para seguir.', 'Too many tries with a wrong code. Create another one to continue.')}</span>
+        )}
+      </div>
+      {code ? (
+        <div className="desk-code-num">
+          <output aria-label={t(`Código: ${code.split('').join(' ')}`, `Code: ${code.split('').join(' ')}`)}>
+            {code.slice(0, 3)} {code.slice(3)}
+          </output>
+          <span className="faint">{t('Cambia en', 'Changes in')} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
+        </div>
+      ) : (
+        <button className="chip on" onClick={() => void renew()}>
+          <RefreshCw size={15} aria-hidden /> {t('Crear otro código', 'Create another code')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Desktop() {
   const { t } = useLang();
   const { info, error } = useDesktopInfo();
@@ -416,7 +466,7 @@ function Desktop() {
             <li>
               <span className="desk-num" aria-hidden>1</span>
               <span>
-                {t('Abre la', 'Open the tablet')} <strong>{t('cámara', 'camera')}</strong> {t('del tablet y apunta al código.', 'and point it at the code.')}
+                {t('Abre la', 'Open the tablet')} <strong>{t('cámara', 'camera')}</strong> {t('del tablet y apunta al QR.', 'and point it at the QR code.')}
               </span>
             </li>
             <li>
@@ -430,6 +480,7 @@ function Desktop() {
               </span>
             </li>
           </ol>
+          {info?.pairCode && <PairByCode lanUrl={info.lanUrl} pair={info.pairCode} />}
           <NetworkPicker
             devices={devices.length}
             pairUrl={info?.pairUrl}
@@ -445,7 +496,7 @@ function Desktop() {
           <div className="desk-conn" aria-label={t('Conectados ahora', 'Connected now')}>
             <div className="desk-sublabel">{t('Conectados ahora', 'Connected now')}</div>
             {devices.length === 0 ? (
-              <div className="sub">{t('Ningún tablet todavía. Escanea el código para empezar.', 'No tablet yet. Scan the code to get started.')}</div>
+              <div className="sub">{t('Ningún tablet todavía. Escanea el QR o escribe el código en el tablet.', 'No tablet yet. Scan the QR code or type the code on the tablet.')}</div>
             ) : (
               devices.map((d, i) => (
                 <div key={i} className="desk-device">

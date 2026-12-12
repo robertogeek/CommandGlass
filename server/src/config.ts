@@ -1,8 +1,8 @@
-import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isGameDir, locateGameDir, normalizeGameDir } from './game/locate.ts';
+import { loadPairing, type Pairing } from './pairing.ts';
 
 export const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** En la app instalada, %APPDATA%\CommandGlass (lo pasa la app de escritorio). En desarrollo, data/. */
@@ -24,13 +24,14 @@ export interface AppConfig {
   /** false si no se ha encontrado el juego: la interfaz pide elegir la carpeta. */
   gameDirFound: boolean;
   port: number;
-  /** Clave para emparejar el iPad. Se genera la primera vez. */
-  pairKey: string;
+  /** Clave para emparejar el tablet: la misma para todas las versiones del juego. */
+  pairing: Pairing;
 }
 
 interface SavedConfig {
   gameDir?: string;
   port?: number;
+  /** Hasta la 0.1.13, la clave del tablet de esta versión del juego. Ahora es común (pairing.ts); se deja por si se vuelve atrás. */
   pairKey?: string;
 }
 
@@ -68,14 +69,13 @@ export function loadConfig(): AppConfig {
     gameDir: gameDir ?? saved.gameDir ?? FALLBACK_GAME_DIR,
     gameDirFound: gameDir !== null && isGameDir(gameDir),
     port: Number(process.env.PORT ?? saved.port ?? 8777),
-    pairKey: saved.pairKey ?? randomBytes(12).toString('hex'),
+    pairing: loadPairing(SHARED_DIR, saved.pairKey),
   };
   const next: SavedConfig = {
     ...saved,
     // Solo se recuerda una carpeta que de verdad tiene el juego.
     ...(config.gameDirFound ? { gameDir: config.gameDir } : {}),
     port: config.port,
-    pairKey: config.pairKey,
   };
   if (JSON.stringify(saved) !== JSON.stringify(next)) writeSavedConfig(next);
   return config;

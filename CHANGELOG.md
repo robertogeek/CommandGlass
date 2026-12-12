@@ -15,10 +15,14 @@ y sale en la lista de colaboradores del README.
 
 ## 0.1.14-beta (en desarrollo)
 
+- **Empareja el tablet con un código de 6 dígitos**, si no puedes escanear el QR. Abre en el navegador del tablet la dirección que sale en la ventana del PC y escribe el código. Cambia cada 5 minutos, vale una sola vez y se anula si alguien falla 5 veces.
+- **El tablet ya no se desempareja al pasar de LIVE a PTU.** Cada versión del juego guardaba su propia clave; ahora hay una para todas. No tienes que volver a emparejar nada.
 - **Pantalla completa en Android.** Un botón arriba, junto al idioma, quita las barras del navegador. Si recargas o sales sin querer, vuelve con el siguiente toque. Antes la guía te decía que bastaba con añadir CommandGlass a la pantalla de inicio, pero en Android eso solo crea un acceso directo que se abre en el navegador. Gracias a [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
 
 **English**
 
+- **Pair your tablet with a 6-digit code** if you can't scan the QR code. Open the address shown in the PC window in your tablet's browser and type the code. It changes every 5 minutes, works only once and is cancelled after 5 wrong tries.
+- **Your tablet no longer gets unpaired when you switch from LIVE to PTU.** Each game version kept its own key; now there's one for all of them. You don't need to pair anything again.
 - **Full screen on Android.** A button at the top, next to the language, hides the browser bars. If you reload or leave by accident, it comes back with your next tap. The guide used to say that adding CommandGlass to the Home screen was enough, but on Android that only creates a shortcut that opens in the browser. Thanks to [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
 
 ## 0.1.13-beta — 2026-12-12

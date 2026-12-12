@@ -223,6 +223,10 @@ la especificación de la sesión de telemetría; lo esencial:
   como los conmutadores de Mandos); se elige tocando y el QR cambia al momento, sin confirmar. Las VPN llevan la
   etiqueta «VPN». El único aviso es el del cortafuegos, y solo mientras no hay ningún tablet conectado.
   Lienzo: https://claude.ai/artifact/PS255xP7gZVmSgvjgeTZit
+- **Código de 6 dígitos** (`PairByCode` en `desktop.tsx`, clases `desk-code`): una fila entre el QR y la red. A la
+  izquierda, la dirección que se teclea; a la derecha, el código en grande, de tres en tres, y lo que le queda. Anulado
+  por fallos, el botón «Crear otro código» ocupa su sitio. En el tablet sin emparejar (`server/src/api/pairPage.ts`),
+  una sola pantalla con un campo: se envía solo al sexto dígito y los errores dicen qué hacer.
 - **Novedades** (`whatsNew.tsx`): un `<dialog>` centrado la primera vez que se abre cada versión, con su sección de
   CHANGELOG.md en el idioma de la app y las gracias a los colaboradores que salen en ella (enlaces a su GitHub).
 
