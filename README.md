@@ -38,6 +38,7 @@ Requisitos: Node.js 24 o superior.
 
 ```powershell
 npm run setup     # instala dependencias y compila la interfaz
+npm run desktop   # compila y abre la ventana del PC (sin instalar)
 npm start         # arranca el servidor (o doble clic en "CommandGlass.cmd")
 ```
 
@@ -114,6 +115,7 @@ El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la 
 
 | Comando | Qué hace |
 |---|---|
+| `npm run desktop` | Compila y abre la ventana del PC sin instalar nada |
 | `npm start` | Servidor + lector en vivo |
 | `npm run import` | Importa o completa el historial de `logbackups/` |
 | `npm run stats` | Resumen de la base de datos (para comprobar el parser) |
