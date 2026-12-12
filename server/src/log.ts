@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, renameSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { format } from 'node:util';
 
@@ -9,6 +9,8 @@ import { format } from 'node:util';
  */
 
 const MAX_BYTES = 1_000_000;
+/** Los bloques con los que se dibuja el QR de emparejar en la consola. Lleva la clave del tablet: no va a ningún registro. */
+const QR_BLOCKS = /[█▀▄]/;
 let file: string | null = null;
 let written = 0;
 
@@ -36,8 +38,7 @@ export function setupLog(dataDir: string): void {
 /** Escribe una línea en el registro (sin pasar por la consola). */
 export function write(level: string, message: string): void {
   if (!file) return;
-  // El QR del terminal no aporta nada en el registro.
-  if (/[█▀▄]/.test(message)) return;
+  if (QR_BLOCKS.test(message)) return;
   const line = `${new Date().toISOString()} [${level.toUpperCase()}] ${redact(message)}\n`;
   try {
     if (written + line.length > MAX_BYTES) {
@@ -49,6 +50,13 @@ export function write(level: string, message: string): void {
   } catch {
     /* sin registro: no se puede hacer nada más */
   }
+}
+
+/** Hasta la 0.1.13 la app guardaba el QR dibujado en servidor.log: quita los que queden. */
+export function dropSavedQr(path: string): void {
+  if (!existsSync(path)) return;
+  const text = readFileSync(path, 'utf8');
+  if (QR_BLOCKS.test(text)) writeFileSync(path, text.split('\n').filter((l) => !QR_BLOCKS.test(l)).join('\n'));
 }
 
 /** Nada de claves ni tokens en el registro: la clave de emparejamiento va en los enlaces (?k=…). */

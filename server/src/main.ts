@@ -129,8 +129,12 @@ server.on('error', (err: NodeJS.ErrnoException) => {
 });
 
 console.log(`\nEn este PC:   http://localhost:${config.port}`);
-console.log(`Emparejar:    http://localhost:${config.port}/pair  (o escanea este QR con el iPad)\n`);
-console.log(await QRCode.toString(pairUrl, { type: 'terminal', small: true }));
+// El QR lleva la clave del tablet. Dentro de la app no se dibuja: lo que sale por aquí se guarda en servidor.log.
+if (parent) console.log(`Emparejar:    http://localhost:${config.port}/pair`);
+else {
+  console.log(`Emparejar:    http://localhost:${config.port}/pair  (o escanea este QR con el iPad)\n`);
+  console.log(await QRCode.toString(pairUrl, { type: 'terminal', small: true }));
+}
 console.log('Si Windows pregunta por el firewall, permite el acceso en redes privadas.');
 
 function pickLanIp(): string {

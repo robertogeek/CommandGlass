@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, session
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { normalizeGameDir } from '../server/src/game/locate.ts';
+import { dropSavedQr } from '../server/src/log.ts';
 import { isGameRunning, isLauncherRunning, launchWithTelemetry } from './launcher.ts';
 import { isAlwaysOn, setAlwaysOn } from './telemetryEnv.ts';
 import { startUpdater, updateState } from './updater.ts';
@@ -92,6 +93,13 @@ function boot() {
     if (statSync(logFile).size > 2_000_000) renameSync(logFile, logFile.replace(/\.log$/, '.old.log'));
   } catch {
     /* aún no existe */
+  }
+  for (const f of [logFile, logFile.replace(/\.log$/, '.old.log')]) {
+    try {
+      dropSavedQr(f);
+    } catch {
+      /* no se puede leer o escribir: se intenta en el próximo arranque */
+    }
   }
   // Informe de diagnóstico: Windows pregunta dónde guardarlo (en Descargas por defecto) y luego se abre la carpeta.
   session.defaultSession.on('will-download', (_e, item) => {
