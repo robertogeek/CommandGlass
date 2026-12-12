@@ -163,3 +163,35 @@ jobs:
           } | ConvertTo-Json -Depth 6
           Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload)) | Out-Null
           'Aviso publicado en Discord.'
+
+      # El mismo aviso, solo en inglés, en el chat en inglés. Secreto aparte: cada webhook publica en un único canal.
+      - name: Aviso en Discord (inglés)
+        if: env.CG_RELEASE_CREATED == '1'
+        env:
+          DISCORD_WEBHOOK_EN: ${{ secrets.DISCORD_RELEASES_WEBHOOK_EN }}
+        shell: pwsh
+        run: |
+          if (-not $env:DISCORD_WEBHOOK_EN) { 'Sin webhook del canal en inglés: no se avisa.'; exit 0 }
+          $tag = '${{ github.ref_name }}'
+          $version = $tag.TrimStart('v') -replace '-', ' '
+          $url = "https://github.com/robertogeek/CommandGlass/releases/tag/$tag"
+          $body = (((Get-Content notes.md -Raw) -replace '<!--[\s\S]*?-->', '') -split '(?m)^---\s*$')[0]
+          $parts = $body -split '(?m)^\*\*English\*\*\s*$'
+          if ($parts.Count -lt 2) { throw "Falta la parte en inglés de $tag en CHANGELOG.md" }
+          $notes = $parts[1].Trim()
+          if ($notes.Length -gt 3800) { $notes = $notes.Substring(0, 3800).TrimEnd() + "…`n`n$url" }
+          if ($env:CG_TEST_BUILD) {
+            $title = "CommandGlass $version · test build"
+            $intro = '🧪 New test build: download it from its release.'
+          } else {
+            $title = "CommandGlass $version"
+            $intro = '🚀 New version: it updates itself when you open CommandGlass, or download it from https://robertogeek.com/CommandGlass/en/download.html'
+          }
+          $payload = @{
+            username = 'CommandGlass'
+            content  = $intro
+            embeds   = @(@{ title = $title; url = $url; description = $notes; color = 5091583 })
+            allowed_mentions = @{ parse = @() }
+          } | ConvertTo-Json -Depth 6
+          Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK_EN -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload)) | Out-Null
+          'Aviso en inglés publicado en Discord.'
