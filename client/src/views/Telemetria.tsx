@@ -143,7 +143,8 @@ const LOCOMOTION: Record<number, Bi> = { 1: ['A pie', 'On foot'], 2: ['EVA', 'EV
 export const ROLE: Record<number, Bi> = { 1: ['Piloto', 'Pilot'], 2: ['Artillero', 'Gunner'], 3: ['Tripulante', 'Crew'] };
 const CM: Record<number, string> = { 1: 'Decoy', 2: 'Noise' };
 
-const COMMAND = [`$env:GRPC_CLIENT_SERVER_ENABLED = 'true'`, `& 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe'`];
+const COMMAND = 'setx GRPC_CLIENT_SERVER_ENABLED true';
+const UNDO = 'reg delete HKCU\\Environment /v GRPC_CLIENT_SERVER_ENABLED /f';
 
 // ---------------------------------------------------------------- vista
 
@@ -696,19 +697,18 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
         />
         <p>
           {t(
-            'Star Citizen puede enviar a CommandGlass el estado de tu personaje y de tu nave unas 18 veces por segundo. Viene apagado: se enciende al abrir el RSI Launcher de una forma concreta, y solo para esa vez.',
-            "Star Citizen can send CommandGlass the state of your character and ship about 18 times a second. It's off by default: it turns on when you open the RSI Launcher in a specific way, and only for that time.",
+            'Star Citizen puede enviar a CommandGlass el estado de tu personaje y de tu nave unas 18 veces por segundo. Viene apagado: puedes dejarlo siempre encendido o encenderlo solo cuando quieras.',
+            "Star Citizen can send CommandGlass the state of your character and ship about 18 times a second. It's off by default: you can keep it always on, or turn it on only when you want.",
           )}
         </p>
         <ol>
           <li>
             <span className="num">1</span>
             <div>
-              <strong>{t('En la ventana de CommandGlass del PC, pulsa', 'In the CommandGlass window on the PC, press')}</strong>{' '}
-              <strong>{t('«Abrir Star Citizen con telemetría».', '"Open Star Citizen with telemetry".')}</strong>{' '}
+              <strong>{t('En la ventana de CommandGlass del PC, activa «Siempre encendida».', 'In the CommandGlass window on the PC, turn on "Always on".')}</strong>{' '}
               {t(
-                'Si el RSI Launcher ya está abierto, te ofrece cerrarlo y volver a abrirlo: con el launcher abierto de antes no se activa.',
-                "If the RSI Launcher is already open, it offers to close it and open it again: a launcher that was already open won't turn it on.",
+                'Así abres el RSI Launcher como siempre. Para encenderla solo una vez, pulsa «Abrir Star Citizen con telemetría». Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo: si no, no se entera.',
+                'Then you open the RSI Launcher as usual. To turn it on just once, press "Open Star Citizen with telemetry". If the launcher was already open, it offers to close and reopen it: otherwise it won\'t notice.',
               )}
             </div>
           </li>
@@ -717,15 +717,11 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
             <div>
               <strong>{t('O hazlo a mano:', 'Or do it by hand:')}</strong>{' '}
               {t(
-                'cierra el RSI Launcher del todo (también desde su icono junto al reloj de Windows), abre PowerShell y pega esto. Es lo que hay que hacer con la versión de la Microsoft Store.',
-                "close the RSI Launcher completely (including from its icon next to the Windows clock), open PowerShell and paste this. This is the way with the Microsoft Store version.",
+                'abre PowerShell en el PC y pega esto, una sola vez. Es lo que hay que hacer con la versión de la Microsoft Store. Después cierra el RSI Launcher del todo, también desde su icono junto al reloj, y vuelve a abrirlo.',
+                'open PowerShell on the PC and paste this, just once. This is the way with the Microsoft Store version. Then close the RSI Launcher completely, including from its icon next to the clock, and open it again.',
               )}
-              <div className="tl-code">
-                {COMMAND.map((l) => (
-                  <div key={l}>{l}</div>
-                ))}
-              </div>
-              <div className="sub">{t('Si instalaste el launcher en otra carpeta, cambia la ruta.', 'If you installed the launcher in another folder, change the path.')}</div>
+              <div className="tl-code">{COMMAND}</div>
+              <div className="sub">{t('Para quitarla:', 'To undo it:')} <code>{UNDO}</code></div>
             </div>
           </li>
           <li>
@@ -739,7 +735,7 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
         <div className="tl-safe">
           <ShieldCheck size={18} strokeWidth={1.7} aria-hidden />
           <span>
-            {t('No cambia nada en tu PC ni en el juego. Al cerrar el launcher, todo queda como estaba.', 'Nothing changes on your PC or in the game. When you close the launcher, everything goes back to how it was.')}
+            {t('No toca el juego. «Siempre encendida» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
           </span>
         </div>
       </section>

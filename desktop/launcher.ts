@@ -48,6 +48,9 @@ async function isRunning(exe: string): Promise<boolean> {
 /** ¿Está Star Citizen abierto? */
 export const isGameRunning = (): Promise<boolean> => isRunning(GAME_EXE);
 
+/** ¿Está el RSI Launcher abierto (aunque sea en la bandeja)? */
+export const isLauncherRunning = (): Promise<boolean> => isRunning(LAUNCHER_EXE);
+
 /** Carpeta del launcher según su desinstalador (DisplayIcon apunta a un archivo de su carpeta). */
 async function fromRegistry(): Promise<string | null> {
   const out = await run('reg', ['query', UNINSTALL_KEY, '/v', 'DisplayIcon']);

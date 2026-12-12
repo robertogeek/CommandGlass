@@ -2,7 +2,8 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, session
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { normalizeGameDir } from '../server/src/game/locate.ts';
-import { isGameRunning, launchWithTelemetry } from './launcher.ts';
+import { isGameRunning, isLauncherRunning, launchWithTelemetry } from './launcher.ts';
+import { isAlwaysOn, setAlwaysOn } from './telemetryEnv.ts';
 import { startUpdater, updateState } from './updater.ts';
 import { createScreens, MAX_SCREENS } from './screens.ts';
 import { widgetState } from './icue.ts';
@@ -570,6 +571,16 @@ function registerIpc() {
   ipcMain.handle('cg:toggle-screen', (e, id: unknown) => {
     if (!fromPcWindow(e) || typeof id !== 'number') return { ok: false };
     return screens?.toggle(id) ?? { ok: false };
+  });
+  // Telemetría siempre encendida (desde la 0.1.13). En la Store se puede leer, pero no cambiar: Windows aísla lo que
+  // el paquete escribe en el registro y el launcher no lo vería.
+  ipcMain.handle('cg:get-telemetry-always', async (e) => (fromPcWindow(e) ? { on: await isAlwaysOn(), canSet: !isStore } : null));
+  ipcMain.handle('cg:set-telemetry-always', async (e, on: unknown) => {
+    if (!fromPcWindow(e) || isStore || typeof on !== 'boolean') return null;
+    const now = await setAlwaysOn(on);
+    appendLog(`[telemetría] siempre encendida: ${on ? 'activar' : 'quitar'} → ${now ? 'encendida' : 'apagada'}`);
+    // El launcher que ya estaba abierto sigue con las variables de antes.
+    return { on: now, canSet: true, launcherRunning: await isLauncherRunning() };
   });
   // Widget de iCUE para la Xeneon Edge (desde la 0.1.11).
   ipcMain.handle('cg:get-widget', (e) => (fromPcWindow(e) ? getWidget() : null));

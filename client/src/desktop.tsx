@@ -49,6 +49,9 @@ interface Bridge {
   /** false en la versión de la Microsoft Store (y en versiones antiguas de la app, que no lo tienen). */
   canLaunchTelemetry?(): Promise<boolean>;
   launchTelemetry?(closeFirst: boolean): Promise<LaunchResult>;
+  /** Telemetría siempre encendida (desde la 0.1.13). canSet = false en la versión de la Microsoft Store. */
+  getTelemetryAlways?(): Promise<TelemetryAlways | null>;
+  setTelemetryAlways?(on: boolean): Promise<(TelemetryAlways & { launcherRunning: boolean }) | null>;
   /** Estado de la actualización; null si no aplica (Store o desarrollo). No existe en versiones antiguas de la app. */
   getUpdate?(): Promise<UpdateState | null>;
   installUpdate?(): Promise<void>;
@@ -72,6 +75,8 @@ type UpdateState =
   | { state: 'downloading'; version: string; percent: number }
   | { state: 'ready' | 'installing'; version: string }
   | { state: 'error'; message: string };
+
+interface TelemetryAlways { on: boolean; canSet: boolean }
 
 type LaunchResult =
   | { ok: true; closed: boolean }
@@ -577,6 +582,30 @@ function TelemetryLaunch() {
   const [can, setCan] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<LaunchResult | null>(null);
+  const [always, setAlways] = useState<TelemetryAlways | null>(null);
+  const [saving, setSaving] = useState(false);
+  // Se vuelve a mirar al traer la ventana al frente: otras apps (GameGlass) también la encienden.
+  useEffect(() => {
+    if (!bridge?.getTelemetryAlways) return;
+    const read = () => void bridge?.getTelemetryAlways?.().then(setAlways).catch(() => {});
+    read();
+    window.addEventListener('focus', read);
+    return () => window.removeEventListener('focus', read);
+  }, []);
+  const toggleAlways = async () => {
+    if (!bridge?.setTelemetryAlways || !always) return;
+    setSaving(true);
+    setResult(null);
+    try {
+      const r = await bridge.setTelemetryAlways(!always.on);
+      if (r) setAlways(r);
+      // Un launcher abierto de antes no se entera del cambio: se ofrece cerrarlo y reabrirlo.
+      if (r?.on && r.launcherRunning) setResult({ ok: false, reason: 'launcher-running' });
+    } catch {
+      /* se queda como estaba */
+    }
+    setSaving(false);
+  };
   useEffect(() => {
     if (!bridge?.canLaunchTelemetry) return setCan(false);
     bridge.canLaunchTelemetry().then(setCan).catch(() => setCan(false));
@@ -632,8 +661,8 @@ function TelemetryLaunch() {
       </div>
       <p className="sub">
         {t(
-          'Star Citizen puede enviar al tablet lo que pasa en directo, unas 18 veces por segundo. Viene apagada: se enciende al abrir el RSI Launcher de una forma concreta, solo para esa vez.',
-          "Star Citizen can send the tablet what's happening live, about 18 times a second. It's off by default: it turns on when the RSI Launcher is opened in a specific way, just for that time.",
+          'Star Citizen puede enviar al tablet lo que pasa en directo, unas 18 veces por segundo. Viene apagada: déjala siempre encendida o enciéndela solo cuando quieras.',
+          "Star Citizen can send the tablet what's happening live, about 18 times a second. It's off by default: keep it always on, or turn it on only when you want.",
         )}
       </p>
       <div className="desk-tele-what">
@@ -646,11 +675,11 @@ function TelemetryLaunch() {
           <span>{t('Luces de aviso, velocidad, rumbo, hidrógeno, boost, energía, armas y contramedidas', 'Warning lights, speed, heading, hydrogen, boost, power, weapons and countermeasures')}</span>
         </div>
       </div>
-      {can !== false && (
+      {always?.on && (
         <ol className="desk-howto">
           <li>
             <span className="desk-num" aria-hidden>1</span>
-            <span>{t('Pulsa el botón de abajo: se abre el RSI Launcher.', 'Press the button below: the RSI Launcher opens.')}</span>
+            <span>{t('Abre el RSI Launcher como siempre.', 'Open the RSI Launcher as usual.')}</span>
           </li>
           <li>
             <span className="desk-num" aria-hidden>2</span>
@@ -663,14 +692,36 @@ function TelemetryLaunch() {
         </ol>
       )}
       <div className="desk-tele-go">
+        {always?.canSet && (
+          <div className="kv desk-always">
+            <span>
+              {t('Siempre encendida', 'Always on')}
+              <span className="faint desk-small">
+                {t('Guarda una variable en tu usuario de Windows. No toca el juego.', "Saves a variable in your Windows user. It doesn't touch the game.")}
+              </span>
+            </span>
+            <button
+              className={`seg ${always.on ? 'on' : ''}`}
+              role="switch"
+              aria-checked={always.on}
+              aria-label={t('Telemetría siempre encendida', 'Telemetry always on')}
+              onClick={() => void toggleAlways()}
+              disabled={saving || busy}
+            >
+              {always.on ? t('Activado', 'On') : t('Desactivado', 'Off')}
+            </button>
+          </div>
+        )}
         {can === false ? (
           <div className="sub">
-            {t(
-              'En la versión de la Microsoft Store se activa a mano: la pestaña Telemetría del tablet explica cómo.',
-              'In the Microsoft Store version it is turned on by hand: the Telemetry tab on the tablet explains how.',
-            )}
+            {always?.on
+              ? t('Ya está siempre encendida en este PC.', 'It is already always on on this PC.')
+              : t(
+                  'En la versión de la Microsoft Store se activa a mano, una sola vez: la pestaña Telemetría del tablet explica cómo.',
+                  'In the Microsoft Store version it is turned on by hand, just once: the Telemetry tab on the tablet explains how.',
+                )}
           </div>
-        ) : (
+        ) : always?.on && !result ? null : (
           <>
             {result && (
               <div className={`sub ${result.ok ? 'desk-ok' : 'desk-warn'}`} role="status">
@@ -678,7 +729,7 @@ function TelemetryLaunch() {
               </div>
             )}
             <div className="desk-actions">
-              {mustClose ? (
+              {always?.on && !mustClose ? null : mustClose ? (
                 <>
                   <button className="chip on desk-big" onClick={() => void launch(true)} disabled={busy}>
                     <Power size={16} aria-hidden /> {busy ? t('Reabriendo…', 'Reopening…') : t('Cerrar el launcher y reabrirlo', 'Close and reopen the launcher')}
@@ -694,7 +745,7 @@ function TelemetryLaunch() {
               )}
             </div>
             {!result && (
-              <div className="faint desk-small">{t('No cambia nada en tu PC ni en el juego, y solo lee datos.', 'Nothing changes on your PC or in the game, and it only reads data.')}</div>
+              <div className="faint desk-small">{t('El botón la enciende solo esta vez: no cambia nada en tu PC ni en el juego.', 'The button turns it on just this once: nothing changes on your PC or in the game.')}</div>
             )}
           </>
         )}

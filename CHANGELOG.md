@@ -13,6 +13,14 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.13-beta (en desarrollo)
+
+- **Telemetría siempre encendida.** Nuevo interruptor en la ventana del PC, en **Telemetría → Siempre encendida**: lo activas una vez y abres el RSI Launcher como siempre, sin pasar por CommandGlass. Guarda una variable en tu usuario de Windows (`GRPC_CLIENT_SERVER_ENABLED`), no toca el juego y se quita desde el mismo sitio. Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo. El botón **Abrir Star Citizen con telemetría** sigue ahí para encenderla solo una vez. En la versión de la Microsoft Store se activa con un comando, también una sola vez: lo tienes en la pestaña Telemetría del tablet.
+
+**English**
+
+- **Telemetry always on.** New switch in the PC window, under **Telemetry → Always on**: turn it on once and open the RSI Launcher as usual, without going through CommandGlass. It saves a variable in your Windows user (`GRPC_CLIENT_SERVER_ENABLED`), doesn't touch the game, and you turn it off in the same place. If the launcher was already open, it offers to close and reopen it. The **Open Star Citizen with telemetry** button is still there to turn it on just once. In the Microsoft Store version it takes one command, also just once: you'll find it in the Telemetry tab on the tablet.
+
 ## 0.1.12-beta — 2026-12-08
 
 - **Cabina de la Xeneon Edge: el escáner de firmas, rehecho para la pantalla.** En la 0.1.11 se veía muy pequeño: el teclado ocupaba solo la mitad de arriba del módulo y el texto era diminuto. Ahora el teclado llena todo el alto, con teclas grandes para tocar con el brazo estirado, y el resultado va con letra de cabina. Sin nada tecleado salen tus últimos escaneos, y con un toque vuelves a ver qué eran.
