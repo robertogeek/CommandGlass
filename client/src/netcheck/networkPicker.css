@@ -9,7 +9,7 @@
 .net-pick { display: grid; gap: 8px; font-size: var(--fs); }
 .net-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .net-pick-head .desk-sublabel { margin: 0; }
-.net-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.net-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
 .net-option {
   min-height: 64px;
   min-width: 0;
@@ -37,7 +37,7 @@
 
 /* Aviso del cortafuegos: lo único que puede impedir conectar y que se arregla desde este PC. */
 .net-alert {
-  display: grid; gap: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px;
   padding: 14px 16px;
   font-size: var(--fs);
   background: color-mix(in srgb, var(--amber) 8%, transparent);
@@ -47,7 +47,7 @@
 .net-alert-text { display: flex; gap: 10px; align-items: flex-start; }
 .net-alert-text > svg { flex: none; margin-top: 2px; color: var(--amber); }
 .net-alert-title { color: var(--frost); }
-.net-alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.net-alert-actions { display: grid; gap: 8px; }
 .net-alert .spin { animation: desk-spin 1s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {

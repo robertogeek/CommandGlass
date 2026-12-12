@@ -223,6 +223,9 @@ la especificación de la sesión de telemetría; lo esencial:
   como los conmutadores de Mandos); se elige tocando y el QR cambia al momento, sin confirmar. Las VPN llevan la
   etiqueta «VPN». El único aviso es el del cortafuegos, y solo mientras no hay ningún tablet conectado.
   Lienzo: https://claude.ai/artifact/PS255xP7gZVmSgvjgeTZit
+- **Panel del tablet sin scroll a 1080p**: los pasos van al lado del QR (`desk-scan`) y la Xeneon Edge en una sola fila. Con
+  varias redes, aviso del cortafuegos o varios tablets se esconde la ayuda de las pantallas. Las pantallas y el widget solo
+  salen dentro de la app: al medir esta ventana en un navegador hay que simular `window.commandglass`.
 - **Código de 6 dígitos** (`PairByCode` en `desktop.tsx`, clases `desk-code`): una fila entre el QR y la red. A la
   izquierda, la dirección que se teclea; a la derecha, el código en grande, de tres en tres, y lo que le queda. Anulado
   por fallos, el botón «Crear otro código» ocupa su sitio. En el tablet sin emparejar (`server/src/api/pairPage.ts`),

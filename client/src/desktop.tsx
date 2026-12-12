@@ -204,7 +204,7 @@ function XeneonWidget() {
   const ready = w.installed !== null && !w.outdated;
   return (
     <div className="desk-conn desk-widget" aria-label={t('En tu Xeneon Edge', 'On your Xeneon Edge')}>
-      <div className="desk-sublabel">{t('O en tu Xeneon Edge, como widget de iCUE', 'Or on your Xeneon Edge, as an iCUE widget')}</div>
+      <div className="desk-sublabel">{t('O en tu Xeneon Edge, con iCUE', 'Or on your Xeneon Edge, with iCUE')}</div>
       <div className="sub">
         {!w.icue
           ? t('Hace falta iCUE de Corsair 5.54 o posterior.', 'Needs Corsair iCUE 5.54 or later.')
@@ -454,36 +454,38 @@ function Desktop() {
       <main className="desk-main">
         <section className="panel desk-tablet" aria-label={t('Emparejar el tablet', 'Pair the tablet')}>
           <div className="label"><Tablet size={16} aria-hidden /> {t('Empareja tu tablet', 'Pair your tablet')}</div>
-          <div className="desk-qr-wrap">
-            {info ? (
-              <div
-                className="qr-box"
-                dangerouslySetInnerHTML={{ __html: info.qrSvg }}
-                aria-label={t('Código QR para abrir CommandGlass en el tablet', 'QR code to open CommandGlass on the tablet')}
-                role="img"
-              />
-            ) : (
-              <div className="qr-box qr-loading">{t('Preparando código…', 'Preparing code…')}</div>
-            )}
+          <div className="desk-scan">
+            <div className="desk-qr-wrap">
+              {info ? (
+                <div
+                  className="qr-box"
+                  dangerouslySetInnerHTML={{ __html: info.qrSvg }}
+                  aria-label={t('Código QR para abrir CommandGlass en el tablet', 'QR code to open CommandGlass on the tablet')}
+                  role="img"
+                />
+              ) : (
+                <div className="qr-box qr-loading">{t('Preparando código…', 'Preparing code…')}</div>
+              )}
+            </div>
+            <ol className="desk-howto">
+              <li>
+                <span className="desk-num" aria-hidden>1</span>
+                <span>
+                  {t('Abre la', 'Open the tablet')} <strong>{t('cámara', 'camera')}</strong> {t('del tablet y apunta al QR.', 'and point it at the QR code.')}
+                </span>
+              </li>
+              <li>
+                <span className="desk-num" aria-hidden>2</span>
+                <span>{t('Toca el aviso para abrir CommandGlass en el navegador.', 'Tap the notification to open CommandGlass in the browser.')}</span>
+              </li>
+              <li>
+                <span className="desk-num" aria-hidden>3</span>
+                <span>
+                  {t('Sigue la guía que sale en el tablet para', 'Follow the guide on the tablet to')} <strong>{t('quitar las barras del navegador', 'hide the browser bars')}</strong>.
+                </span>
+              </li>
+            </ol>
           </div>
-          <ol className="desk-howto">
-            <li>
-              <span className="desk-num" aria-hidden>1</span>
-              <span>
-                {t('Abre la', 'Open the tablet')} <strong>{t('cámara', 'camera')}</strong> {t('del tablet y apunta al QR.', 'and point it at the QR code.')}
-              </span>
-            </li>
-            <li>
-              <span className="desk-num" aria-hidden>2</span>
-              <span>{t('Toca el aviso para abrir CommandGlass en el navegador.', 'Tap the notification to open CommandGlass in the browser.')}</span>
-            </li>
-            <li>
-              <span className="desk-num" aria-hidden>3</span>
-              <span>
-                {t('Sigue la guía que sale en el tablet para', 'Follow the guide on the tablet to')} <strong>{t('quitar las barras del navegador', 'hide the browser bars')}</strong>.
-              </span>
-            </li>
-          </ol>
           {info?.pairCode && <PairByCode lanUrl={info.lanUrl} pair={info.pairCode} />}
           <NetworkPicker
             devices={devices.length}
@@ -497,7 +499,7 @@ function Desktop() {
               )
             }
           />
-          <div className="desk-conn" aria-label={t('Conectados ahora', 'Connected now')}>
+          <div className={`desk-conn ${devices.length ? '' : 'desk-none'}`} aria-label={t('Conectados ahora', 'Connected now')}>
             <div className="desk-sublabel">{t('Conectados ahora', 'Connected now')}</div>
             {devices.length === 0 ? (
               <div className="sub">{t('Ningún tablet todavía. Escanea el QR o escribe el código en el tablet.', 'No tablet yet. Scan the QR code or type the code on the tablet.')}</div>
