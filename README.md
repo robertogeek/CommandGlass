@@ -38,9 +38,11 @@ Requisitos: Node.js 24 o superior.
 
 ```powershell
 npm run setup     # instala dependencias y compila la interfaz
-npm run desktop   # compila y abre la ventana del PC (sin instalar)
 npm start         # arranca el servidor (o doble clic en "CommandGlass.cmd")
+npm run desktop   # o bien: compila y abre la app con su ventana del PC, sin instalarla
 ```
+
+Usa `npm start` o `npm run desktop`, no los dos a la vez: comparten el puerto. Antes de `npm run desktop`, cierra la CommandGlass instalada, también desde la bandeja; si está abierta, saldrá su ventana en vez de la tuya.
 
 Al arrancar, importa los logs archivados de `logbackups/` y empieza a vigilar `Game.log`.
 
@@ -115,8 +117,8 @@ El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la 
 
 | Comando | Qué hace |
 |---|---|
-| `npm run desktop` | Compila y abre la ventana del PC sin instalar nada |
 | `npm start` | Servidor + lector en vivo |
+| `npm run desktop` | Compila y abre la app con su ventana del PC, sin instalarla (en vez de `npm start`) |
 | `npm run import` | Importa o completa el historial de `logbackups/` |
 | `npm run stats` | Resumen de la base de datos (para comprobar el parser) |
 | `npm test` | Pruebas del parser con líneas reales del log |
@@ -148,6 +150,7 @@ Thanks to everyone who has improved CommandGlass with their code. Each contribut
 | --- | --- | --- |
 | [@kp1304](https://github.com/kp1304) | Elegir la red del QR del tablet y avisar si el cortafuegos no le deja entrar · Choosing the tablet QR's network and warning when the firewall blocks it ([#1](https://github.com/robertogeek/CommandGlass/pull/1)) | 0.1.9 |
 | [@kp1304](https://github.com/kp1304) | Pantalla completa en los tablets Android · Full screen on Android tablets ([#7](https://github.com/robertogeek/CommandGlass/pull/7)) | 0.1.14 |
+| [@kp1304](https://github.com/kp1304) | Explicar en el README cómo abrir la ventana del PC sin instalar · Explaining in the README how to open the PC window without installing ([#8](https://github.com/robertogeek/CommandGlass/pull/8)) | 0.1.14 |
 
 ## Licencia / License
 
