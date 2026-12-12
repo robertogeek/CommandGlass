@@ -182,6 +182,8 @@ function startServer() {
     CG_DESKTOP_LOG: logFile,
     CG_CLIENT_DIST: paths.client,
     CG_VERSION: versionLabel(),
+    // La ayuda del tablet enseña solo los pasos de la versión instalada.
+    ...(isStore ? { CG_STORE: '1' } : {}),
     PORT: String(PORT),
     CG_LOCALE: app.getLocale(),
   };

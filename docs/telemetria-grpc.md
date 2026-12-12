@@ -15,6 +15,8 @@ variables puestas solo para esa sesión del launcher; la sonda solo leyó datos.
 - Desde la 0.1.13, la ventana del PC puede dejarla puesta en el usuario de Windows (**Telemetría →
   Activarla siempre**, `desktop/telemetryEnv.ts`), y entonces basta con abrir el launcher como
   siempre. GameGlass Hub pone la misma variable por su cuenta.
+- La versión de la Microsoft Store no puede guardarla (Windows la dejaría en una copia privada del
+  paquete): la ventana del PC da el comando para copiarlo y los pasos, y la luz se pone verde sola.
 - Tiene un único método, `TelemetryStream`, que envía en *streaming* unos **17 fotogramas por
   segundo** con el estado de la nave (vuelo, energía, luces de aviso, tren, puertas, armas,
   contramedidas), del personaje (salud, oxígeno, hambre, sed, temperatura, pulso, entorno, puesto)

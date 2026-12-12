@@ -212,6 +212,12 @@ body {
 .desk-switch[aria-checked='true'] { color: var(--green); }
 .desk-switch[aria-checked='true'] .desk-switch-track { border-color: rgba(111, 209, 138, 0.6); background: rgba(111, 209, 138, 0.22); }
 .desk-switch[aria-checked='true'] .desk-switch-track i { transform: translateX(24px); background: var(--green); }
+/* Versión de la Microsoft Store: los pasos a mano, con su comando listo para copiar. */
+.desk-hand { display: grid; gap: 10px; }
+.desk-command { display: flex; align-items: center; gap: 12px; }
+.desk-command code { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--seam-hi); border-radius: var(--r-ctl, 6px); background: #060a10; font: 14px/1.5 Consolas, 'Cascadia Mono', ui-monospace, monospace; color: var(--frost); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.desk-command .chip { flex: none; }
+.desk-command.off { justify-content: space-between; }
 .desk .desk-always { align-items: center; gap: 16px; }
 .desk-always > span { display: grid; gap: 3px; }
 .desk-big { min-height: clamp(46px, 5.4vh, 56px); padding: 0 22px; font-size: clamp(14px, 1.55vh, 16px); }
@@ -282,10 +288,11 @@ code { color: var(--accent); }
 
 /* ---------- si se encoge la ventana (la resolución mínima es 1080p): se esconde lo accesorio de la telemetría */
 /* Con un resultado del botón (que puede ser largo: bandeja, administrador…) se quitan los ejemplos de qué se ve. */
-.desk-tele.has-result .desk-tele-what { display: none; }
+.desk-tele.has-result .desk-tele-what, .desk-tele.has-hand .desk-tele-what { display: none; }
 
 @media (max-height: 960px) {
   .desk-tele-what, .desk-tele .desk-howto, .desk-tele .desk-small { display: none; }
+  .desk-tele .desk-hand .desk-howto { display: grid; }
   .desk-tele.has-result > p.sub { display: none; }
   .desk-coffee > .sub { display: none; }
   .desk-screens > .sub, .desk-widget > .sub { display: none; }

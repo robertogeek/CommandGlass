@@ -765,7 +765,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         const snap = telemetry.snapshot();
         // Nombre oficial de la nave (catálogo de la wiki); sin él, null y la pantalla usa la clase tal cual.
         const vehicleName = snap.vehicle ? await shipNameOf(snap.vehicle.className) : null;
-        const out = { ...snap, vehicleName };
+        const out = { ...snap, vehicleName, store: process.env.CG_STORE === '1' };
         return json(res, 200, url.searchParams.get('debug') === '1' ? { ...out, debug: telemetry.debug() } : out);
       }
 

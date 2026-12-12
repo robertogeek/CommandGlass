@@ -607,6 +607,59 @@ function TelemetryLight({ on, game }: { on: boolean; game: boolean | null }) {
   );
 }
 
+const TELEMETRY_ON = 'setx GRPC_CLIENT_SERVER_ENABLED true';
+/** Avisa a Windows del cambio (`reg delete` no lo hace, y el launcher seguiría con ella hasta cerrar sesión). */
+const TELEMETRY_OFF = "[Environment]::SetEnvironmentVariable('GRPC_CLIENT_SERVER_ENABLED', [NullString]::Value, 'User')";
+
+/** Copia un comando para pegarlo en PowerShell. */
+function CopyCommand({ command, label, main }: { command: string; label: string; main?: boolean }) {
+  const { t } = useLang();
+  const [state, setState] = useState<'copied' | 'failed' | null>(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setState('copied');
+    } catch {
+      setState('failed');
+    }
+    window.setTimeout(() => setState(null), 2500);
+  };
+  return (
+    <button type="button" className={`chip ${main ? 'on desk-big' : ''}`} onClick={() => void copy()}>
+      <Copy size={15} aria-hidden />
+      <span aria-live="polite">{state === 'copied' ? t('Comando copiado', 'Command copied') : state === 'failed' ? t('No se ha podido copiar', "Couldn't copy") : label}</span>
+    </button>
+  );
+}
+
+/** Versión de la Microsoft Store: Windows no la deja guardar la variable para los demás programas, así que va a mano. */
+function TelemetryByHand() {
+  const { t } = useLang();
+  return (
+    <div className="desk-hand">
+      <div className="desk-sublabel">{t('Actívala: solo hay que hacerlo una vez', 'Turn it on: you only do this once')}</div>
+      <ol className="desk-howto">
+        <li>
+          <span className="desk-num" aria-hidden>1</span>
+          <span>{t('Copia el comando con el botón de abajo.', 'Copy the command with the button below.')}</span>
+        </li>
+        <li>
+          <span className="desk-num" aria-hidden>2</span>
+          <span>{t('Abre PowerShell desde el menú Inicio, pégalo y pulsa Intro. La luz se pondrá verde.', 'Open PowerShell from the Start menu, paste it and press Enter. The light will turn green.')}</span>
+        </li>
+        <li>
+          <span className="desk-num" aria-hidden>3</span>
+          <span>{t('Cierra el RSI Launcher, también desde su icono junto al reloj, y ábrelo otra vez.', 'Close the RSI Launcher, including from its icon next to the clock, and open it again.')}</span>
+        </li>
+      </ol>
+      <div className="desk-command">
+        <code>{TELEMETRY_ON}</code>
+        <CopyCommand main command={TELEMETRY_ON} label={t('Copiar comando', 'Copy command')} />
+      </div>
+    </div>
+  );
+}
+
 /** Abrir el RSI Launcher con la telemetría encendida, para la pestaña Telemetría del tablet. */
 function TelemetryLaunch({ game }: { game: boolean | null }) {
   const { t } = useLang();
@@ -624,6 +677,16 @@ function TelemetryLaunch({ game }: { game: boolean | null }) {
     window.addEventListener('focus', read);
     return () => window.removeEventListener('focus', read);
   }, []);
+  // En la versión de la Store se activa desde PowerShell, con esta ventana a la vista: la luz tiene que enterarse sola.
+  const byHand = always?.canSet === false;
+  const waitingForHand = byHand && !always.on;
+  useEffect(() => {
+    if (!waitingForHand) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void bridge?.getTelemetryAlways?.().then(setAlways).catch(() => {});
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [waitingForHand]);
   const toggleAlways = async () => {
     if (!bridge?.setTelemetryAlways || !always) return;
     setSaving(true);
@@ -687,7 +750,7 @@ function TelemetryLaunch({ game }: { game: boolean | null }) {
 
   const mustClose = result && !result.ok && result.reason === 'launcher-running';
   return (
-    <section className={`panel desk-tele ${result ? 'has-result' : ''}`} aria-label={t('Telemetría', 'Telemetry')}>
+    <section className={`panel desk-tele ${result ? 'has-result' : ''} ${can === false && !always?.on ? 'has-hand' : ''}`} aria-label={t('Telemetría', 'Telemetry')}>
       <div className="label">
         <Activity size={16} aria-hidden /> {t('Telemetría', 'Telemetry')} <span className="desk-badge">{t('Experimental', 'Experimental')}</span>
       </div>
@@ -712,7 +775,11 @@ function TelemetryLaunch({ game }: { game: boolean | null }) {
         <ol className="desk-howto">
           <li>
             <span className="desk-num" aria-hidden>1</span>
-            <span>{t('Abre el RSI Launcher como siempre.', 'Open the RSI Launcher as usual.')}</span>
+            <span>
+              {byHand
+                ? t('Cierra el RSI Launcher del todo y ábrelo.', 'Fully close the RSI Launcher and open it.')
+                : t('Abre el RSI Launcher como siempre.', 'Open the RSI Launcher as usual.')}
+            </span>
           </li>
           <li>
             <span className="desk-num" aria-hidden>2</span>
@@ -737,14 +804,14 @@ function TelemetryLaunch({ game }: { game: boolean | null }) {
           </div>
         )}
         {can === false ? (
-          <div className="sub">
-            {always?.on
-              ? null
-              : t(
-                  'En la versión de la Microsoft Store se activa a mano, una sola vez: la pestaña Telemetría del tablet explica cómo.',
-                  'In the Microsoft Store version it is turned on by hand, just once: the Telemetry tab on the tablet explains how.',
-                )}
-          </div>
+          always?.on ? (
+            <div className="desk-command off">
+              <span className="faint">{t('Para quitarla, pega este comando en PowerShell.', 'To turn it off, paste this command in PowerShell.')}</span>
+              <CopyCommand command={TELEMETRY_OFF} label={t('Copiar comando', 'Copy command')} />
+            </div>
+          ) : (
+            <TelemetryByHand />
+          )
         ) : always?.on && !result ? null : (
           <>
             {result && (

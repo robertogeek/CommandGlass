@@ -84,6 +84,8 @@ export interface Snapshot {
   weapons: Weapons | null;
   /** Nombre oficial de la nave en la que vas (catálogo de la wiki), si se conoce. */
   vehicleName?: string | null;
+  /** El PC lleva la versión de la Microsoft Store: la telemetría se activa con un comando. */
+  store?: boolean;
   debug?: {
     raw: Record<string, unknown> | null;
     rawBytes: number;
@@ -156,7 +158,6 @@ export const ROLE: Record<number, Bi> = { 1: ['Piloto', 'Pilot'], 2: ['Artillero
 const CM: Record<number, string> = { 1: 'Decoy', 2: 'Noise' };
 
 const COMMAND = 'setx GRPC_CLIENT_SERVER_ENABLED true';
-const UNDO = 'reg delete HKCU\\Environment /v GRPC_CLIENT_SERVER_ENABLED /f';
 
 // ---------------------------------------------------------------- vista
 
@@ -205,7 +206,7 @@ export function Telemetria() {
   };
 
   let body;
-  if (showHelp) body = <HelpBody t={t} onBack={help && link !== 'off' ? () => setHelp(false) : undefined} />;
+  if (showHelp) body = <HelpBody t={t} store={snap?.store ?? false} onBack={help && link !== 'off' ? () => setHelp(false) : undefined} />;
   else if (link === 'waiting') body = <WaitBody t={t} ms={snap?.waitingMs ?? 0} onHelp={() => setHelp(true)} />;
   else if (debug && snap) body = <DebugBody t={t} snap={snap} dbg={dbg ?? null} paused={paused} onPause={togglePause} />;
   else if (snap?.vehicle && snap.actor) body = <ShipBody t={t} actor={snap.actor} vehicle={snap.vehicle} weapons={snap.weapons} />;
@@ -692,7 +693,7 @@ function Row({ k, v, u, tone }: { k: string; v: string; u?: string; tone?: 'ok' 
 
 // ---------------------------------------------------------------- sin datos
 
-function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
+function HelpBody({ t, store, onBack }: { t: T; store: boolean; onBack?: () => void }) {
   return (
     <div className="tl-help">
       <section className="panel tl-steps" aria-label={t('Activar la telemetría', 'Turn on telemetry')}>
@@ -709,45 +710,95 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
         />
         <p>
           {t(
-            'Star Citizen puede enviar a CommandGlass el estado de tu personaje y de tu nave unas 18 veces por segundo. Viene apagado: puedes dejarlo siempre encendido o encenderlo solo cuando quieras.',
-            "Star Citizen can send CommandGlass the state of your character and ship about 18 times a second. It's off by default: you can keep it always on, or turn it on only when you want.",
+            'Star Citizen puede enviar a CommandGlass el estado de tu personaje y de tu nave unas 18 veces por segundo. Viene apagado: ' + (store ? 'lo enciendes una vez y ya se queda.' : 'puedes dejarlo siempre encendido o encenderlo solo cuando quieras.'),
+            "Star Citizen can send CommandGlass the state of your character and ship about 18 times a second. It's off by default: " + (store ? 'turn it on once and it stays on.' : 'you can keep it always on, or turn it on only when you want.'),
           )}
         </p>
-        <ol>
-          <li>
-            <span className="num">1</span>
-            <div>
-              <strong>{t('En la ventana de CommandGlass del PC, enciende «Activarla siempre».', 'In the CommandGlass window on the PC, switch on "Always turn it on".')}</strong>{' '}
-              {t(
-                'Así abres el RSI Launcher como siempre. Para encenderla solo una vez, pulsa «Abrir Star Citizen con telemetría». Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo: si no, no se entera.',
-                'Then you open the RSI Launcher as usual. To turn it on just once, press "Open Star Citizen with telemetry". If the launcher was already open, it offers to close and reopen it: otherwise it won\'t notice.',
-              )}
-            </div>
-          </li>
-          <li>
-            <span className="num">2</span>
-            <div>
-              <strong>{t('O hazlo a mano:', 'Or do it by hand:')}</strong>{' '}
-              {t(
-                'abre PowerShell en el PC y pega esto, una sola vez. Es lo que hay que hacer con la versión de la Microsoft Store. Después cierra el RSI Launcher del todo, también desde su icono junto al reloj, y vuelve a abrirlo.',
-                'open PowerShell on the PC and paste this, just once. This is the way with the Microsoft Store version. Then close the RSI Launcher completely, including from its icon next to the clock, and open it again.',
-              )}
-              <div className="tl-code">{COMMAND}</div>
-              <div className="sub">{t('Para quitarla:', 'To undo it:')} <code>{UNDO}</code></div>
-            </div>
-          </li>
-          <li>
-            <span className="num">3</span>
-            <div>
-              <strong>{t('Entra al universo.', 'Enter the universe.')}</strong>{' '}
-              {t('Esta pestaña empieza a recibir datos sola, sin tocar nada más.', 'This tab starts receiving data by itself.')}
-            </div>
-          </li>
-        </ol>
+        {store ? (
+          <ol>
+            <li>
+              <span className="num">1</span>
+              <div>
+                <strong>{t('En la ventana de CommandGlass del PC, pulsa «Copiar comando».', 'In the CommandGlass window on the PC, press “Copy command”.')}</strong>{' '}
+                {t(
+                  'Está en el panel Telemetría. Es este:',
+                  "It's in the Telemetry panel. This is the one:",
+                )}
+                <div className="tl-code">{COMMAND}</div>
+              </div>
+            </li>
+            <li>
+              <span className="num">2</span>
+              <div>
+                <strong>{t('Abre PowerShell en el PC, pégalo y pulsa Intro.', 'Open PowerShell on the PC, paste it and press Enter.')}</strong>{' '}
+                {t(
+                  'Solo hay que hacerlo una vez. En la ventana de CommandGlass, la luz de la telemetría se pondrá verde.',
+                  'You only do this once. In the CommandGlass window, the telemetry light will turn green.',
+                )}
+              </div>
+            </li>
+            <li>
+              <span className="num">3</span>
+              <div>
+                <strong>{t('Cierra el RSI Launcher del todo y vuelve a abrirlo.', 'Close the RSI Launcher completely and open it again.')}</strong>{' '}
+                {t(
+                  'Ciérralo también desde su icono junto al reloj: si se queda abierto, no se entera del cambio.',
+                  "Close it from its icon next to the clock too: if it stays open, it won't notice the change.",
+                )}
+              </div>
+            </li>
+            <li>
+              <span className="num">4</span>
+              <div>
+                <strong>{t('Entra al universo.', 'Enter the universe.')}</strong>{' '}
+                {t(
+                  'Esta pestaña empieza a recibir datos sola, sin tocar nada más.',
+                  'This tab starts receiving data by itself.',
+                )}
+              </div>
+            </li>
+          </ol>
+        ) : (
+          <ol>
+            <li>
+              <span className="num">1</span>
+              <div>
+                <strong>{t('En la ventana de CommandGlass del PC, enciende «Activarla siempre».', 'In the CommandGlass window on the PC, switch on “Always turn it on”.')}</strong>{' '}
+                {t(
+                  'Así abres el RSI Launcher como siempre. Para encenderla solo una vez, pulsa «Abrir Star Citizen con telemetría». Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo: si no, no se entera.',
+                  "Then you open the RSI Launcher as usual. To turn it on just once, press “Open Star Citizen with telemetry”. If the launcher was already open, it offers to close and reopen it: otherwise it won't notice.",
+                )}
+              </div>
+            </li>
+            <li>
+              <span className="num">2</span>
+              <div>
+                <strong>{t('O hazlo a mano:', 'Or do it by hand:')}</strong>{' '}
+                {t(
+                  'abre PowerShell en el PC y pega esto, una sola vez. Después cierra el RSI Launcher del todo, también desde su icono junto al reloj, y vuelve a abrirlo. Para quitarla, apaga «Activarla siempre».',
+                  'open PowerShell on the PC and paste this, just once. Then close the RSI Launcher completely, including from its icon next to the clock, and open it again. To undo it, switch off “Always turn it on”.',
+                )}
+                <div className="tl-code">{COMMAND}</div>
+              </div>
+            </li>
+            <li>
+              <span className="num">3</span>
+              <div>
+                <strong>{t('Entra al universo.', 'Enter the universe.')}</strong>{' '}
+                {t(
+                  'Esta pestaña empieza a recibir datos sola, sin tocar nada más.',
+                  'This tab starts receiving data by itself.',
+                )}
+              </div>
+            </li>
+          </ol>
+        )}
         <div className="tl-safe">
           <ShieldCheck size={18} strokeWidth={1.7} aria-hidden />
           <span>
-            {t('No toca el juego. «Activarla siempre» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always turn it on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
+            {store
+              ? t('No toca el juego. El comando guarda una variable en tu usuario de Windows. Para quitarla, en el panel Telemetría del PC hay otro comando.', "It doesn't touch the game. The command saves a variable in your Windows user. To remove it, there's another command in the Telemetry panel on the PC.")
+              : t('No toca el juego. «Activarla siempre» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always turn it on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
           </span>
         </div>
       </section>
