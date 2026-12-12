@@ -15,10 +15,12 @@ import { AlertCenter } from './components/AlertCenter.tsx';
 import { LangProvider } from './lang.tsx';
 import { LiveProvider } from './live.tsx';
 import { startClientLog } from './clientLog.ts';
+import { startFullscreenKeeper } from './fullscreen.tsx';
 
 // Navegador, pantalla y errores de la interfaz al registro del PC (para el informe de diagnóstico).
 // El widget de iCUE (widget/commandglass) carga la cabina con ?via=icue: así se distingue en el informe.
 startClientLog(new URLSearchParams(window.location.search).get('via') === 'icue' ? 'widget iCUE' : 'tablet');
+startFullscreenKeeper();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

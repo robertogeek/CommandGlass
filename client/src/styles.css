@@ -1308,6 +1308,22 @@ button { font: inherit; color: inherit; }
 }
 .lang-switch button.on { background: var(--accent-dim); color: var(--accent); }
 
+/* Pantalla completa (solo Android): mismo marco que el idioma, que tiene al lado. */
+.fullscreen-btn {
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-right: 8px;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.fullscreen-btn.on { background: var(--accent-dim); color: var(--accent); }
+
 /* Avisos emergentes */
 .alerts {
   position: fixed;
@@ -1407,7 +1423,7 @@ body:has(.app.immersive) .alert-sound { display: none; }
 .install-card h2 { margin: 4px 0 6px; font: 700 26px/1.1 var(--display); letter-spacing: 0.04em; color: var(--frost); }
 .install-steps { margin: 16px 0 0; padding-left: 22px; display: grid; gap: 12px; font-size: 16px; line-height: 1.4; }
 .install-steps svg { vertical-align: -3px; color: var(--accent); }
-.install-actions { margin-top: 18px; display: flex; justify-content: flex-end; }
+.install-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
 .install-close {
   position: absolute;
   top: 10px;

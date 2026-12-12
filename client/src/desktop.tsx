@@ -426,8 +426,7 @@ function Desktop() {
             <li>
               <span className="desk-num" aria-hidden>3</span>
               <span>
-                {t('Añádelo a la pantalla de inicio: en el iPad,', 'Add it to the Home Screen: on iPad,')} <strong>{t('Compartir', 'Share')}</strong>
-                {t('; en Android, el', '; on Android, the')} <strong>{t('menú ⋮', '⋮ menu')}</strong>.
+                {t('Sigue la guía que sale en el tablet para', 'Follow the guide on the tablet to')} <strong>{t('quitar las barras del navegador', 'hide the browser bars')}</strong>.
               </span>
             </li>
           </ol>

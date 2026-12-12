@@ -13,6 +13,14 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.14-beta (en desarrollo)
+
+- **Pantalla completa en Android.** Un botón arriba, junto al idioma, quita las barras del navegador. Si recargas o sales sin querer, vuelve con el siguiente toque. Antes la guía te decía que bastaba con añadir CommandGlass a la pantalla de inicio, pero en Android eso solo crea un acceso directo que se abre en el navegador. Gracias a [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
+
+**English**
+
+- **Full screen on Android.** A button at the top, next to the language, hides the browser bars. If you reload or leave by accident, it comes back with your next tap. The guide used to say that adding CommandGlass to the Home screen was enough, but on Android that only creates a shortcut that opens in the browser. Thanks to [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
+
 ## 0.1.13-beta — 2026-12-12
 
 - **Telemetría siempre encendida.** Enciende **Telemetría → Activarla siempre** en la ventana del PC una sola vez y abre el RSI Launcher como siempre. Una luz te dice si la habrá: verde, sí; roja, no; ámbar, este juego se abrió sin ella. No toca el juego: guarda una variable en tu usuario de Windows y se quita desde el mismo sitio. En la versión de la Microsoft Store se activa con un comando que copias desde esa misma ventana.

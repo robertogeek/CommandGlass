@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Emblem } from './components/Emblem.tsx';
 import logo from './assets/space-cowboys.png';
 import { duration, hhmm } from './format.ts';
+import { FullscreenButton } from './fullscreen.tsx';
 import { LangSwitch, useLang } from './lang.tsx';
 import { useLive } from './live.tsx';
 import { Ahora } from './views/Ahora.tsx';
@@ -157,6 +158,7 @@ function TopBar({ title }: { title: string }) {
       </div>
       <h1 className="title">{title}</h1>
       <div className="topbar-status">
+        <FullscreenButton />
         <LangSwitch />
         {snapshot?.channel && snapshot.channel !== 'LIVE' && <span className="pill channel-pill">{snapshot.channel}</span>}
         <span className="pill"><span className={`dot ${dot}`} /> {text}</span>

@@ -12,7 +12,7 @@ logbackups/*.log ► importador ┴► parser (reglas) ► SQLite ► servidor l
 1. Descarga `commandglass_v.X.Y.Z_b.exe` y ábrelo. Si Windows muestra «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (pasa mientras el instalador no esté firmado).
 2. Se instala en `C:\Program Files\CommandGlass`. Una página del instalador detecta dónde está Star Citizen: lo busca en el registro del lanzador de RSI y en las rutas habituales, y si no lo encuentra te pide la carpeta.
 3. Al terminar, CommandGlass se abre solo (también está en el menú Inicio y en el escritorio) con la **configuración inicial**: confirma la carpeta de Star Citizen y pega tu **token de UEX**. Es obligatorio y gratis: entra en [uexcorp.space/api/apps](https://uexcorp.space/api/apps) con tu cuenta y copia tu **Bearer Token** (no hace falta crear ninguna aplicación; el token no cambia). CommandGlass lo comprueba con UEX y lo guarda solo en tu PC.
-4. Después aparece un **QR**. Escanéalo con la cámara del tablet. La primera vez, la app te enseña cómo añadirla a la pantalla de inicio (en iPad: **Compartir → Añadir a pantalla de inicio**).
+4. Después aparece un **QR**. Escanéalo con la cámara del tablet. La primera vez, la app te enseña cómo añadirla a la pantalla de inicio (en iPad: **Compartir → Añadir a pantalla de inicio**) o, en Android, a ponerla a pantalla completa.
 
 Cerrar la ventana no apaga CommandGlass: sigue en la bandeja del sistema, junto al reloj, mientras juegas. Para tenerlo en la barra de tareas: clic derecho en su icono → **Anclar a la barra de tareas** (Windows no deja que un instalador lo haga por ti).
 
@@ -145,6 +145,7 @@ Thanks to everyone who has improved CommandGlass with their code. Each contribut
 | Colaborador · Contributor | Aportación · Contribution | Versión · Version |
 | --- | --- | --- |
 | [@kp1304](https://github.com/kp1304) | Elegir la red del QR del tablet y avisar si el cortafuegos no le deja entrar · Choosing the tablet QR's network and warning when the firewall blocks it ([#1](https://github.com/robertogeek/CommandGlass/pull/1)) | 0.1.9 |
+| [@kp1304](https://github.com/kp1304) | Pantalla completa en los tablets Android · Full screen on Android tablets ([#7](https://github.com/robertogeek/CommandGlass/pull/7)) | 0.1.14 |
 
 ## Licencia / License
 

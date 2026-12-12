@@ -140,6 +140,13 @@ el ancho; `.rail` vuelve a ser la barra lateral; aparece `<StatusBar />`. Los ps
 `::before` y `::after` de `.panel` están ocupados: si una vista necesita otro adorno, que use un
 elemento propio.
 
+## Pantalla completa en Android
+
+`fullscreen.tsx`. Por http, Chrome en Android no instala la web como app: «Añadir a pantalla de inicio» es solo un acceso
+directo que se abre con las barras. Por eso, solo en Android, hay un botón (`.fullscreen-btn`, 44 px) en la cabecera,
+junto al idioma, y la guía de la primera vez (`InstallGuide`) lo ofrece directamente. Se recuerda y vuelve en el primer
+toque tras recargar o salir con el gesto; solo el botón la quita. En el iPad y en el PC no sale.
+
 ## Mandos (pantalla completa)
 
 Prototipo validado: el lienzo «CommandGlass · Mandos» (claude.ai/artifact/ScTLx7wWPzcFLheN8LLCCz).
