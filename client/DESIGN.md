@@ -146,7 +146,7 @@ Prototipo validado: el lienzo «CommandGlass · Mandos» (claude.ai/artifact/ScT
 
 - **Sin marco de secciones.** En `#mandos`, `App` pinta `.app.immersive` con `<Mandos onExit>`: sin barra
   lateral, cabecera ni franja de estado. «‹ CommandGlass» vuelve a Ahora.
-- **Misma estructura en los seis modos** (Nave, Combate, A pie, Minería, Chatarreo, Social):
+- **Misma estructura en los seis modos de serie** (Nave, Combate, A pie, Minería, Chatarreo, Social; «Mis botones» es aparte):
   cabecera con pestañas → `.mx-top` (6 conmutadores) → `.mx-body` (grupo izquierdo, **control central**,
   grupo derecho) → `.mx-dock` (aceptar, rechazar, mobiGlas · logo · mapa, chat, emergencia).
 - **Los botones (`.mpad`) dicen qué hacen, nunca la tecla.** Llevan el nombre oficial de la acción del
@@ -159,11 +159,32 @@ Prototipo validado: el lienzo «CommandGlass · Mandos» (claude.ai/artifact/ScT
 - **Sin tecla de teclado** (`.off`, borde discontinuo, etiqueta ámbar): no hay tecla en el perfil o va
   con el ratón. El grupo lo avisa y **Buscar › Sin tecla en Mandos** las lista para asignarlas en el juego.
   Nunca se escribe en los ficheros del juego.
-- **Sin falsos interruptores:** el juego no informa del estado (tren, luces…), así que no hay on/off.
+- **Sin falsos interruptores:** un botón nunca se queda «encendido» por haberlo pulsado; su estado, si sale, viene del juego (ver abajo).
 - **Auto** cambia entre Nave y A pie según haya nave en el estado; el resto de modos se eligen a mano.
   Cada tablet guarda su modo en `localStorage` (`cg-mandos`): una puede quedarse en Combate y otra en Nave.
 - **Tamaños:** los controles centrales tienen medida fija y se reducen con `zoom` en poca altura o en
   vertical; en vertical el control central pasa arriba a lo ancho y los grupos van debajo.
+
+- **Estado bajo el nombre** (`src/mandos/state.ts`, `.mpad-state`): un punto y una palabra con lo que dice la telemetría
+  (tren, VTOL, energía, escudos, armas, acoplado, gimbals, contramedidas…), nunca con lo que se ha pulsado. Si el juego
+  no lo dice, no sale nada. Luces y visión nocturna solo cuando están encendidas: el juego no distingue «apagado» de «no
+  lo cuenta». Mandos abierto mantiene conectada la telemetría, igual que la pestaña Telemetría y la cabina.
+- **Mis botones** (modo `propios`, `.mx-own`): hasta 24 acciones elegidas por el jugador, con nombre y color propios. Se
+  guardan en el PC (`/api/pads`) y valen para todas las pantallas. Cada botón es **una sola acción** (ni secuencias ni
+  macros) y las delicadas siguen pidiendo 1,5 s. Al editar se toca un botón y se cambia abajo.
+- **Siete modos:** por debajo de 1320 px de ancho las pestañas pierden el icono y la marca se queda en el emblema.
+
+## Combate, naves perdidas y avisos
+
+- **Universo y Arena Commander, aparte.** Lo que pasa en una partida de Arena Commander se marca al leer el Game.log
+  (`arena`) y no cuenta en ninguna estadística del universo; Combate lo enseña en su propio panel, con los modos por su
+  nombre oficial.
+- **Choques:** velocidad relativa en grande, nave y contra qué («el juego no dice contra qué» si no lo dice).
+- **Nave perdida** (`src/claims.tsx`, `.claim`): en Ahora y en la columna de la cabina. El juego no apunta cuándo la
+  reclamas, así que la cuenta atrás empieza con un toque; minutos y coste, de la wiki. Se quita sola al volver a subir a
+  una igual o media hora después de estar lista.
+- **Avisos de peligro** (`server/src/telemetryAlerts.ts`): misil, impactos, escudos o propulsores en rojo, poco oxígeno y
+  salud baja. Solo con la telemetría que ya llega a alguna pantalla: nunca la conectan por su cuenta.
 
 ## Telemetría
 
@@ -182,7 +203,7 @@ la especificación de la sesión de telemetría; lo esencial:
   los estados «flashing» parpadean y, con movimiento reducido, se rayan en lugar de parpadear.
 - **Sin dato ≠ 0:** altitud `3.4e38` o densidad ausente se muestran como «—» con su motivo.
 - **Nombres del juego tal cual:** `class_name`, armas (sin el id de entidad, que va debajo en gris),
-  asientos, Decoy/Noise. IFCS solo sale en Depuración, numerado, hasta saber qué es cada ajuste.
+  asientos, Decoy/Noise. Los ajustes de vuelo (IFCS) salen en Depuración, numerados y con su nombre en el esquema.
 - **Tamaños:** sin scroll en horizontal desde 1133×744; en vertical la nave va arriba a lo ancho y
   la vista puede hacer scroll. Clases con prefijo `tl-`.
 - **Para probar sin el juego:** `node scripts/fake-telemetry.mjs` y el servidor con
@@ -212,6 +233,9 @@ https://claude.ai/artifact/8r4YqCF8ndBX2dybsCKSHC. Código en `src/edge/` (`Cabi
   foco del juego, **situación**, dónde estás, línea de avisos de los botones, **Editar módulos** y la tapa de
   emergencia (la misma hoja que Mandos). Las secciones salen del borde izquierdo y la bitácora del derecho, en paneles
   que se cierran tocando fuera; Mandos completo se abre desde Secciones.
+- **La columna no puede empujar la emergencia fuera.** Un aviso ocupa la línea de los botones durante 10 s, más grande
+  y en rojo si es peligro; mientras está, la nave perdida se esconde. Los avisos flotantes del tablet no salen aquí.
+- **Módulo «Mis botones»** (L): los 12 primeros de Mandos › Mis botones, con tamaño de cabina.
 - **Situación:** a pie, en tierra, en vuelo, combate, torreta, tripulante, minería y chatarreo. Automática con
   telemetría: el puesto manda sobre la nave (bloque `turret` presente o artillero → torreta; tripulante →
   tripulante), luego combate (luces HIT o MISL en alerta, y 30 s más), luego aterrizada o en vuelo. Sin telemetría,

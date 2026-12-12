@@ -3,7 +3,9 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import logo from '../assets/space-cowboys.png';
 import { hhmm } from '../format.ts';
 import { locale, tr, useLang } from '../lang.tsx';
-import { getJson, useLive } from '../live.tsx';
+import { useLive, type Alert } from '../live.tsx';
+import { ClaimRow, useClaims } from '../claims.tsx';
+import { useTelemetry } from '../mandos/state.ts';
 import type { BoundAction, ControlsResponse, GameEvent, LiveState } from '../types.ts';
 import { Ahora } from '../views/Ahora.tsx';
 import { Archivo } from '../views/Archivo.tsx';
@@ -16,8 +18,8 @@ import { Mapa } from '../views/Mapa.tsx';
 import { HereBadge, HereCheat, Mineria, useHereSpot } from '../views/Mineria.tsx';
 import { useMining, useScans, workOf, type MiningResponse } from '../mining/data.ts';
 import { Escaner } from '../mining/Escaner.tsx';
-import { b, cleanLabel, EmergencySheet, Mandos, MandosCtx, Pad, useControls, useFocus, type Ctx, type Focus } from '../views/Mandos.tsx';
-import { ANN, ANN_STATE, GEAR, ROLE, Telemetria, VTOL, type Snapshot as Tele, type Vital } from '../views/Telemetria.tsx';
+import { b, EmergencySheet, Mandos, MandosCtx, ownBtn, Pad, rememberMyPads, useControls, useFocus, type Ctx, type Focus } from '../views/Mandos.tsx';
+import { ANN, ANN_STATE, ROLE, Telemetria, type Snapshot as Tele, type Vital } from '../views/Telemetria.tsx';
 import './cabina.css';
 
 /**
@@ -36,7 +38,7 @@ type SceneId = 'pie' | 'tierra' | 'vuelo' | 'combate' | 'torreta' | 'tripulante'
 type ModId =
   | 'vuelo' | 'salto' | 'energia' | 'aterrizaje' | 'combustible' | 'avisos' | 'armas' | 'contramedidas'
   | 'personaje' | 'armasPie' | 'equipo' | 'social' | 'contratos' | 'bitacora' | 'mineria' | 'chatarreo' | 'torreta' | 'puesto'
-  | 'escaner' | 'aqui';
+  | 'escaner' | 'aqui' | 'propios';
 type SectionId = 'ahora' | 'contratos' | 'bitacora' | 'mapa' | 'contactos' | 'combate' | 'comercio' | 'mineria' | 'archivo' | 'telemetria' | 'mandos';
 
 /** Alto de diseño: todo se dibuja a 720 px de alto y se escala a la ventana (Windows al 100, 125 o 150 % se ve igual). */
@@ -113,32 +115,6 @@ function useScale(): { scale: number; width: number } {
 
 // ---------------------------------------------------------------- datos
 
-/** La misma lectura que la pestaña Telemetría (4 veces por segundo, nada con la ventana oculta). */
-function useTelemetry(): Tele | null {
-  const [snap, setSnap] = useState<Tele | null>(null);
-  useEffect(() => {
-    let alive = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      if (!document.hidden) {
-        try {
-          const s = await getJson<Tele>('/api/telemetry');
-          if (alive) setSnap(s);
-        } catch {
-          if (alive) setSnap(null);
-        }
-      }
-      if (alive) timer = setTimeout(poll, 250);
-    };
-    void poll();
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, []);
-  return snap;
-}
-
 const STORE = 'cg-cabina';
 /** La situación Minería de la 0.1.10, antes del escáner. */
 const OLD_MINERIA = ['mineria', 'energia', 'combustible', 'avisos'];
@@ -203,8 +179,10 @@ function useAutoScene(tele: Tele | null, state: LiveState | null, ships: MiningR
 
 export function Cabina() {
   const { t, lang } = useLang();
-  const { snapshot, liveEvents } = useLive();
+  const { snapshot, liveEvents, alerts } = useLive();
   const state = snapshot?.state ?? null;
+  const claims = useClaims();
+  const alert = useFreshAlert(alerts);
   const { scale, width } = useScale();
   const tele = useTelemetry();
   const focus = useFocus();
@@ -241,7 +219,8 @@ export function Cabina() {
       toastTimer.current = window.setTimeout(() => setToast(null), kind === 'ok' ? 1600 : 4000);
     },
     openMissing: () => setFull('mandos'),
-  }), [byId]);
+    tele,
+  }), [byId, tele]);
 
   const mining = useMining();
   const auto = useAutoScene(tele, state, mining?.ships ?? null);
@@ -329,9 +308,25 @@ export function Cabina() {
 
           <Where t={t} state={state} tele={teleLive ? tele : null} />
 
-          <div className={`cab-toast ${toast?.kind ?? ''}`} role="status">
-            {toast ? toast.text : t('Toca un botón y se envía al juego.', 'Tap a button and it goes to the game.')}
-          </div>
+          {/* Un peligro manda sobre la línea de los botones: es lo que hay que ver de reojo. */}
+          {alert ? (
+            <div className={`cab-toast alert ${alert.level}`} role="alert">
+              <strong>{alert.title}</strong>
+              {alert.body && <span>{alert.body}</span>}
+            </div>
+          ) : (toast || picker || !claims.list[0]) && (
+            <div className={`cab-toast ${toast?.kind ?? ''}`} role="status">
+              {toast ? toast.text : t('Toca un botón y se envía al juego.', 'Tap a button and it goes to the game.')}
+            </div>
+          )}
+
+          {/* Mientras hay un aviso, la nave perdida espera: las dos cosas no caben sin empujar la emergencia fuera. */}
+          {!picker && !alert && !toast && claims.list[0] && (
+            <div className="cab-claim">
+              <span className="cab-k">{t('Nave perdida', 'Ship lost')}</span>
+              <ClaimRow l={claims.list[0]} act={claims.act} />
+            </div>
+          )}
 
           <span className="cab-spacer" />
           <button type="button" className={`cab-edit ${edit ? 'on' : ''}`} aria-pressed={edit} onClick={() => setEdit(!edit)}>
@@ -416,6 +411,19 @@ export function Cabina() {
   );
 }
 
+/** El último aviso, durante 10 segundos. Los de peligro no los tapa uno menos grave. */
+function useFreshAlert(alerts: Alert[]): Alert | null {
+  const [, tick] = useState(0);
+  const fresh = alerts.filter((a) => Date.now() - Date.parse(a.ts) < 10_000);
+  const shown = fresh.find((a) => a.level === 'danger') ?? fresh[0] ?? null;
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => tick((n) => n + 1), Math.max(200, 10_050 - (Date.now() - Date.parse(shown.ts))));
+    return () => clearTimeout(timer);
+  }, [shown]);
+  return shown;
+}
+
 function ClockFocus({ focus, available, t }: { focus: Focus; available: boolean; t: T }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -444,9 +452,10 @@ function Where({ t, state, tele }: { t: T; state: LiveState | null; tele: Tele |
   return (
     <div className="cab-where">
       <span className="cab-k">{t('Dónde estás', 'Where you are')}</span>
-      <span className="cab-where-name">{loc ? loc.name : state ? t('En ruta', 'In transit') : '—'}</span>
-      {loc?.system && <span className="cab-where-sub">{loc.system}</span>}
-      {j && (
+      <span className="cab-where-name">{state?.arena ? 'Arena Commander' : loc ? loc.name : state ? t('En ruta', 'In transit') : '—'}</span>
+      {state?.arena && <span className="cab-where-sub">{state.arena.name}</span>}
+      {loc?.system && !state?.arena && <span className="cab-where-sub">{loc.system}</span>}
+      {j && !state?.arena && (
         <span className={`cab-chip ${j.lawless ? 'warn' : state?.armistice ? 'safe' : ''}`}>
           {j.lawless ? t('Sin ley', 'Lawless') : state?.armistice ? t('Armisticio', 'Armistice') : j.name}
         </span>
@@ -607,19 +616,6 @@ function Pads({ ids, cols, className = '' }: { ids: (string | ReturnType<typeof 
   );
 }
 
-/** Botón del juego con una línea de estado debajo que sale de la telemetría (no del botón). */
-function StatusPad({ id, status, tone }: { id: string; status: string | null; tone?: 'on' | 'off' | 'warn' }) {
-  const { byId } = useMandosCtx();
-  const action = byId.get(id);
-  const label = action ? cleanLabel(action.label) : id.split('.').pop() ?? id;
-  return (
-    <Pad btn={b(id)}>
-      <span className="mpad-label">{label}</span>
-      {status && <span className={`cab-pad-status ${tone ?? ''}`}>{status}</span>}
-    </Pad>
-  );
-}
-
 function useMandosCtx(): Ctx {
   return useContext(MandosCtx);
 }
@@ -664,15 +660,14 @@ const MODS: Record<ModId, ModDef> = {
   },
   energia: {
     title: ['Energía', 'Power'], size: 'M', tele: true, src: 'tele',
-    Body: ({ t, tele }) => {
-      const p = tele?.vehicle?.power;
-      const st = (on: boolean | undefined, es: [string, string]) => (on == null ? null : on ? t(es[0], es[1]) : t('Apagado', 'Off'));
+    Body: ({ t }) => {
       return (
         <>
-          <div className="cab-pads" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-            <StatusPad id={POWER + 'v_power_toggle'} status={p ? st(p[0], ['Encendida', 'On']) : null} tone={p ? (p[0] ? 'on' : 'off') : undefined} />
-            <StatusPad id={POWER + 'v_power_toggle_shields'} status={p ? st(p[7], ['Encendidos', 'On']) : null} tone={p ? (p[7] ? 'on' : 'off') : undefined} />
-            <StatusPad id={POWER + 'v_power_toggle_weapons'} status={p ? st(p[2], ['Encendidas', 'On']) : null} tone={p ? (p[2] ? 'on' : 'off') : undefined} />
+          <div className="cab-pads full" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+            <Pad btn={b(POWER + 'v_power_toggle')} />
+            <Pad btn={b(POWER + 'v_power_toggle_thrusters')} />
+            <Pad btn={b(POWER + 'v_power_toggle_shields')} />
+            <Pad btn={b(POWER + 'v_power_toggle_weapons')} />
           </div>
           <div className="cab-tracks">
             {([['Armas', 'Weapons', 'weapons'], ['Motores', 'Engines', 'engine'], ['Escudos', 'Shields', 'shields']] as const).map(([es, en, k]) => (
@@ -692,8 +687,6 @@ const MODS: Record<ModId, ModDef> = {
     title: ['Aterrizaje', 'Landing'], size: 'M', tele: true, src: 'tele',
     Body: ({ t, tele }) => {
       const v = tele?.vehicle;
-      const gear = v && GEAR[v.gear] ? t(GEAR[v.gear]![0], GEAR[v.gear]![1]) : null;
-      const vtol = v && VTOL[v.vtol] ? t(VTOL[v.vtol]![0], VTOL[v.vtol]![1]) : null;
       return (
         <>
           {v && (
@@ -703,8 +696,8 @@ const MODS: Record<ModId, ModDef> = {
             </div>
           )}
           <div className="cab-pads" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-            <StatusPad id={MOVE + 'v_toggle_landing_system'} status={gear} tone={v?.gear === 3 ? 'on' : undefined} />
-            <StatusPad id={MOVE + 'v_vtol_toggle'} status={vtol} tone={v?.vtol === 3 ? 'on' : undefined} />
+            <Pad btn={b(MOVE + 'v_toggle_landing_system')} />
+            <Pad btn={b(MOVE + 'v_vtol_toggle')} />
             <Pad btn={b(MOVE + 'v_atc_request')} />
             <Pad btn={b(MOVE + 'v_autoland')} />
           </div>
@@ -771,17 +764,11 @@ const MODS: Record<ModId, ModDef> = {
   },
   contramedidas: {
     title: ['Contramedidas', 'Countermeasures'], size: 'S', src: 'tele',
-    Body: ({ t, tele }) => {
-      const cm = tele?.weapons?.countermeasures ?? [];
-      const left = (type: number) => {
-        const c = cm.find((x) => x.type === type);
-        return c ? t(`${c.amount} quedan`, `${c.amount} left`) : null;
-      };
-      const low = (type: number) => (cm.find((x) => x.type === type)?.amount ?? 99) <= 5;
+    Body: () => {
       return (
         <div className="cab-pads tall" style={{ gridTemplateColumns: '1fr' }}>
-          <StatusPad id={DEF + 'v_weapon_countermeasure_decoy_launch'} status={left(1)} tone={low(1) ? 'warn' : undefined} />
-          <StatusPad id={DEF + 'v_weapon_countermeasure_noise_launch'} status={left(2)} tone={low(2) ? 'warn' : undefined} />
+          <Pad btn={b(DEF + 'v_weapon_countermeasure_decoy_launch')} />
+          <Pad btn={b(DEF + 'v_weapon_countermeasure_noise_launch')} />
         </div>
       );
     },
@@ -884,6 +871,10 @@ const MODS: Record<ModId, ModDef> = {
       </>
     ),
   },
+  propios: {
+    title: ['Mis botones', 'My buttons'], size: 'L', src: 'keys',
+    Body: ({ t }) => <MyPadsModule t={t} />,
+  },
   escaner: {
     title: ['Escáner de firmas', 'Signature scanner'], size: 'XL', src: 'data',
     Body: ({ t }) => <ScanModule t={t} />,
@@ -937,6 +928,28 @@ const MODS: Record<ModId, ModDef> = {
     ),
   },
 };
+
+// ---------------------------------------------------------------- mis botones
+
+/** Los botones que el jugador ha puesto en Mandos › Mis botones. A partir de 12 no cabrían con tamaño de cabina. */
+function MyPadsModule({ t }: { t: T }) {
+  const { pads } = useLive();
+  const { openMissing } = useMandosCtx();
+  if (!pads?.length) {
+    return (
+      <>
+        <p className="cab-empty">{t('Elige las acciones que más usas y las tendrás aquí, a tamaño de cabina.', "Pick the actions you use most and you'll have them here, cockpit-sized.")}</p>
+        <button type="button" className="cab-edit" onClick={() => { rememberMyPads(); openMissing(); }}><Plus size={18} aria-hidden /> {t('Elegir botones', 'Pick buttons')}</button>
+      </>
+    );
+  }
+  const shown = pads.slice(0, 12);
+  return (
+    <div className="cab-pads tall" style={{ gridTemplateColumns: `repeat(${shown.length <= 4 ? 2 : 3}, minmax(0, 1fr))` }}>
+      {shown.map((p) => <Pad key={p.id} btn={{ ...ownBtn(p), big: true }} />)}
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------- minería
 

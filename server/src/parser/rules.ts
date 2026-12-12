@@ -1,5 +1,5 @@
 import type { EventDraft, LogLine, Mention, ParserContext } from './types.ts';
-import { actorName, isEntityName, itemName, locationInfo, qtTargetName, shardInfo, shipName, stripEntityId } from './names.ts';
+import { actorName, isEntityName, isVehicleClass, itemName, locationInfo, qtTargetName, shardInfo, shipName, stripAiSuffix, stripEntityId } from './names.ts';
 
 /**
  * Reglas de interpretación del Game.log.
@@ -15,6 +15,20 @@ export interface RuleApi {
   once(key: string, windowMs: number, ts: string): boolean;
   /** Recuerda un valor y devuelve true si ha cambiado respecto al anterior. */
   changed(key: string, value: string): boolean;
+  /** Tu último choque mortal, a la espera de la línea que confirma que has perdido la nave. */
+  crash: Crash | null;
+  /** Naves ya contadas como destruidas (por su id), para no repetirlas. */
+  lostIds: Set<string>;
+}
+
+/** Un choque: contra qué (null si el juego no lo dice), a qué velocidad relativa y con qué parte de la nave. */
+export interface Crash {
+  vehicle: string;
+  vehicleId: string;
+  ts: string;
+  into: { es: string; en: string } | null;
+  /** Metros por segundo. */
+  speed: number;
 }
 
 export type Rule = (line: LogLine, api: RuleApi) => EventDraft | EventDraft[] | null;
@@ -67,6 +81,12 @@ const joinPu: Rule = (l) => {
     data: { address: m[1], port: Number(m[2]), shard: m[3], region: info.region, label: info.label },
   };
 };
+
+/** El juego ha arrancado sirviendo la telemetría (solo si el launcher se abrió con ella). Así se sabe sin conectarse. */
+const telemetryServed: Rule = (l) =>
+  l.body.includes("GameTelemetryService' registered")
+    ? { type: 'session.telemetry', category: 'system', importance: 0, ...say('El juego envía telemetría', 'The game is sending telemetry'), data: {} }
+    : null;
 
 const systemQuit: Rule = (l) => {
   const m = /reason=([^,]+)/.exec(l.body);
@@ -163,16 +183,22 @@ function vehicleDestroyedEvent(
     killer: string;
     killerGeid: string;
     zone?: string | null;
-    format: '2025' | '2026';
+    /** crash: de noviembre de 2025 a noviembre de 2026 el juego no apuntaba la nave destruida al estrellarte, solo el choque. */
+    format: '2025' | '2026' | 'crash';
   },
-): EventDraft {
+): EventDraft | null {
+  const destroyed = d.toLevel >= 2;
+  if (destroyed && api.lostIds.has(d.vehicleId)) return null;
+  if (destroyed) api.lostIds.add(d.vehicleId);
+  // El choque solo se apunta cuando pilotas tú: si es el de esta nave, es tuya aunque el registro no diga quién la llevaba.
+  const crash = destroyed && /^(Collision|Crash)$/.test(d.reason) && api.crash?.vehicleId === d.vehicleId ? api.crash : null;
+  if (crash) api.crash = null;
   const ship = shipName(d.cls, 'es');
   const shipEn = shipName(d.cls, 'en');
   const reason = REASONS[d.reason] ?? { es: d.reason, en: d.reason };
   const reasonEs = reason.es;
-  const mine = api.isMe(null, d.ownerGeid) || api.isMe(d.driver, d.driverGeid);
+  const mine = api.isMe(null, d.ownerGeid) || api.isMe(d.driver, d.driverGeid) || !!crash;
   const byMe = api.isMe(d.killer, d.killerGeid);
-  const destroyed = d.toLevel >= 2;
   const state = destroyed ? 'destruida' : 'inutilizada';
   const stateEn = destroyed ? 'destroyed' : 'disabled';
   const killerName = actorName(d.killer, 'es');
@@ -180,7 +206,14 @@ function vehicleDestroyedEvent(
 
   let text: { summary: string; summaryEn: string };
   let importance: 0 | 1 | 2 = 1;
-  if (mine && byMe) {
+  if (crash) {
+    const how = say(
+      `a ${crash.speed} m/s${crash.into ? ` contra ${crash.into.es}` : ''}`,
+      `at ${crash.speed} m/s${crash.into ? ` into ${crash.into.en}` : ''}`,
+    );
+    text = say(`Tu ${ship} destruida · choque ${how.summary}`, `Your ${shipEn} destroyed · crash ${how.summaryEn}`);
+    importance = 2;
+  } else if (mine && byMe) {
     text = say(`Tu ${ship} ${state} · ${reason.es}`, `Your ${shipEn} ${stateEn} · ${reason.en}`);
     importance = 2;
   } else if (mine) {
@@ -198,7 +231,7 @@ function vehicleDestroyedEvent(
     category: 'combat',
     importance,
     ...text,
-    data: { ...d, ship, killerName, reasonEs, mine, byMe, destroyed },
+    data: { ...d, ship, killerName, reasonEs, mine, byMe, destroyed, ...(crash && { crash: { into: crash.into, speed: crash.speed } }) },
     mentions: [
       ...playerMention(d.killer, d.killerGeid, mine ? 'nemesis' : 'killer', api),
       ...playerMention(d.driver ?? undefined, d.driverGeid ?? undefined, byMe ? 'victim' : 'pilot', api),
@@ -244,6 +277,50 @@ const vehicleDestruction: Rule = (l, api) => {
     killerGeid: m[9]!,
     zone: m[3]!,
     format: '2025',
+  });
+};
+
+/** Contra qué has chocado, hasta donde lo cuenta el juego. */
+function crashInto(entity: string, zone: string, collider: string): Crash['into'] {
+  if (/^SCItem_Debris_\d+_/.test(entity)) {
+    const ship = stripAiSuffix(shipName(entity.replace(/^SCItem_Debris_\d+_/, ''), 'en'));
+    return { es: `restos de ${ship}`, en: `${ship} wreckage` };
+  }
+  if (/MineableRock|^Asteroid/i.test(entity)) return { es: 'una roca', en: 'a rock' };
+  if (entity !== 'UNKNOWN' && isVehicleClass(zone)) {
+    const ship = stripAiSuffix(shipName(zone, 'en'));
+    return isEntityName(entity) ? { es: `una nave NPC (${ship})`, en: `an NPC ship (${ship})` } : { es: `la nave de ${entity} (${ship})`, en: `${entity}'s ship (${ship})` };
+  }
+  if (/landing_?pad/i.test(collider)) return { es: 'una plataforma de aterrizaje', en: 'a landing pad' };
+  return collider !== 'UNKNOWN' ? { es: 'el escenario', en: 'the scenery' } : null;
+}
+
+/** El choque llega unas décimas antes que la nave destruida (o que tu expulsión de ella): se guarda y espera. */
+const fatalCollision: Rule = (l, api) => {
+  const m = /for vehicle (\S+?)_(\d+) \[Part: .*?PlayerPilot: (\d)\] after hitting entity: (\S+) \[Zone: ([^\s\]]+)/.exec(l.body);
+  if (!m || m[3] !== '1') return null;
+  const v = /Relative Vel: x: (-?[\d.]+), y: (-?[\d.]+), z: (-?[\d.]+)/.exec(l.body);
+  // La misma nave puede apuntar varios golpes seguidos: cuenta el primero.
+  if (api.crash?.vehicleId === m[2] && Date.parse(l.ts) - Date.parse(api.crash!.ts) < 10_000) return null;
+  api.crash = {
+    vehicle: m[1]!,
+    vehicleId: m[2]!,
+    ts: l.ts,
+    into: crashInto(m[4]!, m[5]!, /Collider \[Id: -?\d+, Name: ([^,\]]+)/.exec(l.body)?.[1] ?? 'UNKNOWN'),
+    speed: v ? Math.round(Math.hypot(Number(v[1]), Number(v[2]), Number(v[3]))) : 0,
+  };
+  return null;
+};
+
+/** Sales despedido de una nave destruida. Solo dice algo nuevo si acabas de chocar y el juego no apuntó la nave. */
+const ejected: Rule = (l, api) => {
+  const m = /Actor '([^']+)' \[(\d+)\] ejected from zone '[^']*' \[(\d+)\]/.exec(l.body);
+  const c = api.crash;
+  if (!m || !c || !api.isMe(m[1], m[2]) || c.vehicleId !== m[3] || Date.parse(l.ts) - Date.parse(c.ts) > 10_000) return null;
+  return vehicleDestroyedEvent(api, {
+    vehicle: `${c.vehicle}_${c.vehicleId}`, vehicleId: c.vehicleId, cls: c.vehicle,
+    ownerGeid: null, driver: m[1]!, driverGeid: m[2]!,
+    reason: 'Collision', fromLevel: 0, toLevel: 2, killer: m[1]!, killerGeid: m[2]!, format: 'crash',
   });
 };
 
@@ -623,6 +700,7 @@ export function classifyNotification(
 export const RULES: Record<string, Rule> = {
   'AccountLoginCharacterStatus_Character': login,
   'Join PU': joinPu,
+  'Register Service': telemetryServed,
   'SystemQuit': systemQuit,
   'Channel Disconnected': channelDisconnected,
   'RequestLocationInventory': location,
@@ -631,6 +709,8 @@ export const RULES: Record<string, Rule> = {
   'Vehicle Control Flow': clearDriver,
   'Vehicle Destroyed': vehicleDestroyed,
   'Vehicle Destruction': vehicleDestruction,
+  'FatalCollision': fatalCollision,
+  '[ActorState] Dead': ejected,
   'Actor Death': actorDeath,
   'Adding non kept item [CSCActorCorpseUtils::PopulateItemPortForItemRecoveryEntitlement]': corpse,
   'MED BED HEAL': medBed,

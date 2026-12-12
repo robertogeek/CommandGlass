@@ -2,6 +2,8 @@ node_modules/
 client/node_modules/
 client/dist/
 data/
+# Historial de los demás canales del juego (PTU, EPTU…) en la app de desarrollo
+data-*/
 desktop/dist/
 release/
 *.log

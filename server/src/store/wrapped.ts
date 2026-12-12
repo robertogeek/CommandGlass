@@ -1,6 +1,6 @@
 import { pick } from '../i18n.ts';
 import type { LiveState } from '../state/reducer.ts';
-import type { Store } from './db.ts';
+import { IN_UNIVERSE, type Store } from './db.ts';
 import { loadEconomy } from './economy.ts';
 import { foldShips, type VehicleName } from './hangar.ts';
 import { KIND_LABEL, loadMissions } from './missions.ts';
@@ -62,7 +62,7 @@ export function buildWrapped(store: Store, year: number, resolve: (display: stri
   for (const m of missions) if (m.outcome === 'completed') kinds.set(pick(KIND_LABEL[m.kind]), (kinds.get(pick(KIND_LABEL[m.kind])) ?? 0) + 1);
 
   const shipRows = store.db
-    .prepare(`SELECT session_id, ts, type, data FROM events WHERE type IN ('ship.boarded', 'travel.qt_arrived', 'combat.vehicle_destroyed') AND ts LIKE ? ORDER BY id`)
+    .prepare(`SELECT session_id, ts, type, data FROM events WHERE type IN ('ship.boarded', 'travel.qt_arrived', 'combat.vehicle_destroyed') AND ts LIKE ? AND ${IN_UNIVERSE} ORDER BY id`)
     .all(`${year}%`) as { session_id: number; ts: string; type: string; data: string }[];
   const ships = foldShips(shipRows, resolve)
     .filter((s) => s.own)
@@ -71,7 +71,7 @@ export function buildWrapped(store: Store, year: number, resolve: (display: stri
     .slice(0, 5);
 
   const placeRows = store.db
-    .prepare(`SELECT session_id, ts, data FROM events WHERE type = 'travel.location' AND ts LIKE ? ORDER BY id`)
+    .prepare(`SELECT session_id, ts, data FROM events WHERE type = 'travel.location' AND ts LIKE ? AND ${IN_UNIVERSE} ORDER BY id`)
     .all(`${year}%`) as { session_id: number; ts: string; data: string }[];
   const places = foldPlaces(placeRows).slice(0, 5).map((p) => ({ name: p.name, visits: p.visits }));
 
@@ -87,7 +87,7 @@ export function buildWrapped(store: Store, year: number, resolve: (display: stri
     store.db
       .prepare(
         `SELECT m.name AS name, COUNT(*) AS times FROM mentions m JOIN events e ON e.id = m.event_id
-         WHERE m.role = 'nemesis' AND e.ts LIKE ? GROUP BY m.name COLLATE NOCASE ORDER BY times DESC LIMIT 3`,
+         WHERE m.role = 'nemesis' AND e.ts LIKE ? AND ${IN_UNIVERSE} GROUP BY m.name COLLATE NOCASE ORDER BY times DESC LIMIT 3`,
       )
       .all(`${year}%`) as { name: string; times: number }[]
   ).map((r) => ({ ...r }));

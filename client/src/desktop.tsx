@@ -36,6 +36,8 @@ interface DesktopInfo {
   status: { found: boolean; active: boolean; lastWriteAt: string | null };
   /** Sin token de UEX la ventana muestra la configuración inicial y no deja emparejar el tablet. */
   uexConfigured: boolean;
+  /** ¿El juego abierto envía telemetría? null = no hay juego abierto o aún no se sabe. */
+  telemetry?: boolean | null;
 }
 
 interface Bridge {
@@ -508,7 +510,7 @@ function Desktop() {
           {dirMsg && <div className="sub" role="status">{dirMsg}</div>}
         </section>
 
-        {info?.gameDirFound && <TelemetryLaunch />}
+        {info?.gameDirFound && <TelemetryLaunch game={info.telemetry ?? null} />}
 
         <div className="desk-side">
           {bridge && (
@@ -521,15 +523,7 @@ function Desktop() {
                     <Power size={15} aria-hidden /> {t('Configurar', 'Set up')}
                   </button>
                 ) : (
-                  <button
-                    className={`seg ${atLogin ? 'on' : ''}`}
-                    role="switch"
-                    aria-checked={atLogin ?? false}
-                    onClick={toggleLogin}
-                    disabled={atLogin === null}
-                  >
-                    {atLogin ? t('Activado', 'On') : t('Desactivado', 'Off')}
-                  </button>
+                  <Switch on={atLogin ?? false} label={t('Abrir al iniciar Windows', 'Open when Windows starts')} onClick={toggleLogin} disabled={atLogin === null} />
                 )}
               </div>
               <div className="kv">
@@ -575,8 +569,46 @@ function Desktop() {
   );
 }
 
+/** Interruptor deslizante: se ve de un vistazo cómo está, sin confundir el estado con lo que hace al pulsarlo. */
+function Switch({ on, label, onClick, disabled }: { on: boolean; label: string; onClick: () => void; disabled?: boolean }) {
+  const { t } = useLang();
+  return (
+    <button type="button" className="desk-switch" role="switch" aria-checked={on} aria-label={label} onClick={onClick} disabled={disabled}>
+      <span className="desk-switch-text">{on ? t('Sí', 'On') : t('No', 'Off')}</span>
+      <span className="desk-switch-track" aria-hidden><i /></span>
+    </button>
+  );
+}
+
+/**
+ * La luz de la telemetría: verde, al abrir el juego como siempre la habrá; roja, no la habrá; ámbar, está activada pero
+ * el juego que tienes abierto arrancó sin ella. Siempre con su texto: el color solo no basta.
+ */
+function TelemetryLight({ on, game }: { on: boolean; game: boolean | null }) {
+  const { t } = useLang();
+  const [tone, title, text] =
+    on && game === false
+      ? ['warn', t('Activada, pero este juego se abrió sin ella', 'On, but this game was opened without it'),
+          t('Sal del juego, cierra el RSI Launcher desde su icono junto al reloj y vuelve a abrirlo.', 'Quit the game, close the RSI Launcher from its icon next to the clock and open it again.')]
+      : game === true
+        ? ['ok live', on ? t('Activada y funcionando', 'On and working') : t('Funcionando, solo esta vez', 'Working, just this once'),
+            on ? t('El juego está enviando los datos.', 'The game is sending the data.') : t('La próxima vez que abras el juego normal no la habrá.', "Next time you open the game normally, there won't be any.")]
+        : on
+          ? ['ok', t('Activada', 'On'), t('Abre el juego como siempre: habrá telemetría.', "Open the game as usual: you'll have telemetry.")]
+          : ['bad', t('Desactivada', 'Off'), t('Si abres el juego como siempre, no habrá telemetría.', "If you open the game as usual, there won't be any telemetry.")];
+  return (
+    <div className={`desk-light ${tone}`} role="status">
+      <i aria-hidden />
+      <div>
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Abrir el RSI Launcher con la telemetría encendida, para la pestaña Telemetría del tablet. */
-function TelemetryLaunch() {
+function TelemetryLaunch({ game }: { game: boolean | null }) {
   const { t } = useLang();
   // null = aún no se sabe; false = versión de la Store (o una app antigua): se explica cómo hacerlo a mano.
   const [can, setCan] = useState<boolean | null>(null);
@@ -659,10 +691,11 @@ function TelemetryLaunch() {
       <div className="label">
         <Activity size={16} aria-hidden /> {t('Telemetría', 'Telemetry')} <span className="desk-badge">{t('Experimental', 'Experimental')}</span>
       </div>
+      {always && <TelemetryLight on={always.on} game={game} />}
       <p className="sub">
         {t(
-          'Star Citizen puede enviar al tablet lo que pasa en directo, unas 18 veces por segundo. Viene apagada: déjala siempre encendida o enciéndela solo cuando quieras.',
-          "Star Citizen can send the tablet what's happening live, about 18 times a second. It's off by default: keep it always on, or turn it on only when you want.",
+          'Star Citizen puede enviar al tablet lo que pasa en directo, unas 18 veces por segundo.',
+          "Star Citizen can send the tablet what's happening live, about 18 times a second.",
         )}
       </p>
       <div className="desk-tele-what">
@@ -695,27 +728,18 @@ function TelemetryLaunch() {
         {always?.canSet && (
           <div className="kv desk-always">
             <span>
-              {t('Siempre encendida', 'Always on')}
+              {t('Activarla siempre', 'Always turn it on')}
               <span className="faint desk-small">
                 {t('Guarda una variable en tu usuario de Windows. No toca el juego.', "Saves a variable in your Windows user. It doesn't touch the game.")}
               </span>
             </span>
-            <button
-              className={`seg ${always.on ? 'on' : ''}`}
-              role="switch"
-              aria-checked={always.on}
-              aria-label={t('Telemetría siempre encendida', 'Telemetry always on')}
-              onClick={() => void toggleAlways()}
-              disabled={saving || busy}
-            >
-              {always.on ? t('Activado', 'On') : t('Desactivado', 'Off')}
-            </button>
+            <Switch on={always.on} label={t('Activar siempre la telemetría', 'Always turn telemetry on')} onClick={() => void toggleAlways()} disabled={saving || busy} />
           </div>
         )}
         {can === false ? (
           <div className="sub">
             {always?.on
-              ? t('Ya está siempre encendida en este PC.', 'It is already always on on this PC.')
+              ? null
               : t(
                   'En la versión de la Microsoft Store se activa a mano, una sola vez: la pestaña Telemetría del tablet explica cómo.',
                   'In the Microsoft Store version it is turned on by hand, just once: the Telemetry tab on the tablet explains how.',
@@ -739,14 +763,14 @@ function TelemetryLaunch() {
                   </button>
                 </>
               ) : (
-                <button className="chip on desk-big" onClick={() => void launch(false)} disabled={busy || can === null}>
-                  <Activity size={16} aria-hidden /> {busy ? t('Abriendo…', 'Opening…') : t('Abrir Star Citizen con telemetría', 'Open Star Citizen with telemetry')}
-                </button>
+                <>
+                  <button className="chip on desk-big" onClick={() => void launch(false)} disabled={busy || can === null}>
+                    <Activity size={16} aria-hidden /> {busy ? t('Abriendo…', 'Opening…') : t('Abrir Star Citizen con telemetría', 'Open Star Citizen with telemetry')}
+                  </button>
+                  <span className="faint">{t('Solo esta vez', 'Just this once')}</span>
+                </>
               )}
             </div>
-            {!result && (
-              <div className="faint desk-small">{t('El botón la enciende solo esta vez: no cambia nada en tu PC ni en el juego.', 'The button turns it on just this once: nothing changes on your PC or in the game.')}</div>
-            )}
           </>
         )}
       </div>

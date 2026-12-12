@@ -50,7 +50,8 @@ export function alertsFor(events: (GameEvent & { id?: number })[], ctx: AlertCon
 
   for (const e of events) {
     const d = e.data as Record<string, unknown>;
-    switch (e.type) {
+    // En Arena Commander perder la nave es parte del juego: de ahí solo avisan los jugadores hostiles.
+    switch (d.arena ? null : e.type) {
       case 'zone.jurisdiction':
         if (d.lawless) add(e, 'lawless', 'warn', tx('Espacio sin ley', 'Ungoverned space'), tx('Aquí nadie te protege: atento a otros jugadores.', 'No one protects you here: watch out for other players.'), '#ahora');
         break;

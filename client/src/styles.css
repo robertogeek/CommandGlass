@@ -1535,6 +1535,16 @@ kbd {
   color: var(--accent);
   box-shadow: inset 0 -2px 0 var(--accent), 0 0 16px rgba(77, 176, 255, 0.12);
 }
+/* iPad en horizontal: siete modos no caben con icono y marca; se quedan los nombres. */
+@media (max-width: 1320px) {
+  .mx-back span, .mx-tab svg { display: none; }
+  .mx-tab { padding: 0 12px; }
+}
+@media (max-width: 1100px) {
+  .mx-head { gap: 8px; }
+  .mx-tabs { gap: 2px; }
+  .mx-tab { padding: 0 9px; font-size: 14px; letter-spacing: 0.04em; }
+}
 .mx-auto-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px rgba(111, 209, 138, 0.8); }
 .mx-auto {
   display: inline-flex;
@@ -1577,6 +1587,9 @@ kbd {
 /* fila de conmutadores rápidos */
 .mx-top { flex: none; display: grid; gap: 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 56px; }
 .mx-top .mpad-label { font-size: 14px; -webkit-line-clamp: 2; }
+/* Con estado debajo, el nombre tiene que seguir cabiendo entero: «Activar o desactivar…» no dice nada. */
+.mx-top:has(.mpad-state) { grid-auto-rows: 74px; }
+.mx-top .mpad { gap: 5px; padding-block: 6px; }
 
 /* cuerpo: grupo izquierdo · control central · grupo derecho */
 .mx-body {
@@ -1712,6 +1725,12 @@ kbd {
   opacity: 0.9;
 }
 .mpad.off .mpad-badge { color: var(--amber); }
+/* Estado que cuenta el juego (telemetría): un punto y una palabra bajo el nombre. */
+.mpad-state { position: relative; display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1.1 var(--body); color: var(--muted); white-space: nowrap; }
+.mpad-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mpad-state.on { color: var(--green); }
+.mpad-state.warn { color: var(--amber); }
+.mpad.hex .mpad-state, .mpad.spoke .mpad-state { font-size: 11px; }
 .mpad.sign .mpad-label { font: 500 30px/1 var(--display); }
 
 /* energía: tres pistas con + y − */
@@ -1919,6 +1938,61 @@ kbd {
 .mx-cover.alert { animation: mx-alert 1s ease-in-out infinite alternate; }
 @keyframes mx-alert { to { box-shadow: 0 0 0 3px rgba(240, 138, 138, 0.35), 0 0 22px rgba(240, 138, 138, 0.4); } }
 
+/* mis botones: la página del jugador */
+.mx-body.own { display: flex; padding-bottom: 16px; }
+.mx-own { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.mx-own-head { flex: none; display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.mx-own-head .mx-group-title { position: static; transform: none; padding: 0; background: none; font-size: 16px; }
+.mx-own-head .chip { margin-left: auto; min-height: 48px; }
+.mx-own-grid { flex: 1; min-height: 0; display: grid; gap: 10px; grid-auto-rows: minmax(64px, 1fr); }
+.mx-own-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; color: var(--muted); }
+.mx-own-empty svg { color: var(--accent); }
+.mx-own-empty p { max-width: 42ch; margin: 0; font-size: 17px; line-height: 1.45; }
+.mx-own-empty .chip { min-height: 52px; padding: 0 22px; }
+.mx-own-empty .chip svg { color: inherit; }
+.mpad.add { border-style: dashed; background: transparent; color: var(--muted); }
+.mpad.picked { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.mx-own-edit { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--accent-edge); border-radius: var(--r-panel); background: var(--hull-solid); }
+.mx-own-edit label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; }
+.mx-own-name { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--seam-hi); border-radius: var(--r-ctl); background: var(--cell); color: var(--frost); font: inherit; font-size: 16px; }
+.mx-own-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mx-own-edit .chip { min-height: 48px; min-width: 48px; justify-content: center; }
+.mx-own-edit .chip:disabled { opacity: 0.35; }
+.mx-own-edit .chip.rm { color: var(--red); }
+.mx-own-tones { display: flex; gap: 6px; }
+.mx-tone { --tone: 130, 148, 165; width: 44px; height: 48px; padding: 0; border: 1px solid var(--seam-hi); border-radius: var(--r-ctl); background: radial-gradient(circle, rgb(var(--tone)) 0 9px, transparent 10px) var(--cell); cursor: pointer; }
+.mx-tone.t-accent { --tone: 77, 176, 255; }
+.mx-tone.t-green { --tone: 111, 209, 138; }
+.mx-tone.t-red { --tone: 240, 138, 138; }
+.mx-tone.t-amber { --tone: 245, 194, 107; }
+.mx-tone.t-violet { --tone: 183, 168, 255; }
+.mx-tone[aria-pressed='true'] { border-color: rgb(var(--tone)); box-shadow: inset 0 0 0 1px rgb(var(--tone)); }
+
+/* naves perdidas y su reclamación (tablet y cabina) */
+.claims-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); margin-top: 12px; }
+.claim { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid rgba(245, 194, 107, 0.4); border-radius: var(--r-ctl); background: var(--cell); }
+.claim.ready { border-color: rgba(111, 209, 138, 0.55); }
+.claim-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.claim-head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--frost); font-weight: 600; }
+.claim-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.claim-go { display: flex; flex-wrap: wrap; gap: 8px; }
+.claim-go .chip { min-height: 48px; }
+.claim-min { color: var(--frost); }
+.claim-clock { display: flex; align-items: center; gap: 10px; font: 600 30px/1 var(--display); color: var(--frost); font-variant-numeric: tabular-nums; }
+.claim-clock small { font: 400 15px/1 var(--body); color: var(--muted); }
+.claim.ready .claim-clock { color: var(--green); }
+.claim-track { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.claim-track i { display: block; height: 100%; background: var(--accent); }
+.claim.ready .claim-track i { background: var(--green); }
+
+/* combate: choques y Arena Commander */
+.crash-row { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.brief-h + .crash-row { border-top: 0; }
+.crash-speed { flex: none; width: 82px; color: var(--muted); font-size: 13px; }
+.crash-speed strong { font: 600 22px/1 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
+.crash-what { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.arena-note { margin-top: 10px; }
+
 /* hojas: emergencia y búsqueda */
 .mx-overlay { position: absolute; inset: 0; z-index: 4; display: flex; background: rgba(4, 7, 11, 0.82); }
 .mx-sheet {
@@ -1990,6 +2064,7 @@ kbd {
 @media (max-height: 820px) and (orientation: landscape) {
   .mx { gap: 10px; }
   .mx-top { grid-auto-rows: 50px; }
+  .mx-top:has(.mpad-state) { grid-auto-rows: 70px; }
   .mx-body { gap: 16px; padding-top: 8px; }
   .mpad.quantum { width: 260px; height: 260px; }
   .target-stage, .wheel-stage { zoom: 0.84; }

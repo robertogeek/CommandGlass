@@ -140,3 +140,70 @@ test('nombres oficiales del juego para los sitios (sin traducir)', () => {
     setGameNames(null);
   }
 });
+
+// ---------------------------------------------------------------- Arena Commander y choques
+
+const CRASH = (id: string, entity: string, zone: string, extra = '') =>
+  `<2026-11-22T18:42:14.400Z> [Notice] <FatalCollision> Fatal Collision occured for vehicle RSI_Aurora_Mk2_${id} [Part: geo_nose, Pos: x: 1.0, y: 2.0, z: 3.0, Zone: StreamingSOC_hangar_xltop_001_levski, PlayerPilot: 1] after hitting entity: ${entity} [Zone: ${zone} State: ]. Hit Pos: x: 0.0, y: 0.0, z: 0.0, Distance: 9.2, Relative Vel: x: 30.000000, y: -40.000000, z: 0.000000, Collider [Id: -1, Name: ${extra || 'UNKNOWN'}, PhysType: -1, Entity: UNKNOWN] [Team_LiveExperience]`;
+const LOST = (id: string, owner = '100') =>
+  `<2026-11-22T18:42:14.500Z> [Notice] <Vehicle Destroyed> Vehicle 'RSI_Aurora_Mk2_${id}' [${id}] class 'RSI_Aurora_Mk2' (owner player [${owner}], driver [${owner}]) destroyed: reason [Collision] level [0] -> [2] flags [1] killer 'Piloto' [100] authority [0] [Team_CGP4][Vehicle]`;
+const EJECTED = (id: string, who = "'Piloto' [100]") =>
+  `<2026-11-22T18:42:14.643Z> [Notice] <[ActorState] Dead> [ACTOR STATE][CSCActorControlStateDead::PrePhysicsUpdate] Actor ${who} ejected from zone 'RSI_Aurora_Mk2_${id}' [${id}] to zone 'Hangar_1' [5] due to previous zone being in a destroyed vehicle with detached interior. [Team_ActorFeatures][Actor]`;
+
+test('choque con nave destruida: un solo suceso, con velocidad y contra qué', () => {
+  const evs = parseAll([CRASH('949464407697', 'OtroPiloto', 'ANVL_Arrow_8521005868520'), LOST('949464407697'), EJECTED('949464407697')]);
+  assert.equal(evs.length, 1);
+  assert.equal(evs[0]!.type, 'combat.vehicle_destroyed');
+  assert.equal(evs[0]!.data.mine, true);
+  assert.deepEqual(evs[0]!.data.crash, { into: { es: 'la nave de OtroPiloto (Anvil Arrow)', en: "OtroPiloto's ship (Anvil Arrow)" }, speed: 50 });
+  assert.match(evs[0]!.summary, /choque a 50 m\/s contra la nave de OtroPiloto/);
+});
+
+test('choque sin la línea de nave destruida: lo confirma tu expulsión de la nave', () => {
+  const evs = parseAll([CRASH('949464407697', 'UNKNOWN', 'UNKNOWN'), EJECTED('949464407697')]);
+  assert.equal(evs.length, 1);
+  assert.equal(evs[0]!.data.mine, true);
+  assert.equal(evs[0]!.data.format, 'crash');
+  assert.match(evs[0]!.summary, /choque a 50 m\/s$/);
+});
+
+test('un choque sin confirmar, o la muerte de otro, no cuentan', () => {
+  assert.equal(parseAll([CRASH('949464407697', 'UNKNOWN', 'UNKNOWN')]).length, 0);
+  assert.equal(parseAll([CRASH('949464407697', 'UNKNOWN', 'UNKNOWN'), EJECTED('949464407697', "'Otro' [200]")]).length, 0);
+  assert.equal(parseAll([EJECTED('949464407697')]).length, 0);
+});
+
+test('contra qué: restos, NPC, roca, plataforma y escenario', () => {
+  const into = (entity: string, zone: string, collider = '') => (parseAll([CRASH('949464407697', entity, zone, collider), LOST('949464407697')])[0]!.data.crash as { into: { es: string } | null }).into?.es ?? null;
+  assert.equal(into('SCItem_Debris_945315207530_ANVL_Carrack_PU_AI_CRIM_945314742099', 'glaciemring_segment'), 'restos de Anvil Carrack');
+  assert.match(into('PU_Pilots-Human-Criminal-Pilot_Light_828733250057', 'RSI_Perseus_PU_AI_CRIM_828733249459')!, /^una nave NPC \(RSI Perseus\)$/);
+  assert.equal(into('AsteroidETypeMineableRock_Corundum_8646627033992', 'ab_mine_stanton2_med_005'), 'una roca');
+  assert.equal(into('UNKNOWN', 'OOC_Stanton_2a_Cellin', 'landing_pad.cgf'), 'una plataforma de aterrizaje');
+  assert.equal(into('UNKNOWN', 'stanton2c', 'addon_gen_med_tank_a.cgf'), 'el escenario');
+});
+
+test('Arena Commander: avisa al entrar y al salir, y no toca las estadísticas del universo', () => {
+  const mode = (m: string, s: string) => `<2026-11-22T18:40:${s}.000Z> [Notice] <Channel Connection Complete> map="megamap" gamerules="${m}" hostType="GameClient" remoteAddr=<local>:16`;
+  const evs = parseAll([mode('SC_Frontend', '01'), mode('EA_FreeFlight', '02'), mode('EA_FreeFlight', '03'), LOST('1234567'), mode('SC_Default', '50'), LOST('7654321')]);
+  assert.deepEqual(evs.map((e) => [e.type, e.data.arena ?? null]), [
+    ['session.arena', null],
+    ['combat.vehicle_destroyed', 'EA_FreeFlight'],
+    ['session.arena', null],
+    ['combat.vehicle_destroyed', null],
+  ]);
+  const s = emptyState();
+  applyEvent(s, evs[0]!);
+  assert.equal(s.arena?.mode, 'EA_FreeFlight');
+  for (const e of evs.slice(1)) applyEvent(s, e);
+  assert.equal(s.arena, null);
+  assert.equal(s.stats.shipsLost, 1);
+});
+
+test('el Game.log dice si este arranque sirve la telemetría', () => {
+  const [e] = parseAll(["<2026-12-12T16:40:35.787Z> [Notice] <Register Service> Service 'sc.game.telemetry.v1.GameTelemetryService' registered [Team_OnlineTech][gRPC]"]);
+  const s = emptyState();
+  assert.equal(s.telemetryServed, false);
+  applyEvent(s, e!);
+  assert.equal(s.telemetryServed, true);
+  assert.equal(parseAll(["<2026-12-12T16:40:35.787Z> [Notice] <Register Service> Service 'otro' registered [Team_OnlineTech][gRPC]"]).length, 0);
+});

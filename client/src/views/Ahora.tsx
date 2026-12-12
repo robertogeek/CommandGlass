@@ -1,5 +1,6 @@
 import { Activity, Crosshair, FileText, HeartPulse, MapPin, Rocket, ShieldAlert, ShieldCheck, Target } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { ClaimRow, useClaims } from '../claims.tsx';
 import { ContractGains } from '../components/ContractGains.tsx';
 import { EventRow } from '../components/EventRow.tsx';
 import { useLang } from '../lang.tsx';
@@ -15,6 +16,7 @@ export function Ahora() {
   const [recent, setRecent] = useState<GameEvent[]>([]);
   const [baseline, setBaseline] = useState(0);
   const { t } = useLang();
+  const claims = useClaims();
   useTick(30_000);
 
   useEffect(() => {
@@ -48,6 +50,13 @@ export function Ahora() {
 
   return (
     <div className="stack">
+      {claims.list.length > 0 && (
+        <section className="panel claims" aria-label={t('Naves perdidas', 'Ships lost')}>
+          <div className="label"><Rocket size={14} aria-hidden /> {t('Nave perdida', 'Ship lost')}</div>
+          <div className="sub">{t('El juego no avisa a CommandGlass de que la reclamas: tócalo cuando lo hagas en el terminal y empieza la cuenta atrás.', "The game doesn't tell CommandGlass when you file the claim: tap here when you do it at the terminal and the countdown starts.")}</div>
+          <div className="claims-list">{claims.list.slice(0, 3).map((l) => <ClaimRow key={l.vehicleId} l={l} act={claims.act} />)}</div>
+        </section>
+      )}
       <div className="grid g3">
         <LocationCard s={state} />
         <ZoneCard s={state} />
@@ -77,7 +86,12 @@ function LocationCard({ s }: { s: LiveState }) {
   return (
     <div className="panel">
       <div className="label"><MapPin size={14} aria-hidden /> {t('Ubicación', 'Location')}</div>
-      {loc ? (
+      {s.arena ? (
+        <>
+          <div className="big">Arena Commander</div>
+          <div className="sub">{s.arena.name} · {t('desde las', 'since')} {hhmm(s.arena.since)}</div>
+        </>
+      ) : loc ? (
         <>
           <div className="big">{loc.name}</div>
           <div className="sub">

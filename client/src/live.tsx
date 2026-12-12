@@ -12,6 +12,9 @@ export interface Alert {
   href: string | null;
 }
 
+/** «Mis botones» de Mandos, iguales en todas las pantallas (server/src/store/pads.ts). */
+export interface MyPad { id: string; name?: string; tone?: 'accent' | 'green' | 'red' | 'amber' | 'violet' }
+
 interface Live {
   snapshot: Snapshot | null;
   /** Eventos recibidos en directo desde que se abrió la app (más reciente primero). */
@@ -19,18 +22,23 @@ interface Live {
   /** Alertas recibidas en directo (más reciente primero). */
   alerts: Alert[];
   connected: boolean;
+  /** null hasta que llegan. */
+  pads: MyPad[] | null;
 }
 
-const LiveContext = createContext<Live>({ snapshot: null, liveEvents: [], alerts: [], connected: false });
+const LiveContext = createContext<Live>({ snapshot: null, liveEvents: [], alerts: [], connected: false, pads: null });
 
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [liveEvents, setLiveEvents] = useState<GameEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [pads, setPads] = useState<MyPad[] | null>(null);
 
   useEffect(() => {
     const es = new EventSource('/api/stream');
+    getJson<MyPad[]>('/api/pads').then(setPads).catch(() => {});
+    es.addEventListener('pads', (e) => setPads(JSON.parse((e as MessageEvent).data)));
     let lost: ReturnType<typeof setTimeout> | undefined;
     es.onopen = () => {
       setConnected(true);
@@ -63,7 +71,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <LiveContext.Provider value={{ snapshot, liveEvents, alerts, connected }}>{children}</LiveContext.Provider>;
+  return <LiveContext.Provider value={{ snapshot, liveEvents, alerts, connected, pads }}>{children}</LiveContext.Provider>;
 }
 
 export const useLive = () => useContext(LiveContext);

@@ -1,4 +1,4 @@
-import type { Store } from './db.ts';
+import { IN_UNIVERSE, type Store } from './db.ts';
 
 /**
  * Tus naves según el registro: en cuáles has subido (y si eran tuyas), con cuáles has saltado en cuántico,
@@ -104,7 +104,7 @@ export function foldShips(rows: Row[], resolve: (display: string) => VehicleName
 
 export function loadShips(store: Store, resolve: (display: string) => VehicleName | null): ShipUse[] {
   const rows = store.db
-    .prepare(`SELECT session_id, ts, type, data FROM events WHERE type IN ('ship.boarded', 'travel.qt_arrived', 'combat.vehicle_destroyed') ORDER BY id`)
+    .prepare(`SELECT session_id, ts, type, data FROM events WHERE type IN ('ship.boarded', 'travel.qt_arrived', 'combat.vehicle_destroyed') AND ${IN_UNIVERSE} ORDER BY id`)
     .all() as unknown as Row[];
   return foldShips(rows, resolve);
 }

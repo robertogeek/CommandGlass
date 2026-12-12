@@ -30,11 +30,13 @@ export class SessionIngestor {
     this.key = key;
     this.session = store.openSession(key, buildFromKey(key), PARSER_VERSION);
     const fallback = store.lastKnownPlayer();
+    const saved = this.session.state ? (JSON.parse(this.session.state) as LiveState) : null;
     this.parser = new LogParser({
       playerName: this.session.player ?? fallback.name,
       playerGeid: this.session.player_geid ?? fallback.geid,
+      arena: saved?.arena?.mode ?? null,
     });
-    this.state = this.session.state ? (JSON.parse(this.session.state) as LiveState) : emptyState();
+    this.state = saved ?? emptyState();
     this.state.sessionKey = key;
     this.state.build = this.session.build;
     if (!this.state.player.name && this.parser.ctx.playerName) {

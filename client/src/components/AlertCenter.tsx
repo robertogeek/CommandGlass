@@ -1,4 +1,4 @@
-import { Bell, BellOff, HeartPulse, Pickaxe, ShieldAlert, Skull, Sparkles, Swords, X, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, Crosshair, Flame, HeartPulse, Pickaxe, Rocket, ShieldAlert, ShieldOff, Skull, Sparkles, Swords, Wind, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../lang.tsx';
 import { useLive, type Alert } from '../live.tsx';
@@ -18,6 +18,14 @@ const ICON: Record<string, LucideIcon> = {
   crime: ShieldAlert,
   refinery: Pickaxe,
   blueprint: Sparkles,
+  'claim-ready': Rocket,
+  // Peligros que llegan por la telemetría.
+  missile: Flame,
+  hit: Crosshair,
+  shields: ShieldOff,
+  engines: Flame,
+  oxygen: Wind,
+  health: HeartPulse,
 };
 
 function soundOn(): boolean {

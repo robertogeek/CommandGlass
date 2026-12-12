@@ -89,6 +89,9 @@ test('telemetría: lee la nave, las armas y el personaje de un fotograma real', 
   assert.deepEqual(v.power, [true, true, true, true, true, false, true, false, false]);
   assert.deepEqual(v.ifcs.slice(0, 5), [true, false, false, true, false]);
   assert.equal(v.ifcs[11], true);
+  assert.equal(v.coupled, true);
+  assert.equal(v.lights, false);
+  assert.equal(v.locks, 0);
 
   const w = fr.weapons!;
   assert.equal(w.weapons.length, 2);

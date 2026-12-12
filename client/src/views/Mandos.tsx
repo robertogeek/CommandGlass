@@ -1,13 +1,15 @@
 import {
-  Check, ChevronLeft, Crosshair, Keyboard, Lock, MessageSquare, Pickaxe, Rocket, Search, Target, User, Wrench, X,
+  Check, ChevronLeft, ChevronRight, Crosshair, Keyboard, Lock, MessageSquare, Pencil, Pickaxe, Plus, Rocket, Search, Star, Target, Trash2, User, Wrench, X,
   type LucideIcon,
 } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import logo from '../assets/space-cowboys.png';
 import { hhmm } from '../format.ts';
 import { tr, useLang } from '../lang.tsx';
-import { getJson, useLive } from '../live.tsx';
+import { getJson, postJson, useLive, type MyPad } from '../live.tsx';
+import { padState, useTelemetry } from '../mandos/state.ts';
 import type { BoundAction, ControlsResponse, SendResult } from '../types.ts';
+import type { Snapshot as Tele } from './Telemetria.tsx';
 
 /**
  * Mandos: un panel de control a pantalla completa por situación de juego (nave, combate, a pie, minería,
@@ -16,12 +18,14 @@ import type { BoundAction, ControlsResponse, SendResult } from '../types.ts';
  *
  * Los botones muestran el nombre oficial de la acción en el idioma elegido (sin las coletillas de modo
  * como «(alternar)»), nunca la tecla: la tecla sale de los controles del jugador y la pulsa el PC.
+ * Debajo del nombre, algunos enseñan su estado (tren, escudos, gimbals…), que sale de la telemetría del juego.
+ * «Mis botones» es una página más, con las acciones que elige el jugador.
  * Ver docs en client/DESIGN.md, sección Mandos.
  */
 
 type Bi = { es: string; en: string };
 type Tone = 'accent' | 'green' | 'red' | 'amber' | 'violet';
-type ModeId = 'nave' | 'combate' | 'pie' | 'mineria' | 'chatarreo' | 'social';
+type ModeId = 'nave' | 'combate' | 'pie' | 'mineria' | 'chatarreo' | 'social' | 'propios';
 
 export interface Btn {
   /** Acción del juego, "mapa.acción". */
@@ -32,12 +36,14 @@ export interface Btn {
   danger?: boolean;
   /** Ocupa toda la fila de su rejilla. */
   wide?: boolean;
+  /** Nombre puesto por el jugador en «Mis botones»; sin él, el oficial. */
+  name?: string;
 }
 
 interface Group { kind: 'grid'; title: Bi; cols: number; buttons: Btn[] }
 interface Tracks { kind: 'tracks'; title: Bi; tracks: { label: Bi; plus: string; minus: string }[]; reset: string }
 type Side = Group | Tracks;
-type HeroKind = 'quantum' | 'target' | 'wheel' | 'laser' | 'salvage' | 'invite';
+type HeroKind = 'quantum' | 'target' | 'wheel' | 'laser' | 'salvage' | 'invite' | 'own';
 
 interface Mode {
   id: ModeId;
@@ -150,6 +156,8 @@ const MODES: Mode[] = [
     ],
     row: [b('ui_notification.ui_notification_ignore'), b('default.toggle_contact')],
   },
+  // Sin botones de serie: los pone el jugador (ver MyPads).
+  { id: 'propios', label: { es: 'Mis botones', en: 'My buttons' }, icon: Star, hero: 'own', top: [], left: [], right: [], row: [] },
 ];
 
 const DOCK_LEFT: Btn[] = [b('ui_notification.ui_notification_accept', { tone: 'green' }), b('ui_notification.ui_notification_decline', { tone: 'red' }), b('spaceship_hud.mobiglas')];
@@ -159,6 +167,12 @@ const EMERGENCY: Btn[] = [
   b('player.downedRevivalRequest', { danger: true }), b('seat_general.v_emergency_exit', { danger: true }), b('seat_general.v_eject', { danger: true }),
   b('spaceship_general.v_self_destruct', { danger: true }), b('player.force_respawn', { danger: true }),
 ];
+
+/** Acciones que siempre piden mantener pulsado, también en «Mis botones». */
+const HOLD_TO_CONFIRM = new Set([...EMERGENCY.map((x) => x.id), MINING + 'v_jettison_volatile_cargo']);
+
+/** Un botón elegido por el jugador, con la misma protección que tendría en su sitio. */
+export const ownBtn = (p: MyPad): Btn => ({ id: p.id, name: p.name, tone: p.tone, danger: HOLD_TO_CONFIRM.has(p.id) });
 
 /** Mapas internos del juego que no pintan nada en la lista completa. */
 const HIDDEN_MAPS = new Set([
@@ -181,8 +195,10 @@ export interface Ctx {
   byId: Map<string, BoundAction>;
   notify: (kind: 'warn' | 'err' | 'ok', text: string) => void;
   openMissing: () => void;
+  /** Telemetría en directo, para el estado de los botones (null si no llega). */
+  tele: Tele | null;
 }
-export const MandosCtx = createContext<Ctx>({ byId: new Map(), notify: () => {}, openMissing: () => {} });
+export const MandosCtx = createContext<Ctx>({ byId: new Map(), notify: () => {}, openMissing: () => {}, tele: null });
 const useMandos = () => useContext(MandosCtx);
 
 type Avail = 'ok' | 'none' | 'mouse' | 'missing';
@@ -223,6 +239,15 @@ function loadSaved(): Saved {
   return { mode: 'nave', auto: true };
 }
 
+/** Deja Mandos en «Mis botones» para la próxima vez que se abra (lo usa la cabina). */
+export function rememberMyPads(): void {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ mode: 'propios', auto: false } satisfies Saved));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 export function Mandos({ onExit }: { onExit: () => void }) {
   const { snapshot, liveEvents } = useLive();
   const { lang, t } = useLang();
@@ -233,6 +258,7 @@ export function Mandos({ onExit }: { onExit: () => void }) {
   const toastTimer = useRef<number | undefined>(undefined);
   const focus = useFocus();
   const data = useControls(lang, focus.controls);
+  const tele = useTelemetry();
 
   const byId = useMemo(() => {
     const m = new Map<string, BoundAction>();
@@ -268,7 +294,8 @@ export function Mandos({ onExit }: { onExit: () => void }) {
       setSearchMissing(true);
       setOverlay('search');
     },
-  }), [byId]);
+    tele,
+  }), [byId, tele]);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const pick = (id: ModeId) => {
@@ -310,19 +337,25 @@ export function Mandos({ onExit }: { onExit: () => void }) {
 
         {data?.error && <div className="mx-error" role="alert">{data.error}</div>}
 
-        <div className="mx-top">
-          {mode.top.map((btn, i) => <Pad key={`${mode.id}-top-${i}`} btn={btn} />)}
-        </div>
-
-        <div className="mx-body">
-          <div className="mx-side left">{mode.left.map((s, i) => <SideBlock key={`${mode.id}-l${i}`} side={s} />)}</div>
-          <div className="mx-hero">
-            <Hero mode={mode} />
-            {mode.row.length > 0 && (
-              <div className="mx-row">{mode.row.map((btn, i) => <Pad key={`${mode.id}-row-${i}`} btn={btn} />)}</div>
-            )}
+        {mode.top.length > 0 && (
+          <div className="mx-top">
+            {mode.top.map((btn, i) => <Pad key={`${mode.id}-top-${i}`} btn={btn} />)}
           </div>
-          <div className="mx-side right">{mode.right.map((s, i) => <SideBlock key={`${mode.id}-r${i}`} side={s} />)}</div>
+        )}
+
+        <div className={`mx-body ${mode.hero === 'own' ? 'own' : ''}`}>
+          {mode.hero === 'own' ? <MyPads /> : (
+            <>
+              <div className="mx-side left">{mode.left.map((s, i) => <SideBlock key={`${mode.id}-l${i}`} side={s} />)}</div>
+              <div className="mx-hero">
+                <Hero mode={mode} />
+                {mode.row.length > 0 && (
+                  <div className="mx-row">{mode.row.map((btn, i) => <Pad key={`${mode.id}-row-${i}`} btn={btn} />)}</div>
+                )}
+              </div>
+              <div className="mx-side right">{mode.right.map((s, i) => <SideBlock key={`${mode.id}-r${i}`} side={s} />)}</div>
+            </>
+          )}
 
           {overlay === 'emergency' && <EmergencySheet onClose={() => setOverlay('none')} />}
           {overlay === 'search' && <SearchSheet missingOnly={searchMissing} setMissingOnly={setSearchMissing} onClose={() => setOverlay('none')} />}
@@ -351,7 +384,7 @@ export function Mandos({ onExit }: { onExit: () => void }) {
  * Acciones delicadas: mantener 1,5 s para confirmar; si se suelta antes, no se envía nada.
  */
 export function Pad({ btn, className = '', children, style, label: labelOverride }: { btn: Btn; className?: string; children?: ReactNode; style?: CSSProperties; label?: string }) {
-  const { byId, notify } = useMandos();
+  const { byId, notify, tele } = useMandos();
   const { t } = useLang();
   const [phase, setPhase] = useState<'idle' | 'busy' | 'ok' | 'err' | 'holding' | 'arming'>('idle');
   const timer = useRef<number | undefined>(undefined);
@@ -362,7 +395,7 @@ export function Pad({ btn, className = '', children, style, label: labelOverride
   const action = byId.get(btn.id);
   const avail = availability(action);
   const continuous = avail === 'ok' && !btn.danger && action?.mode === 'hold';
-  const label = labelOverride ?? (action ? cleanLabel(action.label) : btn.id.split('.').pop() ?? btn.id);
+  const label = labelOverride ?? btn.name ?? (action ? cleanLabel(action.label) : btn.id.split('.').pop() ?? btn.id);
 
   const settle = (r: SendResult) => {
     if (r.ok) {
@@ -422,6 +455,8 @@ export function Pad({ btn, className = '', children, style, label: labelOverride
   else if (btn.danger) badge = t('Mantén 1,5 s', 'Hold 1.5 s');
   else if (continuous) badge = t('Mientras pulses', 'While held');
 
+  const state = padState(btn.id, tele);
+
   const classes = ['mpad', className, btn.tone ? `toned t-${btn.tone}` : '', btn.danger ? 'toned t-red danger' : '', btn.big ? 'big' : '', btn.wide ? 'wide' : '',
     avail !== 'ok' ? 'off' : '', phase].filter(Boolean).join(' ');
 
@@ -437,10 +472,11 @@ export function Pad({ btn, className = '', children, style, label: labelOverride
       onPointerCancel={onUp}
       onContextMenu={(e) => e.preventDefault()}
       title={action?.description ?? undefined}
-      aria-label={badge ? `${label}, ${badge}` : label}
+      aria-label={[label, state?.text, badge].filter(Boolean).join(', ')}
     >
       <span className="mpad-fill" aria-hidden />
       {children ?? <span className="mpad-label">{label}</span>}
+      {state && <span className={`mpad-state ${state.tone}`}>{state.text}</span>}
       {badge && <span className="mpad-badge">{badge}</span>}
     </button>
   );
@@ -496,6 +532,7 @@ function Hero({ mode }: { mode: Mode }) {
     case 'laser': return <LaserHero />;
     case 'salvage': return <SalvageHero />;
     case 'invite': return <InviteHero />;
+    case 'own': return null;
   }
 }
 
@@ -646,6 +683,112 @@ function InviteLabel({ id }: { id: string }) {
   return <span className="mpad-label">{a ? cleanLabel(a.label) : ''}</span>;
 }
 
+// ---------------------------------------------------------------- mis botones
+
+const MAX_PADS = 24;
+const TONES: { id: Tone | undefined; name: Bi }[] = [
+  { id: undefined, name: { es: 'Normal', en: 'Plain' } }, { id: 'accent', name: { es: 'Azul', en: 'Blue' } }, { id: 'green', name: { es: 'Verde', en: 'Green' } },
+  { id: 'amber', name: { es: 'Ámbar', en: 'Amber' } }, { id: 'red', name: { es: 'Rojo', en: 'Red' } }, { id: 'violet', name: { es: 'Violeta', en: 'Violet' } },
+];
+
+/** Columnas para que los botones salgan lo más grandes posible sin que la última fila quede coja. */
+const ownCols = (n: number) => (n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : n <= 15 ? 5 : 6);
+
+/** La página del jugador: sus botones a toda la pantalla; al editar, se elige uno y se cambia abajo. */
+function MyPads() {
+  const { t } = useLang();
+  const { pads: saved } = useLive();
+  const { byId, notify } = useMandos();
+  const [edit, setEdit] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [sel, setSel] = useState<string | null>(null);
+  // Lo último guardado desde aquí, hasta que el PC lo devuelve a todas las pantallas.
+  const [draft, setDraft] = useState<MyPad[] | null>(null);
+  useEffect(() => setDraft(null), [saved]);
+  const pads = draft ?? saved ?? [];
+  const at = pads.findIndex((p) => p.id === sel);
+  const cur = pads[at];
+
+  const save = (next: MyPad[]) => {
+    setDraft(next);
+    postJson('/api/pads', next).catch(() => {
+      setDraft(null);
+      notify('err', t('No se ha podido guardar. Comprueba que CommandGlass sigue abierto en el PC.', "Couldn't save. Make sure CommandGlass is still running on the PC."));
+    });
+  };
+  const change = (p: Partial<MyPad>) => save(pads.map((x) => (x.id === sel ? { ...x, ...p } : x)));
+  const move = (d: -1 | 1) => {
+    const next = pads.slice();
+    [next[at], next[at + d]] = [next[at + d]!, next[at]!];
+    save(next);
+  };
+  const official = (id: string) => cleanLabel(byId.get(id)?.label ?? id.split('.').pop()!);
+
+  if (!saved) return <div className="mx-own"><div className="empty">{t('Cargando…', 'Loading…')}</div></div>;
+  return (
+    <div className="mx-own">
+      <div className="mx-own-head">
+        <span className="mx-group-title">{t('Mis botones', 'My buttons')}</span>
+        {edit && <span className="sub">{t('Toca un botón para cambiarlo. Salen iguales en el tablet y en la cabina.', 'Tap a button to change it. They look the same on the tablet and in the cockpit.')}</span>}
+        {pads.length > 0 && (
+          <button type="button" className={`chip ${edit ? 'on' : ''}`} aria-pressed={edit} onClick={() => { setEdit(!edit); setSel(null); }}>
+            <Pencil size={16} aria-hidden /> {edit ? t('Listo', 'Done') : t('Editar', 'Edit')}
+          </button>
+        )}
+      </div>
+
+      {pads.length === 0 ? (
+        <div className="mx-own-empty">
+          <Star size={44} strokeWidth={1.3} aria-hidden />
+          <p>{t('Elige las acciones que más usas y tenlas juntas en una sola página.', 'Pick the actions you use most and keep them together on one page.')}</p>
+          <button type="button" className="chip on" onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> {t('Añadir botones', 'Add buttons')}</button>
+        </div>
+      ) : (
+        <div className="mx-own-grid" style={{ gridTemplateColumns: `repeat(${ownCols(pads.length + (edit ? 1 : 0))}, minmax(0, 1fr))` }}>
+          {pads.map((p) =>
+            edit ? (
+              <button key={p.id} type="button" aria-pressed={p.id === sel} className={`mpad big ${p.tone ? `toned t-${p.tone}` : ''} ${p.id === sel ? 'picked' : ''}`} onClick={() => setSel(p.id === sel ? null : p.id)}>
+                <span className="mpad-label">{p.name ?? official(p.id)}</span>
+              </button>
+            ) : (
+              <Pad key={p.id} btn={{ ...ownBtn(p), big: true }} />
+            ),
+          )}
+          {edit && pads.length < MAX_PADS && (
+            <button type="button" className="mpad add" onClick={() => setAdding(true)}>
+              <Plus size={28} strokeWidth={1.5} aria-hidden /><span className="mpad-label">{t('Añadir', 'Add')}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {edit && cur && (
+        <div className="mx-own-edit" role="group" aria-label={t(`Cambiar ${official(cur.id)}`, `Change ${official(cur.id)}`)}>
+          <label>
+            <span>{t('Nombre', 'Name')}</span>
+            <input className="mx-own-name" key={cur.id} defaultValue={cur.name ?? ''} maxLength={30} placeholder={official(cur.id)}
+              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cur.name ?? '')) change({ name: v || undefined }); }}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+          </label>
+          <div className="mx-own-tones" role="group" aria-label={t('Color', 'Colour')}>
+            {TONES.map((c) => (
+              <button key={c.id ?? 'normal'} type="button" className={`mx-tone ${c.id ? `t-${c.id}` : ''}`} aria-pressed={cur.tone === c.id} aria-label={t(c.name)} title={t(c.name)} onClick={() => change({ tone: c.id })} />
+            ))}
+          </div>
+          <button type="button" className="chip" disabled={at === 0} onClick={() => move(-1)} aria-label={t('Mover antes', 'Move earlier')}><ChevronLeft size={20} aria-hidden /></button>
+          <button type="button" className="chip" disabled={at === pads.length - 1} onClick={() => move(1)} aria-label={t('Mover después', 'Move later')}><ChevronRight size={20} aria-hidden /></button>
+          <button type="button" className="chip rm" onClick={() => { save(pads.filter((x) => x.id !== sel)); setSel(null); }}><Trash2 size={16} aria-hidden /> {t('Quitar', 'Remove')}</button>
+        </div>
+      )}
+
+      {adding && (
+        <SearchSheet missingOnly={false} setMissingOnly={() => {}} onClose={() => setAdding(false)} picked={new Set(pads.map((p) => p.id))} full={pads.length >= MAX_PADS}
+          onPick={(id) => save(pads.some((p) => p.id === id) ? pads.filter((p) => p.id !== id) : pads.concat({ id }))} />
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- emergencia y búsqueda
 
 export function EmergencySheet({ onClose }: { onClose: () => void }) {
@@ -669,8 +812,13 @@ export function EmergencySheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Todas las acciones de los mandos de Mandos, más el resto del catálogo, con búsqueda y la lista de teclas que faltan. */
-function SearchSheet({ missingOnly, setMissingOnly, onClose }: { missingOnly: boolean; setMissingOnly: (v: boolean) => void; onClose: () => void }) {
+/**
+ * Todas las acciones de los mandos de Mandos, más el resto del catálogo, con búsqueda y la lista de teclas que faltan.
+ * Con `onPick` no envía nada: sirve para elegir los de «Mis botones».
+ */
+function SearchSheet({ missingOnly, setMissingOnly, onClose, onPick, picked, full }: {
+  missingOnly: boolean; setMissingOnly: (v: boolean) => void; onClose: () => void; onPick?: (id: string) => void; picked?: Set<string>; full?: boolean;
+}) {
   const { t } = useLang();
   const { byId } = useMandos();
   const [query, setQuery] = useState('');
@@ -720,22 +868,39 @@ function SearchSheet({ missingOnly, setMissingOnly, onClose }: { missingOnly: bo
             <input className="search" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
               placeholder={t('Buscar acción: aterrizaje, casco, señuelos…', 'Search action: landing, helmet, decoys…')} aria-label={t('Buscar acción', 'Search action')} />
           </label>
-          <button type="button" className={`chip ${!missingOnly ? 'on' : ''}`} onClick={() => setMissingOnly(false)}>{t('Todas', 'All')}</button>
-          <button type="button" className={`chip ${missingOnly ? 'on' : ''}`} onClick={() => setMissingOnly(true)}>{t('Sin tecla en Mandos', 'Unbound in Controls')}</button>
+          {!onPick && (
+            <>
+              <button type="button" className={`chip ${!missingOnly ? 'on' : ''}`} onClick={() => setMissingOnly(false)}>{t('Todas', 'All')}</button>
+              <button type="button" className={`chip ${missingOnly ? 'on' : ''}`} onClick={() => setMissingOnly(true)}>{t('Sin tecla en Mandos', 'Unbound in Controls')}</button>
+            </>
+          )}
           <button type="button" className={`chip ${showKeys ? 'on' : ''}`} onClick={() => setShowKeys((v) => !v)} aria-pressed={showKeys}>
             <Keyboard size={16} aria-hidden /> {t('Ver teclas', 'Show keys')}
           </button>
-          <button type="button" className="mx-close" onClick={onClose}>{t('Cerrar', 'Close')}</button>
+          <button type="button" className="mx-close" onClick={onClose}>{onPick ? t('Listo', 'Done') : t('Cerrar', 'Close')}</button>
         </div>
         <p className="mx-sheet-hint">
-          {missingOnly
+          {onPick
+            ? full
+              ? t(`Ya tienes ${MAX_PADS} botones, que es el máximo. Toca uno marcado para quitarlo.`, `You already have ${MAX_PADS} buttons, the maximum. Tap a selected one to remove it.`)
+              : t('Toca las acciones que quieras en tu página. Aquí no se envía nada al juego.', 'Tap the actions you want on your page. Nothing is sent to the game from here.')
+            : missingOnly
             ? t('Funciones de Mandos que hoy no se pueden usar desde la tablet porque en tu perfil del juego no tienen tecla de teclado. Asígnales una en Opciones › Controles y CommandGlass las activará sola.',
               "Controls functions you can't use from the tablet yet because they have no keyboard key in your game profile. Bind one under Options › Keybindings and CommandGlass picks it up by itself.")
             : t('Todas las acciones de tus controles. Lo que uses a menudo está mejor en su modo.', 'Every action in your controls. Whatever you use often is better in its mode.')}
         </p>
         <div className="mx-results">
           {rows.length === 0 && <div className="empty">{missingOnly ? t('No falta ninguna tecla: todo Mandos funciona con tu perfil.', 'No keys missing: all of Controls works with your profile.') : t('Nada coincide con la búsqueda.', 'Nothing matches your search.')}</div>}
-          {rows.map((a) => (
+          {onPick ? rows.map((a) => {
+            const on = picked?.has(a.id) ?? false;
+            const av = availability(a);
+            return (
+              <button key={a.id} type="button" className={`mpad result ${on ? 'toned t-accent' : ''}`} aria-pressed={on} disabled={full && !on} onClick={() => onPick(a.id)} title={a.description ?? undefined}>
+                <span className="mpad-label">{cleanLabel(a.label)}</span>
+                {on ? <Check size={18} aria-hidden /> : av !== 'ok' && <span className="mpad-badge">{av === 'mouse' ? t('Solo ratón', 'Mouse only') : t('Sin tecla', 'Unbound')}</span>}
+              </button>
+            );
+          }) : rows.map((a) => (
             <Pad key={a.id} btn={b(a.id)} className="result">
               <span className="mpad-label">{cleanLabel(a.label)}</span>
               {showKeys && a.keyLabels.length > 0 && <span className="pad-keys">{a.keyLabels.map((k) => <kbd key={k}>{k}</kbd>)}</span>}

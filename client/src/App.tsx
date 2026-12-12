@@ -180,7 +180,7 @@ function StatusBar() {
 
   return (
     <footer className="statusbar" aria-label={t('Estado', 'Status')}>
-      <Seg k={t('Ubicación', 'Location')} icon={MapPin} v={s ? (s.location?.name ?? t('En ruta', 'In transit')) : '—'} />
+      <Seg k={t('Ubicación', 'Location')} icon={MapPin} v={s ? (s.arena ? 'Arena Commander' : (s.location?.name ?? t('En ruta', 'In transit'))) : '—'} />
       <Seg
         k={t('Jurisdicción', 'Jurisdiction')}
         icon={lawless ? ShieldAlert : ShieldCheck}

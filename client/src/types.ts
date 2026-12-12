@@ -242,6 +242,8 @@ export interface LiveState {
   armistice: boolean;
   monitored: boolean | null;
   ship: { name: string; owner: string; own: boolean; since: string } | null;
+  /** Partida de Arena Commander en curso (null en el universo y en el menú). */
+  arena?: { mode: string; name: string; since: string } | null;
   lastQt: { target: string; name: string; at: string } | null;
   missions: ActiveMission[];
   injuries?: { part: string; severity: string; tier: number; at: string }[];

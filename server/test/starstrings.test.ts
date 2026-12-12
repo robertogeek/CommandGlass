@@ -23,7 +23,7 @@ test('StarStrings: reputación, cooldown, oleadas, blueprints y debug names', ()
 });
 
 test('títulos de contrato limpios aunque haya un pack de la comunidad instalado', () => {
-  const api: RuleApi = { ctx: { playerName: 'Piloto', playerGeid: '100' }, isMe: () => false, once: () => true, changed: () => true };
+  const api: RuleApi = { ctx: { playerName: 'Piloto', playerGeid: '100', arena: null }, isMe: () => false, once: () => true, changed: () => true, crash: null, lostIds: new Set() };
   const e = classifyNotification('Contract Accepted: Operative Extraction <EM4>[150 Rep] [BP]*</EM4>: ', 'abc-123', api);
   assert.equal(e.type, 'mission.accepted');
   assert.equal(e.data.title, 'Operative Extraction');

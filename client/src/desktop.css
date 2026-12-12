@@ -194,7 +194,24 @@ body {
   color: var(--text);
 }
 .desk-tele-go { margin-top: auto; display: grid; gap: 10px; }
-.desk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.desk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.desk-light { --tone: 240, 138, 138; display: flex; align-items: center; gap: 16px; padding: clamp(12px, 1.5vh, 16px) 16px; border: 1px solid rgba(var(--tone), 0.5); border-radius: var(--r-ctl, 6px); background: rgba(var(--tone), 0.09); }
+.desk-light.ok { --tone: 111, 209, 138; }
+.desk-light.warn { --tone: 245, 194, 107; }
+.desk-light i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 0 5px rgba(var(--tone), 0.18), 0 0 18px rgba(var(--tone), 0.75); }
+.desk-light.live i { animation: desk-light-live 1.6s ease-in-out infinite alternate; }
+@keyframes desk-light-live { to { box-shadow: 0 0 0 9px rgba(var(--tone), 0.1), 0 0 26px rgba(var(--tone), 0.9); } }
+@media (prefers-reduced-motion: reduce) { .desk-light.live i { animation: none; } }
+.desk-light > div { display: grid; gap: 3px; }
+.desk-light strong { font: 600 clamp(18px, 2.1vh, 22px)/1.15 var(--display); letter-spacing: 0.02em; color: rgb(var(--tone)); }
+.desk-light span { font-size: var(--fs); line-height: 1.35; color: var(--text); }
+.desk-switch { flex: none; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--muted); font: 600 15px/1 var(--display); letter-spacing: 0.06em; cursor: pointer; }
+.desk-switch:disabled { opacity: 0.5; cursor: default; }
+.desk-switch-track { position: relative; width: 54px; height: 30px; border: 1px solid var(--seam-hi); border-radius: 15px; background: var(--cell); transition: background-color var(--t-state) var(--ease-out), border-color var(--t-state) var(--ease-out); }
+.desk-switch-track i { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform var(--t-state) var(--ease-out), background-color var(--t-state) var(--ease-out); }
+.desk-switch[aria-checked='true'] { color: var(--green); }
+.desk-switch[aria-checked='true'] .desk-switch-track { border-color: rgba(111, 209, 138, 0.6); background: rgba(111, 209, 138, 0.22); }
+.desk-switch[aria-checked='true'] .desk-switch-track i { transform: translateX(24px); background: var(--green); }
 .desk .desk-always { align-items: center; gap: 16px; }
 .desk-always > span { display: grid; gap: 3px; }
 .desk-big { min-height: clamp(46px, 5.4vh, 56px); padding: 0 22px; font-size: clamp(14px, 1.55vh, 16px); }

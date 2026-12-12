@@ -1,6 +1,6 @@
 import { normName, type MapBody, type StarmapData } from '../game/starmap.ts';
 import { jumpGate } from '../parser/names.ts';
-import type { Store } from './db.ts';
+import { IN_UNIVERSE, type Store } from './db.ts';
 
 /**
  * Lugares visitados y rutas, a partir de las llegadas (travel.location).
@@ -119,7 +119,7 @@ export function foldPlaces(rows: Row[]): Place[] {
 }
 
 export function loadPlaces(store: Store): { places: Place[]; route: RouteStop[]; routeSessionId: number | null } {
-  const rows = store.db.prepare(`SELECT session_id, ts, data FROM events WHERE type = 'travel.location' ORDER BY id`).all() as unknown as Row[];
+  const rows = store.db.prepare(`SELECT session_id, ts, data FROM events WHERE type = 'travel.location' AND ${IN_UNIVERSE} ORDER BY id`).all() as unknown as Row[];
   const places = foldPlaces(rows);
   // Ruta de la última sesión con viajes.
   const lastSession = rows.at(-1)?.session_id ?? null;

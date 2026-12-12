@@ -13,7 +13,7 @@ variables puestas solo para esa sesión del launcher; la sonda solo leyó datos.
   del RSI Launcher, así que hay que cerrar el launcher del todo (también el icono de la bandeja) y
   volver a abrirlo. Con user.cfg no se activa.
 - Desde la 0.1.13, la ventana del PC puede dejarla puesta en el usuario de Windows (**Telemetría →
-  Siempre encendida**, `desktop/telemetryEnv.ts`), y entonces basta con abrir el launcher como
+  Activarla siempre**, `desktop/telemetryEnv.ts`), y entonces basta con abrir el launcher como
   siempre. GameGlass Hub pone la misma variable por su cuenta.
 - Tiene un único método, `TelemetryStream`, que envía en *streaming* unos **17 fotogramas por
   segundo** con el estado de la nave (vuelo, energía, luces de aviso, tren, puertas, armas,

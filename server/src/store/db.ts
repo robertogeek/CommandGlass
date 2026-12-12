@@ -40,6 +40,9 @@ export function localizeEvent<T extends GameEvent>(e: T): T {
   return { ...rest, summary: tx(e.summary, summaryEn ?? e.summary) } as T;
 }
 
+/** Condición SQL: lo del universo, sin las partidas de Arena Commander (el lector las marca con `arena`). */
+export const IN_UNIVERSE = "json_extract(data, '$.arena') IS NULL";
+
 const SCHEMA = `
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
@@ -255,14 +258,14 @@ export class Store {
       missionsCompleted: one("SELECT COUNT(*) AS n FROM events WHERE type = 'mission.completed'"),
       missionsFailed: one("SELECT COUNT(*) AS n FROM events WHERE type = 'mission.failed'"),
       rewardsAuec: one("SELECT SUM(json_extract(data, '$.amount')) AS n FROM events WHERE type = 'economy.reward'"),
-      qtJumps: one("SELECT COUNT(*) AS n FROM events WHERE type = 'travel.qt_arrived'"),
+      qtJumps: one(`SELECT COUNT(*) AS n FROM events WHERE type = 'travel.qt_arrived' AND ${IN_UNIVERSE}`),
       shipsLost: one(
-        "SELECT COUNT(*) AS n FROM events WHERE type = 'combat.vehicle_destroyed' AND json_extract(data,'$.mine') = 1 AND json_extract(data,'$.destroyed') = 1",
+        `SELECT COUNT(*) AS n FROM events WHERE type = 'combat.vehicle_destroyed' AND json_extract(data,'$.mine') = 1 AND json_extract(data,'$.destroyed') = 1 AND ${IN_UNIVERSE}`,
       ),
       vehiclesDestroyed: one(
-        "SELECT COUNT(*) AS n FROM events WHERE type = 'combat.vehicle_destroyed' AND json_extract(data,'$.byMe') = 1 AND json_extract(data,'$.mine') = 0 AND json_extract(data,'$.destroyed') = 1",
+        `SELECT COUNT(*) AS n FROM events WHERE type = 'combat.vehicle_destroyed' AND json_extract(data,'$.byMe') = 1 AND json_extract(data,'$.mine') = 0 AND json_extract(data,'$.destroyed') = 1 AND ${IN_UNIVERSE}`,
       ),
-      kills: one("SELECT COUNT(*) AS n FROM events WHERE type = 'combat.actor_death' AND json_extract(data,'$.killerIsMe') = 1 AND json_extract(data,'$.victimIsMe') = 0"),
+      kills: one(`SELECT COUNT(*) AS n FROM events WHERE type = 'combat.actor_death' AND json_extract(data,'$.killerIsMe') = 1 AND json_extract(data,'$.victimIsMe') = 0 AND ${IN_UNIVERSE}`),
       deaths: (this.db.prepare('SELECT state FROM sessions WHERE state IS NOT NULL').all() as { state: string }[])
         .reduce((acc, r) => acc + ((JSON.parse(r.state) as LiveState).stats?.deaths ?? 0), 0),
       playersMet: one('SELECT COUNT(DISTINCT name) AS n FROM mentions'),

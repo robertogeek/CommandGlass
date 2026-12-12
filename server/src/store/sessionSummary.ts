@@ -2,7 +2,7 @@ import type { CommunityContracts } from '../game/starstrings.ts';
 import { fmtN, tx } from '../i18n.ts';
 import { shardInfo } from '../parser/names.ts';
 import type { LiveState } from '../state/reducer.ts';
-import type { Store } from './db.ts';
+import { IN_UNIVERSE, type Store } from './db.ts';
 import { foldMissions } from './missions.ts';
 
 /** Resumen de una sesión de juego: lo que hiciste, ganaste, perdiste y con quién. */
@@ -37,7 +37,7 @@ const MISSION_TYPES = [
 export function buildSessionSummary(store: Store, sessionId: number, community: CommunityContracts | null): SessionSummary | null {
   const s = store.getSessionById(sessionId);
   if (!s) return null;
-  const rows = store.db.prepare('SELECT id, session_id, ts, type, data FROM events WHERE session_id = ? ORDER BY id').all(sessionId) as {
+  const rows = store.db.prepare(`SELECT id, session_id, ts, type, data FROM events WHERE session_id = ? AND ${IN_UNIVERSE} ORDER BY id`).all(sessionId) as {
     id: number;
     session_id: number;
     ts: string;

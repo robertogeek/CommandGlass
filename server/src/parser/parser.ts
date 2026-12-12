@@ -1,5 +1,6 @@
 import { hudTranslator } from './hudlang.ts';
 import { splitLine } from './line.ts';
+import { arenaModeName } from './names.ts';
 import { RULES, classifyNotification, type RuleApi } from './rules.ts';
 import type { GameEvent, LogLine, ParserContext } from './types.ts';
 
@@ -19,9 +20,11 @@ export class LogParser {
   private api: RuleApi;
 
   constructor(ctx?: Partial<ParserContext>) {
-    this.ctx = { playerName: ctx?.playerName ?? null, playerGeid: ctx?.playerGeid ?? null };
+    this.ctx = { playerName: ctx?.playerName ?? null, playerGeid: ctx?.playerGeid ?? null, arena: ctx?.arena ?? null };
     this.api = {
       ctx: this.ctx,
+      crash: null,
+      lostIds: new Set(),
       isMe: (name, geid) =>
         (!!name && !!this.ctx.playerName && name === this.ctx.playerName) ||
         (!!geid && !!this.ctx.playerGeid && geid === this.ctx.playerGeid),
@@ -48,7 +51,35 @@ export class LogParser {
     const line = splitLine(raw.replace(/\r$/, ''));
     if (!line) return [];
     this.lastTs = line.ts;
+    const mode = this.modeChange(line);
+    const events = this.read(line);
+    // Lo que pasa en Arena Commander queda marcado: no cuenta en las estadísticas del universo.
+    const arena = this.ctx.arena;
+    if (arena) for (const e of events) if (!e.type.startsWith('session.')) e.data = { ...e.data, arena };
+    return mode ? [mode, ...events] : events;
+  }
 
+  /** El juego repite el modo (gamerules="…") en las líneas de conexión: SC_Default es el universo y EA_… Arena Commander. */
+  private modeChange(line: LogLine): GameEvent | null {
+    const m = line.body.includes('gamerules="') ? /gamerules="(\w+)"/.exec(line.body) : null;
+    if (!m) return null;
+    const arena = m[1]!.startsWith('EA_') ? m[1]! : null;
+    if (arena === this.ctx.arena) return null;
+    const left = this.ctx.arena;
+    this.ctx.arena = arena;
+    const name = arenaModeName(arena ?? left!);
+    return {
+      ts: line.ts,
+      type: 'session.arena',
+      category: 'system',
+      importance: 1,
+      summary: arena ? `Entras en Arena Commander · ${name}` : 'Sales de Arena Commander',
+      summaryEn: arena ? `You enter Arena Commander · ${name}` : 'You leave Arena Commander',
+      data: { mode: arena, name: arena ? name : null },
+    };
+  }
+
+  private read(line: LogLine): GameEvent[] {
     // Notificación partida en varias líneas: las siguientes vienen sin [Nivel] <Tag>.
     if (this.pendingNotif) {
       if (line.level === null) {

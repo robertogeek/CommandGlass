@@ -53,4 +53,6 @@ export type EventDraft = Omit<GameEvent, 'ts'> & { ts?: string };
 export interface ParserContext {
   playerName: string | null;
   playerGeid: string | null;
+  /** Modo de Arena Commander en el que estás ("EA_FreeFlight"), o null en el universo y en el menú. */
+  arena: string | null;
 }

@@ -3,7 +3,7 @@ import { actorName, stripAiSuffix } from '../parser/names.ts';
 import { REASONS } from '../parser/rules.ts';
 import type { Store } from './db.ts';
 
-/** Combate y ley a partir del registro: naves perdidas y destruidas, causas, némesis y delitos. */
+/** Combate y ley a partir del registro: naves perdidas y destruidas, causas, choques, némesis y delitos. Arena Commander va aparte. */
 
 interface Row {
   id: number;
@@ -33,6 +33,8 @@ export interface CombatSummary {
   crimes: { ts: string; crime: string; against: string | null }[];
   crimeTypes: { key: string; n: number }[];
   refinery: { ts: string; station: string; orders: number }[];
+  /** Tus choques mortales, el más reciente primero. into = contra qué (null si el juego no lo dice); speed en m/s. */
+  crashes: { id: number; ts: string; ship: string; into: string | null; speed: number }[];
   feed: { id: number; ts: string; type: string; summary: string; tone: 'bad' | 'good' | 'neutral' }[];
 }
 
@@ -45,6 +47,7 @@ export function foldCombat(rows: Row[]): CombatSummary {
   const crimes: CombatSummary['crimes'] = [];
   const refinery: CombatSummary['refinery'] = [];
   const feed: CombatSummary['feed'] = [];
+  const crashes: CombatSummary['crashes'] = [];
   let deaths = 0;
   let kills2025 = 0;
   let lastDeath = 0;
@@ -63,6 +66,8 @@ export function foldCombat(rows: Row[]): CombatSummary {
           const reason = REASONS[String(d.reason)];
           lostReasons.push(reason ? tx(reason.es, reason.en) : String(d.reasonEs ?? d.reason ?? '—'));
           lostShips.push(String(d.ship ?? '—'));
+          const crash = d.crash as { into: { es: string; en: string } | null; speed: number } | undefined;
+          if (crash) crashes.push({ id: r.id, ts: r.ts, ship: String(d.ship ?? '—'), into: crash.into ? tx(crash.into.es, crash.into.en) : null, speed: crash.speed });
           feed.push({ id: r.id, ts: r.ts, type: r.type, summary: r.summary, tone: 'bad' });
         } else if (d.byMe) {
           destroyedShips.push(stripAiSuffix(String(d.ship ?? '—')));
@@ -110,16 +115,42 @@ export function foldCombat(rows: Row[]): CombatSummary {
     crimes: crimes.reverse().slice(0, 40),
     crimeTypes: count(crimes.map((c) => c.crime)),
     refinery: refinery.reverse().slice(0, 30),
+    crashes: crashes.reverse().slice(0, 30),
     feed: feed.reverse().slice(0, 60),
   };
 }
 
-export function loadCombat(store: Store): CombatSummary {
+export interface ArenaSummary {
+  /** Partidas por modo, con su nombre oficial. */
+  modes: { key: string; n: number }[];
+  vehiclesDestroyed: number;
+  shipsLost: number;
+  deaths: number;
+  kills: number;
+  last: string | null;
+}
+
+/** Tus números de Arena Commander (filas de combate marcadas con `arena` y entradas a una partida). */
+export function foldArena(rows: Row[]): ArenaSummary {
+  const entered = rows.filter((r) => r.type === 'session.arena').map((r) => ({ ts: r.ts, name: (JSON.parse(r.data) as { name: string | null }).name })).filter((e) => e.name);
+  const c = foldCombat(rows);
+  return {
+    modes: count(entered.map((e) => e.name!)),
+    vehiclesDestroyed: c.vehiclesDestroyed,
+    shipsLost: c.shipsLost,
+    deaths: c.deaths,
+    kills: c.kills2025,
+    last: entered.at(-1)?.ts ?? null,
+  };
+}
+
+export function loadCombat(store: Store): CombatSummary & { arena: ArenaSummary } {
   const rows = store.db
     .prepare(
       `SELECT id, ts, type, summary, summary_en, data FROM events
-       WHERE type IN ('combat.vehicle_destroyed', 'combat.actor_death', 'health.death', 'law.crime', 'economy.refinery') ORDER BY id`,
+       WHERE type IN ('combat.vehicle_destroyed', 'combat.actor_death', 'health.death', 'law.crime', 'economy.refinery', 'session.arena') ORDER BY id`,
     )
     .all() as unknown as Row[];
-  return foldCombat(rows);
+  const inArena = (r: Row) => r.type === 'session.arena' || (JSON.parse(r.data) as { arena?: string }).arena !== undefined;
+  return { ...foldCombat(rows.filter((r) => !inArena(r))), arena: foldArena(rows.filter(inArena)) };
 }

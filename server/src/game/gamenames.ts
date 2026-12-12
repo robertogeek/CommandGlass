@@ -9,10 +9,10 @@ import { extractFromP4k } from './p4k.ts';
 
 const EN = 'Data/Localization/english/global.ini';
 const ES = 'Data/Localization/spanish_(spain)/global.ini';
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 
-/** Solo lo que hace falta: sitios del universo, naves y objetos. Sin descripciones. */
-const KEEP = /^(Stanton|Pyro|Nyx|Castra|Magnus|Terra|Delamar|RR_|item_Name|vehicle_Name|mission_items_QTQuantumBeacon$|Marker_Classification_PartyMember$)/i;
+/** Solo lo que hace falta: sitios del universo, naves, objetos y modos de Arena Commander. Sin descripciones. */
+const KEEP = /^(Stanton|Pyro|Nyx|Castra|Magnus|Terra|Delamar|RR_|item_Name|vehicle_Name|ea_ui_mode_|mission_items_QTQuantumBeacon$|Marker_Classification_PartyMember$)/i;
 
 interface Cache {
   version: number;

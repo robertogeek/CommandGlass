@@ -36,6 +36,8 @@ export interface LiveState {
   armistice: boolean;
   monitored: boolean | null;
   ship: { name: string; owner: string; own: boolean; since: string } | null;
+  /** Partida de Arena Commander en curso (null en el universo y en el menú). */
+  arena: { mode: string; name: string; since: string } | null;
   lastQt: { target: string; name: string; at: string } | null;
   missions: ActiveMission[];
   stats: SessionStats;
@@ -50,6 +52,8 @@ export interface LiveState {
   /** Heridas activas: se borran con la cama médica o al morir. */
   injuries: { part: string; severity: string; tier: number; at: string }[];
   downedAt: string | null;
+  /** Este arranque del juego sirve la telemetría. */
+  telemetryServed: boolean;
 }
 
 export function emptyState(): LiveState {
@@ -66,6 +70,7 @@ export function emptyState(): LiveState {
     armistice: false,
     monitored: null,
     ship: null,
+    arena: null,
     lastQt: null,
     missions: [],
     lastDeathAt: null,
@@ -75,6 +80,7 @@ export function emptyState(): LiveState {
     fleet: null,
     injuries: [],
     downedAt: null,
+    telemetryServed: false,
     stats: {
       rewardsAuec: 0,
       spentAuec: 0,
@@ -102,6 +108,8 @@ export function applyEvent(s: LiveState, e: GameEvent): LiveState {
   const d = e.data;
   s.lastEventAt = e.ts;
   s.startedAt ??= e.ts;
+  // Lo de Arena Commander no toca ni tus estadísticas ni dónde estás, tu equipo o tus heridas en el universo.
+  if (d.arena) return s;
 
   switch (e.type) {
     case 'session.login':
@@ -111,9 +119,17 @@ export function applyEvent(s: LiveState, e: GameEvent): LiveState {
       s.shard = { id: String(d.shard), label: String(d.label), region: str(d.region) };
       s.endedAt = null;
       break;
+    case 'session.telemetry':
+      s.telemetryServed = true;
+      break;
+    case 'session.arena':
+      s.arena = d.mode ? { mode: String(d.mode), name: String(d.name), since: e.ts } : null;
+      s.ship = null;
+      break;
     case 'session.quit':
       s.endedAt = e.ts;
       s.ship = null;
+      s.arena = null;
       break;
     case 'travel.location':
       s.location = { code: String(d.code), name: String(d.name), system: str(d.system), body: str(d.body), since: e.ts };

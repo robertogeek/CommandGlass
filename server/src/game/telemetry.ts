@@ -199,14 +199,24 @@ export interface TelemetryVehicle {
   heading: number;
   /** powerplants, engines, weapons, coolers, life_support, gravity_generators, sensors, shield_generators, shield_emitters. */
   power: boolean[];
-  /** Ajustes de vuelo (IFCS) por posición: aún sin saber cuál es cuál. */
+  /** Ajustes de vuelo (IFCS) por posición, en el orden del esquema del juego (VehicleFlightSettings). */
   ifcs: boolean[];
+  /** Vuelo acoplado; null si la nave no lo dice. */
+  coupled: boolean | null;
+  /** Solo son fiables cuando valen true: protobuf no manda los false, así que no se distingue «apagado» de «no lo dice». */
+  lights: boolean;
+  lightAmp: boolean;
+  /** Puertas: 0 la nave no lo dice, 1 abiertas, 2 cerradas. Cierres: 0 no lo dice, 1 sin bloquear, 2 bloqueadas. */
+  doors: number;
+  locks: number;
 }
 
 export interface TelemetryWeapons {
   weapons: { name: string; powered: boolean; ready: boolean; inGroup: boolean }[];
   /** type: 1 DECOY, 2 NOISE. */
   countermeasures: { type: number; amount: number }[];
+  /** Gimbals bloqueados; null si no llegan los ajustes de armas. */
+  gimbalsLocked: boolean | null;
 }
 
 export interface TelemetryFrame {
@@ -295,6 +305,11 @@ export function readFrame(buf: Buffer): TelemetryFrame | null {
       heading: finite(ins?.num(10) ?? 0),
       power: Array.from({ length: 9 }, (_, i) => power?.bool(i + 1) ?? false),
       ifcs,
+      coupled: settings?.msg(1)?.bool(2) ?? null,
+      lights: vs.bool(5),
+      lightAmp: settings?.bool(19) ?? false,
+      doors: vs.msg(6)?.num(1) ?? 0,
+      locks: vs.msg(6)?.num(2) ?? 0,
     };
   }
 
@@ -304,6 +319,7 @@ export function readFrame(buf: Buffer): TelemetryFrame | null {
     weapons = {
       weapons: w.msgs(4).slice(0, 64).map((x) => ({ name: x.str(1), powered: x.bool(2), ready: x.bool(3), inGroup: x.bool(4) })),
       countermeasures: w.msgs(5).slice(0, 8).map((x) => ({ type: x.num(1), amount: Math.max(0, Math.round(x.num(2))) })),
+      gimbalsLocked: w.msg(1)?.bool(8) ?? null,
     };
   }
 

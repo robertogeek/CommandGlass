@@ -56,11 +56,17 @@ export interface Vehicle {
   heading: number;
   power: boolean[];
   ifcs: boolean[];
+  coupled: boolean | null;
+  lights: boolean;
+  lightAmp: boolean;
+  doors: number;
+  locks: number;
 }
 
 export interface Weapons {
   weapons: { name: string; powered: boolean; ready: boolean; inGroup: boolean }[];
   countermeasures: { type: number; amount: number }[];
+  gimbalsLocked: boolean | null;
 }
 
 export type Link = 'off' | 'waiting' | 'live' | 'stale';
@@ -130,6 +136,12 @@ export const ANN_STATE: Record<number, { label: Bi; tone: 'nom' | 'off' | 'minor
   5: { label: ['Alerta', 'Warning'], tone: 'major', flash: true },
   6: { label: ['Alerta', 'Warning'], tone: 'major', flash: false },
 };
+/** Ajustes de vuelo por posición, con el nombre que les da el esquema del juego (VehicleFlightSettings). */
+const IFCS = [
+  'ifcs_coupled', 'ifcs_esp', 'ifcs_gravity_compensation', 'ifcs_g_safe', 'ifcs_cruise_mode', 'ifcs_spacebreak_enables_boost', 'ifcs_speed_limiter',
+  'ifcs_proximity_assist', 'ifcs_proximity_assist_landing', 'ifcs_stability', 'ifcs_core', 'advanced_hud_enabled_scm', 'advanced_hud_enabled_nav',
+  'advanced_hud_labels', 'course_prediction', 'ifcs_wind_compensation', 'ifcs_g_safe_disabled_by_boost', 'ifcs_command_behaviour', 'flight_light_amplification',
+];
 const UNKNOWN_STATE = { label: ['Desconocido', 'Unknown'] as Bi, tone: 'off' as const, flash: false };
 
 export const POWER: Bi[] = [
@@ -705,7 +717,7 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
           <li>
             <span className="num">1</span>
             <div>
-              <strong>{t('En la ventana de CommandGlass del PC, activa «Siempre encendida».', 'In the CommandGlass window on the PC, turn on "Always on".')}</strong>{' '}
+              <strong>{t('En la ventana de CommandGlass del PC, enciende «Activarla siempre».', 'In the CommandGlass window on the PC, switch on "Always turn it on".')}</strong>{' '}
               {t(
                 'Así abres el RSI Launcher como siempre. Para encenderla solo una vez, pulsa «Abrir Star Citizen con telemetría». Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo: si no, no se entera.',
                 'Then you open the RSI Launcher as usual. To turn it on just once, press "Open Star Citizen with telemetry". If the launcher was already open, it offers to close and reopen it: otherwise it won\'t notice.',
@@ -735,7 +747,7 @@ function HelpBody({ t, onBack }: { t: T; onBack?: () => void }) {
         <div className="tl-safe">
           <ShieldCheck size={18} strokeWidth={1.7} aria-hidden />
           <span>
-            {t('No toca el juego. «Siempre encendida» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
+            {t('No toca el juego. «Activarla siempre» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always turn it on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
           </span>
         </div>
       </section>
@@ -903,12 +915,12 @@ function DebugBody({ t, snap, dbg, paused, onPause }: { t: T; snap: Snapshot; db
             );
           })}
         </section>
-        <section className="panel tl-ifcs-panel" aria-label={t('IFCS sin interpretar', 'Uninterpreted IFCS')}>
-          <div className="label">{t('IFCS sin interpretar', 'Uninterpreted IFCS')}</div>
+        <section className="panel tl-ifcs-panel" aria-label={t('Ajustes de vuelo (IFCS)', 'Flight settings (IFCS)')}>
+          <div className="label">{t('Ajustes de vuelo (IFCS)', 'Flight settings (IFCS)')}</div>
           {snap.vehicle?.ifcs.length ? (
             <div className="tl-ifcs">
               {snap.vehicle.ifcs.map((on, i) => (
-                <span key={i} className={on ? 'on' : ''} aria-label={`${i + 1}: ${on ? t('activo', 'on') : t('inactivo', 'off')}`}>
+                <span key={i} className={on ? 'on' : ''} title={IFCS[i]} aria-label={`${IFCS[i] ?? i + 1}: ${on ? t('activo', 'on') : t('inactivo', 'off')}`}>
                   {i + 1}
                 </span>
               ))}

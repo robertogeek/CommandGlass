@@ -86,10 +86,20 @@ export function itemName(cls: string): string | null {
   return v && !v.startsWith('@') && !/^PH\b|placeholder/i.test(v) ? v : null;
 }
 
+/** ¿Es la clase de una nave o un vehículo (empieza por el código de un fabricante)? */
+export const isVehicleClass = (cls: string): boolean => (cls.split('_')[0] ?? '') in MANUFACTURERS;
+
+/** Modo de Arena Commander con su nombre oficial: "EA_FPSGunGame" → "Gun Rush". Sin nombre en el juego, su código. */
+export function arenaModeName(id: string): string {
+  const key = id.replace(/^EA_/, '');
+  const v = GAME_NAMES?.get(`ea_ui_mode_${key}`.toLowerCase())?.trim();
+  return v && !v.startsWith('@') ? v : key;
+}
+
 /** Nombre de un actor del log: jugador tal cual, NPC/entidad humanizado. Los nombres propios no cambian con el idioma. */
 export function actorName(name: string, lang: Lang = getLang()): string {
   const t = (es: string, en: string) => (lang === 'es' ? es : en);
-  if (!name || name === 'unknown') return t('desconocido', 'unknown');
+  if (!name || name === 'unknown' || name === 'none') return t('desconocido', 'unknown');
   if (/^PU_/.test(name)) {
     const n = stripEntityId(name)
       .replace(/^PU_/, '')

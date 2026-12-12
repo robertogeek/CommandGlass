@@ -167,6 +167,21 @@
   color: var(--muted);
 }
 .cab-toast.ok { border-color: rgba(111, 209, 138, 0.55); color: var(--green); background: rgba(111, 209, 138, 0.08); }
+/* Un aviso del juego ocupa la línea de los botones, más grande: se tiene que leer de reojo. */
+.cab-toast.alert { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; font-size: 17px; border-color: var(--accent-edge); color: var(--frost); }
+.cab-toast.alert strong { font: 600 24px/1.1 var(--display); }
+.cab-toast.alert.danger { border-color: var(--red); background: rgba(240, 138, 138, 0.16); box-shadow: 0 0 24px rgba(240, 138, 138, 0.25); }
+.cab-toast.alert.danger strong { color: var(--red); }
+.cab-toast.alert.good { border-color: rgba(111, 209, 138, 0.55); }
+.cab-toast.alert.good strong { color: var(--green); }
+.cab-claim { display: grid; gap: 6px; }
+.cab-claim .claim { gap: 10px; padding: 12px; font-size: 17px; }
+.cab-claim .claim-go { display: grid; grid-template-columns: 1fr 1fr; }
+.cab-claim .claim-go .chip { min-height: 64px; padding: 6px; justify-content: center; font-size: 16px; line-height: 1.25; text-align: center; white-space: normal; }
+.cab-claim .claim-go .chip { flex-direction: column; gap: 4px; }
+.cab-claim .claim-min { font: 600 20px/1 var(--display); }
+.cab-claim .claim-go .chip svg, .cab-claim .claim-cost { display: none; }
+.cab-claim .claim-clock { font-size: 40px; }
 .cab-toast.warn, .cab-toast.err { border-color: rgba(240, 181, 74, 0.6); color: var(--amber); background: rgba(240, 181, 74, 0.08); }
 .cab-spacer { flex: 1; }
 
@@ -330,11 +345,11 @@
 .cab-mod .mpad { min-height: 64px; }
 .cab-mod .mpad-label { font-size: 17px; }
 .cab-mod .mpad.big .mpad-label { font-size: 21px; }
+/* Nombres largos que solo se distinguen por la última palabra («…sistema de escudos», «…de armas»): enteros. */
+.cab-pads.full { grid-auto-rows: 108px; }
+.cab-pads.full .mpad-label { -webkit-line-clamp: 4; }
 .cab-pads.tall { flex: 1; grid-auto-rows: minmax(64px, 1fr); }
-.cab-pad-status { position: relative; font: 500 14px/1.1 var(--body); color: var(--muted); }
-.cab-pad-status.on { color: var(--green); }
-.cab-pad-status.off { color: var(--muted); }
-.cab-pad-status.warn { color: var(--amber); }
+.cab .mpad-state { font-size: 15px; }
 
 .cab-tracks { margin-top: auto; display: grid; gap: 8px; }
 .cab-track { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 8px; }
@@ -434,6 +449,8 @@
 
 /* El botón del sonido de los avisos (AlertCenter) va fuera de la escala: se coloca junto al emblema con unidades de
    alto de ventana (1 px de diseño = 100vh / 720). */
+/* En la cabina los avisos salen en la columna de la situación, no flotando encima de los módulos. */
+body:has(.cab) .alerts { display: none; }
 body:has(.cab) .alert-sound {
   left: calc(100vh * 150 / 720);
   top: calc(100vh * 26 / 720);

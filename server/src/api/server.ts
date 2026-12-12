@@ -24,7 +24,10 @@ import { addClientReport, buildDiagnostics } from '../diagnostics.ts';
 import { getSetting, loadEconomy, setSetting, walletEstimate, type Purchase } from '../store/economy.ts';
 import { saveUexToken } from '../store/uexToken.ts';
 import { buildWrapped } from '../store/wrapped.ts';
-import { alertsFor } from '../alerts.ts';
+import { alertsFor, type Alert } from '../alerts.ts';
+import { TelemetryWatch } from '../telemetryAlerts.ts';
+import { claimsJustReady, lostShips, markClaim } from '../store/claims.ts';
+import { cleanPads, loadPads, savePads } from '../store/pads.ts';
 import { loadCombat } from '../store/combat.ts';
 import { buildSessionSummary, summaryText } from '../store/sessionSummary.ts';
 import { hostileNames } from '../store/contacts.ts';
@@ -130,6 +133,38 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
   });
   tailer.on('session', (state: LiveState) => broadcast('state', snapshot(state)));
 
+  // Avisos de peligro: solo con la telemetría que ya llega porque una pantalla la usa (nunca la conectan ellos).
+  const watch = new TelemetryWatch();
+  setInterval(() => {
+    const s = telemetry.snapshot();
+    if (s.link !== 'live') return;
+    const alerts = watch.feed(s, Date.now());
+    if (alerts.length) broadcast('alerts', alerts);
+  }, 500);
+
+  // Naves reclamadas que ya están listas.
+  setInterval(() => {
+    const alerts = claimsJustReady(store).map((l): Alert => ({
+      id: `claim-${l.vehicleId}`, ts: new Date().toISOString(), level: 'good', kind: 'claim-ready',
+      title: tx('Nave lista', 'Ship ready'), body: tx(`${l.ship}: ya puedes recogerla.`, `${l.ship}: you can pick it up now.`), href: '#ahora',
+    }));
+    if (alerts.length) broadcast('alerts', alerts);
+  }, 5_000);
+
+  /**
+   * ¿El juego que está abierto sirve la telemetría? Sale del Game.log, sin conectarse a ella. null = no hay juego abierto,
+   * o acaba de arrancar y aún no ha llegado a decirlo.
+   */
+  const telemetryNow = (): boolean | null => {
+    const s = tailer.state;
+    if (!s || s.endedAt || !tailer.status().active) return null;
+    if (s.telemetryServed) return true;
+    return s.startedAt && Date.now() - Date.parse(s.startedAt) > 30_000 ? false : null;
+  };
+
+  /** Naves perdidas con los minutos y el coste de reclamarlas según la wiki (null si no los tiene). */
+  const claims = () => Promise.all(lostShips(store).map(async (l) => ({ ...l, insurance: (await catalog.ship(l.cls))?.insurance ?? null })));
+
   // Mantiene viva la conexión y refresca el indicador "en directo".
   setInterval(() => broadcast('status', tailer.status()), 15_000);
 
@@ -234,6 +269,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
           dataDir: DATA_DIR,
           devices,
           status: tailer.status(),
+          telemetry: telemetryNow(),
           // La configuración inicial no termina hasta que hay un token de UEX válido.
           uexConfigured: uex.configured,
         });
@@ -675,6 +711,35 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         logKeyResult(action.name, result);
         record('mando', { id, phase, keys: action.keys, ok: result.ok, reason: result.ok ? undefined : result.reason });
         return json(res, 200, result);
+      }
+
+      // Naves perdidas y su reclamación. El juego no apunta cuándo reclamas: la cuenta atrás la arranca el jugador.
+      if (path === '/api/claims') {
+        if (req.method === 'POST') {
+          if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Se esperaba JSON' });
+          const body = (await readJson(req)) as { vehicleId?: unknown; action?: unknown; fast?: unknown } | null;
+          const id = String(body?.vehicleId ?? '');
+          const ship = (await claims()).find((c) => c.vehicleId === id);
+          if (!ship) return json(res, 404, { error: tx('Esa nave ya no está en la lista', 'That ship is no longer on the list') });
+          const action = body?.action === 'dismiss' || body?.action === 'cancel' ? body.action : 'start';
+          const fast = body?.fast === true;
+          const minutes = (fast ? ship.insurance?.expedite : ship.insurance?.claim) ?? undefined;
+          if (action === 'start' && !minutes) return json(res, 409, { error: tx('No sé cuánto tarda esta nave', "I don't know how long this ship takes") });
+          markClaim(store, id, action, { fast, minutes });
+        }
+        return json(res, 200, await claims());
+      }
+
+      // «Mis botones» de Mandos, los mismos en todas las pantallas.
+      if (path === '/api/pads') {
+        if (req.method === 'POST') {
+          if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Se esperaba JSON' });
+          const pads = cleanPads(await readJson(req));
+          if (!pads) return json(res, 400, { error: tx('Lista no válida', 'Invalid list') });
+          savePads(store, pads);
+          broadcast('pads', pads);
+        }
+        return json(res, 200, loadPads(store));
       }
 
       const contactRoute = /^\/api\/contacts\/([^/]+)(\/note)?$/.exec(path);
