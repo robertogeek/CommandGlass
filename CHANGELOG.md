@@ -13,7 +13,7 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
-## 0.1.13-beta (en desarrollo)
+## 0.1.13-beta — 2026-12-12
 
 - **Telemetría siempre encendida.** Enciende **Telemetría → Activarla siempre** en la ventana del PC una sola vez y abre el RSI Launcher como siempre. Una luz te dice si la habrá: verde, sí; roja, no; ámbar, este juego se abrió sin ella. No toca el juego: guarda una variable en tu usuario de Windows y se quita desde el mismo sitio. En la versión de la Microsoft Store se activa con un comando que copias desde esa misma ventana.
 - **Arena Commander ya no se mezcla con el universo.** Hasta ahora sus muertes y naves destruidas contaban como si fueran de tus partidas normales. Ahora van aparte, en su propio panel de **Combate**, con las partidas por modo. Tu historial se vuelve a leer solo al actualizar, así que tus números pueden cambiar.
