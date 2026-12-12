@@ -49,7 +49,7 @@ Al arrancar, importa los logs archivados de `logbackups/` y empieza a vigilar `G
 ### Emparejar el iPad
 
 1. En el PC abre `http://localhost:8777/pair` (o usa el QR que sale en la consola).
-2. Escanéalo con la cámara del iPad y ábrelo en Safari. El iPad y el PC tienen que estar en la misma red.
+2. Escanéalo con la cámara del iPad y ábrelo en Safari. El iPad y el PC tienen que estar en la misma red. Sin cámara: abre `http://localhost:8777/escritorio` en el PC y, en el tablet, la dirección que sale debajo del QR; te pedirá el código de 6 dígitos.
 3. En Safari: **Compartir → Añadir a pantalla de inicio**. Se abrirá a pantalla completa como una app.
 4. La primera vez, Windows preguntará por el firewall: permite el acceso en **redes privadas**.
 
@@ -109,7 +109,8 @@ El widget está en `widget/commandglass/`. `npm run widget` lo empaqueta con la 
 
 - `gameDir`: carpeta `LIVE` (o `PTU`) de Star Citizen. También se puede pasar con la variable `SC_GAME_DIR`.
 - `port`: puerto del servidor (8777 por defecto).
-- `pairKey`: clave de emparejamiento. Bórrala y reinicia para generar otra y desemparejar todos los dispositivos.
+
+La clave de emparejamiento está en `data/pairing.json` y es la misma para LIVE y PTU. Para desemparejar todos los dispositivos, cierra CommandGlass, borra ese archivo y la línea `pairKey` de cada `config.json` (`data/`, `data-PTU/`…), si la tienen, y vuelve a abrirlo.
 
 `SC_LAN_IP` fuerza la IP que se pone en el QR si la detección automática elige mal la tarjeta de red.
 

@@ -161,8 +161,8 @@ function TopBar({ title }: { title: string }) {
         <FullscreenButton />
         <LangSwitch />
         {snapshot?.channel && snapshot.channel !== 'LIVE' && <span className="pill channel-pill">{snapshot.channel}</span>}
-        <span className="pill"><span className={`dot ${dot}`} /> {text}</span>
-        {state?.player.name && <span className="pill"><UserRound size={16} strokeWidth={1.6} aria-hidden /> {state.player.name}</span>}
+        <span className={`pill link-pill ${connected ? 'ok' : ''}`} role="img" aria-label={text} title={text}><span className={`dot ${dot}`} /> <span className="link-text">{text}</span></span>
+        {state?.player.name && <span className="pill player-pill"><UserRound size={16} strokeWidth={1.6} aria-hidden /> {state.player.name}</span>}
         <span className="pill clock">
           <strong>{hhmm(now)}</strong>
           <small>{t('Hora local', 'Local time')}</small>

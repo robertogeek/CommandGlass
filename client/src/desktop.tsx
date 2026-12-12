@@ -306,10 +306,14 @@ function useDesktopInfo() {
         .then((d: DesktopInfo) => alive && (setInfo(d), setError(false)))
         .catch(() => alive && setError(true));
     tick();
-    const t = window.setInterval(tick, 3000);
+    // Cerrar la ventana solo la esconde. Escondida no pregunta: así el código de 6 dígitos deja de valer (pairing.ts).
+    const ifSeen = () => void (!document.hidden && tick());
+    const t = window.setInterval(ifSeen, 3000);
+    document.addEventListener('visibilitychange', ifSeen);
     return () => {
       alive = false;
       window.clearInterval(t);
+      document.removeEventListener('visibilitychange', ifSeen);
     };
   }, []);
   return { info, error };

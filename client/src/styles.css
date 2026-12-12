@@ -1323,6 +1323,10 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .fullscreen-btn.on { background: var(--accent-dim); color: var(--accent); }
+/* En vertical, el botón se queda con el sitio del nombre del jugador y no con el del título. */
+@media (max-width: 900px) { .fullscreen-btn ~ .player-pill { display: none; } }
+/* En los de 7 u 8 pulgadas, con el PC conectado basta el punto; sin conexión, sale el texto. */
+@media (max-width: 700px) { .fullscreen-btn ~ .link-pill.ok .link-text { display: none; } }
 
 /* Avisos emergentes */
 .alerts {
