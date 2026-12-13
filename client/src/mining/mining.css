@@ -119,15 +119,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* tablets de ~1100 px (Galaxy Tab A8 con su zoom de fábrica, iPad mini): el resultado sigue al lado del
+   teclado, para leerlo sin deslizar; la columna del historial cede el sitio. */
 @media (max-width: 1150px) {
-  .mn-scan { grid-template-columns: 1fr; }
-  .mn-keys { grid-template-columns: repeat(6, 1fr); }
+  .mn-scan-grid { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+  .mn-scan { grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr); gap: 16px; }
   .mn-key { min-height: 56px; }
 }
 @media (max-width: 900px) {
   .mn-scan-grid, .mn-two { grid-template-columns: 1fr; }
+  .mn-scan { grid-template-columns: 1fr; }
+  .mn-keys { grid-template-columns: repeat(6, 1fr); }
   .mn-spot-row { grid-template-columns: 56px minmax(0, 1fr) 56px 70px; }
   .mn-spot-row > .faint { display: none; }
+}
+/* sin pantalla completa, las barras del navegador dejan unos 600 px: que quepan las cuatro filas de teclas */
+@media (max-height: 660px) and (orientation: landscape) {
+  .mn-key { min-height: 46px; }
 }
 
 /* ---- en la cabina (Xeneon Edge): medidas a 720 px de alto, como el resto de la cabina (cabina.css).

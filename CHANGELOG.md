@@ -13,6 +13,14 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.15-beta (en desarrollo)
+
+- **Minería y el menú caben mejor en tablets Android** como la Galaxy Tab A8: el resultado del escáner sale al lado del teclado y las once secciones se ven sin deslizar, con el zoom de pantalla que trae de fábrica.
+
+**English**
+
+- **Mining and the menu fit better on Android tablets** such as the Galaxy Tab A8: the scanner result shows next to the keypad and all eleven sections are visible without scrolling, at the tablet's default screen zoom.
+
 ## 0.1.14-beta — 2026-12-12
 
 - **Empareja el tablet con un código de 6 dígitos**, si no puedes escanear el QR. Abre en el navegador del tablet la dirección que sale en la ventana del PC y escribe el código. Cambia cada 5 minutos, vale una sola vez y se anula si alguien falla 5 veces.

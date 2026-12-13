@@ -121,8 +121,9 @@ quieto.
 | Condición | Dispositivos | Cambios |
 | --- | --- | --- |
 | > 1150 px | iPad 11" y 13" en horizontal, Android de 1280 y 1340 | Barra lateral de 104 px, rejillas de 3 y 4 columnas, HUD de 6 segmentos |
-| ≤ 1150 px | iPad mini en horizontal (1133) | Barra lateral de 92 px, márgenes de 14 px |
+| ≤ 1150 px | iPad mini en horizontal (1133), Galaxy Tab A8 con su zoom de fábrica (~1097 × 686) | Barra lateral de 92 px, márgenes de 14 px |
 | alto ≤ 820 px en horizontal | iPad mini, iPad 11", Android de 800 | Cabecera y HUD más bajos, emblema más pequeño |
+| alto ≤ 760 px en horizontal | Galaxy Tab A8, iPad mini | Botones de la barra lateral desde 42 px, para que quepan las once secciones |
 | ≤ 900 px | Cualquier tablet en vertical (744–1024) | Barra lateral de 80 px, rejillas a 2 columnas, Contactos de uno en uno, HUD de 4 segmentos |
 | ≤ 700 px | Ventanas estrechas | Cifras a 2 columnas; Archivo sin la columna «Build»; emblema sin texto |
 

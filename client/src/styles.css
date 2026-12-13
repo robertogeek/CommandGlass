@@ -961,6 +961,13 @@ button { font: inherit; color: inherit; }
   .rail-btn { min-height: 52px; gap: 6px; }
 }
 
+/* Menos de 760 px (Galaxy Tab A8 con su zoom de fábrica: 1097 × 686): las once secciones caben sin deslizar */
+@media (max-height: 760px) and (orientation: landscape) {
+  .rail { gap: 2px; padding: 6px; }
+  .rail-btn { min-height: 42px; gap: 3px; padding: 2px; }
+  .rail-btn svg { width: 22px; height: 22px; }
+}
+
 /* vertical en cualquier tablet */
 @media (max-width: 900px) {
   :root { --rail-w: 80px; --pad: 12px; --gap: 12px; }
