@@ -22,6 +22,8 @@ import { readUexToken } from './store/uexToken.ts';
 import { UexMarket } from './game/uex.ts';
 import { enableRecorder, stopRecorder } from './game/recorder.ts';
 import { GameTelemetry } from './game/telemetry.ts';
+import { GameActions } from './game/gameActions.ts';
+import { choosePassphrase, GamePassphrase } from './game/telemetryPass.ts';
 import { VIRTUAL_NAME } from './netcheck/scan.ts';
 
 // Registro en data/logs/commandglass.log (va en el informe de diagnóstico).
@@ -107,11 +109,15 @@ void starmap.refresh();
 // Minería (minerales, firmas de las rocas y sitios), sacada del propio juego una vez por parche.
 const mining = new MiningData(config.gameDir, DATA_DIR);
 void mining.refresh();
-// Telemetría del juego (gRPC local, solo lectura): se conecta solo mientras el tablet tiene abierta la pestaña.
-const telemetry = new GameTelemetry();
+// Telemetría del juego (gRPC local): se conecta mientras el juego la sirve. La clave sale del perfil del juego (solo
+// lectura) o de la que el jugador pega en la ventana del PC; nunca se escribe en registros.
+const gamePass = new GamePassphrase(config.gameDir);
+const telemetry = new GameTelemetry(() => choosePassphrase(getSetting(store, 'telemetryPassphrase'), gamePass.read()));
+// Acciones del juego por la telemetría: solo cuando el jugador toca un botón.
+const actions = new GameActions(telemetry);
 // Grabadora de sesiones de prueba (solo con CG_RECORD=1): telemetría y mandos pulsados, en DATA_DIR/grabaciones/.
 if (process.env.CG_RECORD === '1') console.log(`[grabación] ${enableRecorder(DATA_DIR)}`);
-const { server, pairUrl } = startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry });
+const { server, pairUrl } = startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry, actions });
 
 server.on('listening', () => {
   started = true;

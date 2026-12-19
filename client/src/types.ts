@@ -27,6 +27,8 @@ export interface BoundAction {
   mode: string;
   plan: { holdMs: number; taps: number; momentary: boolean };
   custom: boolean;
+  /** El juego acepta esta acción por la telemetría: funciona sin tecla y sin que el juego esté delante. */
+  game?: boolean;
 }
 
 export interface BindingMap {
@@ -40,6 +42,8 @@ export interface ControlsResponse {
   available: boolean;
   error?: string;
   catalog: { maps: BindingMap[]; extractedAt: string; userProfile: string | null; userProfileChangedAt: string | null } | null;
+  /** Acciones por la telemetría: conectada, y si el jugador las tiene apagadas en el juego. */
+  actions?: { connected: boolean; actionsOff: boolean; count: number | null };
 }
 
 export type SendResult = { ok: true } | { ok: false; reason: string; message: string; foreground?: string };

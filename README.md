@@ -1,6 +1,8 @@
 # CommandGlass
 
-Tu mobiGlas inteligente para Star Citizen. Lee el `Game.log` del juego en tiempo real (solo lectura: no toca la memoria ni los ficheros del juego), guarda todo tu historial en una base de datos local y lo muestra en una web app pensada para el iPad.
+Tu mobiGlas inteligente para Star Citizen. Lee el `Game.log` del juego en tiempo real y, desde la 5.0, su telemetría oficial (solo lectura: no toca la memoria ni los ficheros del juego). Guarda todo tu historial en una base de datos local y lo muestra en una web app pensada para el iPad y en la Corsair Xeneon Edge.
+
+> **Proyecto no oficial / Unofficial project.** CommandGlass es un proyecto de fans, independiente, y no está respaldado ni apoyado por Roberts Space Industries ni por Cloud Imperium Games. *This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.* Star Citizen es una marca de Cloud Imperium Games.
 
 ```
 Game.log ──► lector en vivo ──┐
@@ -86,13 +88,37 @@ Los datos de la wiki se descargan en segundo plano y se guardan en `data/game/` 
 
 ## Mandos (botonera)
 
-La sección **Mandos** convierte el iPad en una botonera: cada botón pulsa en el PC la tecla de una acción del juego (tren de aterrizaje, pedir aterrizaje, faros, señuelos, linterna, casco…). También incluye una **chuleta** con todos tus controles, con buscador.
+La sección **Mandos** convierte el iPad en una botonera: cada botón hace una acción del juego (tren de aterrizaje, pedir aterrizaje, faros, señuelos, linterna, casco…). También incluye una **chuleta** con todos tus controles, con buscador.
+
+- **Por la telemetría del juego (5.0):** si el juego acepta la acción (191 en la 5.0: luces, tren, IFCS, energía, modos del puesto, minería, salvamento, emotes…), el botón se la pide por su nombre. Funciona **sin tecla asignada, aunque la tengas en el ratón y sin que el juego esté delante**. Hace falta «Game Telemetry Actions» en Yes (ver *Telemetría del juego*).
+- **Por teclado:** lo demás (disparar, contramedidas, fijar blancos, torretas, el triángulo de energía…) va con la tecla que tengas asignada, como antes.
 
 - Las teclas por defecto se leen de `Data.p4k` (`Libs/Config/defaultProfile.xml`) junto con los textos oficiales en español. Tus cambios se leen de `user/client/0/Profiles/default/actionmaps.xml`. Los ficheros del juego **solo se leen**. Lo extraído se copia en `data/game/` y se vuelve a extraer cuando un parche cambia `Data.p4k`.
 - Las teclas se envían por código físico (`SendInput`), así que da igual la distribución del teclado.
 - Solo se envía si **Star Citizen está en primer plano** en el PC; si no, la botonera avisa y no pulsa nada.
-- Un toque es una acción: no hay macros ni secuencias automáticas. Autodestrucción, eyectar, salida de emergencia y reaparecer piden un segundo toque para confirmar.
+- Un toque es una acción: no hay macros ni secuencias automáticas, y la telemetría nunca pulsa nada por su cuenta. Autodestrucción, eyectar, salida de emergencia, reaparecer, pedir rescate y soltar la carga volátil piden mantener pulsado 1,5 s.
 - Si ejecutas Star Citizen como administrador, Windows bloquea las pulsaciones que llegan de otro programa: arranca CommandGlass también como administrador, o el juego sin esos permisos.
+
+## Telemetría del juego (5.0)
+
+Desde la 5.0, Star Citizen tiene una telemetría oficial: un servicio local (`127.0.0.1:2942`) que envía el estado del personaje y de la nave unas 20 veces por segundo y acepta acciones por su nombre. Documentación de CIG: [developers.robertsspaceindustries.com](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/).
+
+1. En el juego: **Opciones › Comms, FOIP, VR & Head Tracking**, al final de la lista.
+2. **Game Telemetry**: Yes. El juego crea una clave y CommandGlass la lee sola de tu perfil (`user/client/0/Profiles/default/attributes.xml`, solo lectura). Si no la encuentra, se puede pegar en la ventana del PC.
+3. **Game Telemetry Actions**: Yes, para que Mandos y la cabina pulsen acciones sin teclas.
+4. Si quieres, **Game Telemetry Debug Info**: Yes (FPS, ping y servidor).
+
+La variable `GRPC_CLIENT_SERVER_ENABLED` de la 4.10 ya no hace falta: la ventana del PC ofrece quitarla.
+
+## Privacidad y datos / Privacy
+
+- **Qué lee:** el `Game.log` y sus copias, la telemetría local del juego y los ficheros del juego que necesita (textos, controles, datos de minería), siempre en solo lectura. Si pones tu token de UEX, también consulta precios a UEX.
+- **Adónde va:** a tu PC y a los tablets y pantallas que emparejas en tu red de casa. Se tratan como periféricos tuyos: nada sale de tu red local salvo las consultas de precios y fichas de naves a UEX y a la Star Citizen Wiki, que no llevan tu nombre ni tu historial. No hay cuentas, servidores propios ni anuncios.
+- **Qué guarda:** tu historial (sesiones, contratos, combate, contactos…) en una base de datos en tu PC. La telemetría no se guarda, salvo con la grabadora de pruebas (`CG_RECORD=1`), que está apagada. Para borrarlo todo, borra la carpeta de datos (la abre la ventana del PC) o desinstala la app.
+- **La clave de la telemetría** no sale de tu PC, no se escribe en los registros y no va en el informe de diagnóstico.
+- **Soporte y privacidad:** [Issues de GitHub](https://github.com/robertogeek/CommandGlass/issues) o el [Discord de CommandGlass](https://robertogeek.com/CommandGlass/discord).
+
+*In English:* CommandGlass reads the game's `Game.log` and its official local telemetry (read-only). Data stays on your PC and the tablets and screens you pair on your home network, which are treated as your own peripherals; nothing leaves your local network except price and ship lookups to UEX and the Star Citizen Wiki, which never include your name or history. Your history is stored in a local database; telemetry isn't stored. The telemetry passphrase never leaves your PC and isn't logged. Support and privacy: [GitHub Issues](https://github.com/robertogeek/CommandGlass/issues) or the [CommandGlass Discord](https://robertogeek.com/CommandGlass/discord).
 
 ## Xeneon Edge y widget de iCUE
 

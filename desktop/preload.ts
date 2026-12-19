@@ -9,8 +9,6 @@ contextBridge.exposeInMainWorld('commandglass', {
   openNetworkSettings: (kind: string) => ipcRenderer.invoke('cg:open-network-settings', kind),
   getChannels: () => ipcRenderer.invoke('cg:get-channels'),
   setChannel: (ch: string) => ipcRenderer.invoke('cg:set-channel', ch),
-  canLaunchTelemetry: () => ipcRenderer.invoke('cg:can-launch-telemetry'),
-  launchTelemetry: (closeFirst: boolean) => ipcRenderer.invoke('cg:launch-telemetry', closeFirst),
   getTelemetryAlways: () => ipcRenderer.invoke('cg:get-telemetry-always'),
   setTelemetryAlways: (on: boolean) => ipcRenderer.invoke('cg:set-telemetry-always', on),
   getUpdate: () => ipcRenderer.invoke('cg:get-update'),

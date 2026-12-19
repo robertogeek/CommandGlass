@@ -2407,6 +2407,9 @@ kbd {
 .tl-tape .mark { position: absolute; left: 50%; top: 0; width: 2px; height: 14px; transform: translateX(-50%); background: var(--accent); box-shadow: 0 0 8px rgba(77, 176, 255, 0.7); }
 
 .tl-instr { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Con escudos y casco (5.0) son ocho: en dos filas de cuatro. */
+.tl-instr.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tl-law { margin-top: 10px; }
 .tl-ins { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 9px 12px; border: 1px solid var(--seam); border-radius: var(--r-ctl); background: var(--cell); }
 .tl .tl-ins > .k { display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
 .tl-ins .v { font: 500 22px/1 var(--display); letter-spacing: 0.02em; color: var(--frost); white-space: nowrap; }
@@ -2528,6 +2531,22 @@ kbd {
   color: var(--text);
 }
 .tl-safe svg { flex: none; color: var(--green); }
+/* Problema con la clave o la activación, encima de los pasos. */
+.tl-problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(245, 194, 107, 0.45);
+  border-radius: var(--r-ctl);
+  background: var(--amber-bg);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.tl-problem svg { flex: none; margin-top: 1px; color: var(--amber); }
+/* Nombre de una opción del juego, tal como sale en su menú (en inglés). */
+.tl-opt { font-family: var(--display); letter-spacing: 0.04em; color: var(--accent); }
 .tl-helpcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
 .tl .tl-helpcol .panel { padding: 16px 18px; }
 .tl .tl-helpcol .panel .label { margin: -2px -18px 12px; padding: 0 18px 12px; }

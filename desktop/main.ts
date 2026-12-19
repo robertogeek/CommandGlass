@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSy
 import { dirname, join } from 'node:path';
 import { normalizeGameDir } from '../server/src/game/locate.ts';
 import { dropSavedQr } from '../server/src/log.ts';
-import { isGameRunning, isLauncherRunning, launchWithTelemetry } from './launcher.ts';
+import { isGameRunning } from './launcher.ts';
 import { isAlwaysOn, setAlwaysOn } from './telemetryEnv.ts';
 import { startUpdater, updateState } from './updater.ts';
 import { createScreens, MAX_SCREENS } from './screens.ts';
@@ -558,15 +558,6 @@ function registerIpc() {
   ipcMain.handle('cg:open-data-dir', async (e) => {
     if (fromOurPage(e)) await shell.openPath(visibleDataDir(dataDirFor(readChannel())));
   });
-  // En la Store no: lo que abre el paquete corre dentro de su contenedor, y el launcher guardaría su sesión en el
-  // AppData virtual de CommandGlass. Allí la pestaña Telemetría explica cómo abrirlo a mano.
-  ipcMain.handle('cg:can-launch-telemetry', (e) => fromOurPage(e) && !isStore);
-  ipcMain.handle('cg:launch-telemetry', async (e, closeFirst: unknown) => {
-    if (!fromOurPage(e) || isStore) return { ok: false, reason: 'failed', detail: 'not allowed' };
-    const r = await launchWithTelemetry(starCitizenRoot(), closeFirst === true);
-    appendLog(`[telemetría] abrir el RSI Launcher${closeFirst === true ? ' (cerrándolo antes)' : ''}: ${r.ok ? (r.closed ? 'cerrado y abierto' : 'abierto') : r.reason}${!r.ok && r.detail ? ` (${r.detail})` : ''}`);
-    return r;
-  });
   // Actualizaciones (solo la versión de GitHub instalada; null = aquí no aplica: Store o desarrollo).
   ipcMain.handle('cg:get-update', (e) => (fromOurPage(e) && updater ? updateState() : null));
   ipcMain.handle('cg:install-update', (e) => {
@@ -582,15 +573,14 @@ function registerIpc() {
     if (!fromPcWindow(e) || typeof id !== 'number') return { ok: false };
     return screens?.toggle(id) ?? { ok: false };
   });
-  // Telemetría siempre encendida (desde la 0.1.13). En la Store se puede leer, pero no cambiar: Windows aísla lo que
-  // el paquete escribe en el registro y el launcher no lo vería.
+  // La variable de la telemetría de la 4.10 (GRPC_CLIENT_SERVER_ENABLED). Desde la 5.0 no hace falta: solo se lee y,
+  // si el jugador quiere, se quita. En la Store se puede leer pero no cambiar (Windows aísla su registro).
   ipcMain.handle('cg:get-telemetry-always', async (e) => (fromPcWindow(e) ? { on: await isAlwaysOn(), canSet: !isStore } : null));
   ipcMain.handle('cg:set-telemetry-always', async (e, on: unknown) => {
-    if (!fromPcWindow(e) || isStore || typeof on !== 'boolean') return null;
-    const now = await setAlwaysOn(on);
-    appendLog(`[telemetría] siempre encendida: ${on ? 'activar' : 'quitar'} → ${now ? 'encendida' : 'apagada'}`);
-    // El launcher que ya estaba abierto sigue con las variables de antes.
-    return { on: now, canSet: true, launcherRunning: await isLauncherRunning() };
+    if (!fromPcWindow(e) || isStore || on !== false) return null;
+    const now = await setAlwaysOn(false);
+    appendLog(`[telemetría] variable de la 4.10: quitar → ${now ? 'sigue puesta' : 'quitada'}`);
+    return { on: now, canSet: true };
   });
   // Widget de iCUE para la Xeneon Edge (desde la 0.1.11).
   ipcMain.handle('cg:get-widget', (e) => (fromPcWindow(e) ? getWidget() : null));

@@ -6,6 +6,7 @@ import { duration, hhmm } from './format.ts';
 import { FullscreenButton } from './fullscreen.tsx';
 import { LangSwitch, useLang } from './lang.tsx';
 import { useLive } from './live.tsx';
+import { useTelemetry } from './mandos/state.ts';
 import { Ahora } from './views/Ahora.tsx';
 import { Archivo } from './views/Archivo.tsx';
 import { Bitacora } from './views/Bitacora.tsx';
@@ -177,19 +178,27 @@ function StatusBar() {
   const { snapshot } = useLive();
   const { t } = useLang();
   const s = snapshot?.state ?? null;
-  const lawless = !!s?.jurisdiction?.lawless;
+  // Con telemetría (5.0) manda ella: el lugar exacto, la ley al momento y la nave en la que vas. Si no, el Game.log.
+  const tele = useTelemetry(2000);
+  const a = tele && (tele.link === 'live' || tele.link === 'stale') && !s?.arena ? tele.actor : null;
+  const v = a ? tele?.vehicle : null;
+  const jur = a ? (a.jurisdiction ? { name: a.jurisdiction.name, lawless: a.jurisdiction.id === 'UnclaimedSpace' } : { name: '', lawless: true }) : s?.jurisdiction;
+  const lawless = !!jur?.lawless;
+  const armistice = a ? a.armistice : s?.armistice;
+  const where = a?.place.length ? (v?.qt?.state === 4 && v.qt.destination ? `→ ${v.qt.destination.name}` : a.place.at(-1)!.name) : null;
+  const shipName = v ? (tele?.vehicleName ?? v.name) : a && a.locomotion !== 3 ? null : s?.ship?.name;
   const session = s?.startedAt ? duration(s.startedAt, s.endedAt) : null;
 
   return (
     <footer className="statusbar" aria-label={t('Estado', 'Status')}>
-      <Seg k={t('Ubicación', 'Location')} icon={MapPin} v={s ? (s.arena ? 'Arena Commander' : (s.location?.name ?? t('En ruta', 'In transit'))) : '—'} />
+      <Seg k={t('Ubicación', 'Location')} icon={MapPin} v={where ?? (s ? (s.arena ? 'Arena Commander' : (s.location?.name ?? t('En ruta', 'In transit'))) : '—')} />
       <Seg
         k={t('Jurisdicción', 'Jurisdiction')}
         icon={lawless ? ShieldAlert : ShieldCheck}
-        v={s?.jurisdiction ? (lawless ? t('Sin ley', 'Lawless') : s.jurisdiction.name) : '—'}
-        tone={lawless ? 'warn' : s?.armistice ? 'safe' : undefined}
+        v={jur ? (lawless ? t('Sin ley', 'Lawless') : jur.name) : '—'}
+        tone={(a?.crimeStat ?? 0) > 0 || lawless ? 'warn' : armistice ? 'safe' : undefined}
       />
-      <Seg k={t('Nave', 'Ship')} icon={Rocket} v={s ? (s.ship?.name ?? t('A pie', 'On foot')) : '—'} className="opt" />
+      <Seg k={t('Nave', 'Ship')} icon={Rocket} v={s || a ? (shipName ?? t('A pie', 'On foot')) : '—'} className="opt" />
       <div className="status-emblem" aria-hidden>
         <img className="org-logo" src={logo} alt="" width={64} height={54} />
       </div>

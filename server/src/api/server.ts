@@ -20,6 +20,8 @@ import { jumpVisits, loadPlaces, placeInfo, placeLocator } from '../store/places
 import type { GameStarmap } from '../game/starmap.ts';
 import { miningMarket, type MiningData } from '../game/mining.ts';
 import type { GameTelemetry } from '../game/telemetry.ts';
+import type { GameActions, GameResult } from '../game/gameActions.ts';
+import { cleanPassphrase } from '../game/telemetryPass.ts';
 import { addClientReport, buildDiagnostics } from '../diagnostics.ts';
 import { getSetting, loadEconomy, setSetting, walletEstimate, type Purchase } from '../store/economy.ts';
 import { saveUexToken } from '../store/uexToken.ts';
@@ -67,10 +69,11 @@ export interface ServerDeps {
   starmap: GameStarmap;
   mining: MiningData;
   telemetry: GameTelemetry;
+  actions: GameActions;
 }
 
 /** Acciones que no se envían sin una confirmación explícita desde la interfaz. */
-const DANGEROUS = new Set(['v_self_destruct', 'v_eject', 'force_respawn', 'v_emergency_exit']);
+const DANGEROUS = new Set(['v_self_destruct', 'v_eject', 'force_respawn', 'v_emergency_exit', 'v_jettison_volatile_cargo', 'downedRevivalRequest']);
 
 /**
  * Rastro de Mandos en commandglass.log (va en el informe de diagnóstico): la primera tecla que llega al juego
@@ -92,7 +95,7 @@ function logKeyResult(action: string, r: SendResult): void {
 }
 const adminNote = () => (runAsAdminMarked() ? ' · el RSI Launcher o el juego están marcados «Ejecutar como administrador»' : '');
 
-export function startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry }: ServerDeps) {
+export function startServer({ config, store, tailer, lanUrl, bindings, keys, wiki, catalog, community, uex, starmap, mining, telemetry, actions }: ServerDeps) {
   /** Firmas tecleadas en el escáner de minería (las comparten el tablet y la Edge). */
   const miningScans: { rs: number; at: string; place: string | null }[] = [];
   // Conexiones en directo abiertas; "remote" = desde otro dispositivo (el iPad), no desde este PC.
@@ -114,6 +117,9 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
       return null;
     }
   };
+
+  /** Botones «mientras pulses» cuya pulsación fue por el juego: al soltar no hay nada que mandar. */
+  const gameDowns = new Set<string>();
 
   const broadcast = (event: string, data: unknown) => {
     const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -138,6 +144,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
   // Avisos de peligro: solo con la telemetría que ya llega porque una pantalla la usa (nunca la conectan ellos).
   const watch = new TelemetryWatch();
   setInterval(() => {
+    telemetry.setWanted(telemetryNow() === true);
     const s = telemetry.snapshot();
     if (s.link !== 'live') return;
     const alerts = watch.feed(s, Date.now());
@@ -162,6 +169,19 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
     if (!s || s.endedAt || !tailer.status().active) return null;
     if (s.telemetryServed) return true;
     return s.startedAt && Date.now() - Date.parse(s.startedAt) > 30_000 ? false : null;
+  };
+
+  /** Estado de la telemetría para la ventana del PC (sin la clave, claro). */
+  const telemetryStatus = () => {
+    const snap = telemetry.snapshot();
+    return {
+      link: snap.link,
+      authReason: snap.authReason,
+      passSource: snap.passSource,
+      manual: !!getSetting<string>(store, 'telemetryPassphrase'),
+      actions: actions.state(),
+      debug: !!snap.game?.debug,
+    };
   };
 
   /** Naves perdidas con los minutos y el coste de reclamarlas según la wiki (null si no los tiene). */
@@ -291,6 +311,7 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
           devices,
           status: tailer.status(),
           telemetry: telemetryNow(),
+          telemetryStatus: telemetryStatus(),
           // La configuración inicial no termina hasta que hay un token de UEX válido.
           uexConfigured: uex.configured,
         });
@@ -690,7 +711,10 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
 
       if (path === '/api/controls') {
         try {
-          return json(res, 200, { available: keys.available, lang: gameLang(), catalog: bindings.get(gameLang()) });
+          const catalog = bindings.get(gameLang());
+          const viaGame = actions.names();
+          const marked = { ...catalog, maps: catalog.maps.map((m) => ({ ...m, actions: m.actions.map((a) => ({ ...a, game: viaGame.has(a.name) })) })) };
+          return json(res, 200, { available: keys.available, lang: gameLang(), catalog: marked, actions: actions.state() });
         } catch (err) {
           return json(res, 200, { available: false, error: (err as Error).message, catalog: null });
         }
@@ -705,7 +729,8 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         } catch {
           /* sin juego */
         }
-        return json(res, 200, { foreground: fg, focused: fg === 'StarCitizen', controls });
+        const a = actions.state();
+        return json(res, 200, { foreground: fg, focused: fg === 'StarCitizen', controls, game: a.connected && !a.actionsOff });
       }
 
       if (path === '/api/controls/send') {
@@ -716,11 +741,40 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
         const phase = body?.phase === 'down' || body?.phase === 'up' ? body.phase : 'tap';
         // Soltar siempre se permite, aunque la acción haya desaparecido del catálogo.
         if (phase === 'up') {
+          // Acción del juego que se puede mantener: se envía ahora, con lo que ha durado la pulsación.
+          const held = actions.holdEnd(id);
+          if (held !== null) {
+            const name = bindings.find(id)?.name ?? id.split('.').pop() ?? '';
+            const r = await actions.trigger(name, held);
+            record('mando', { id, phase, via: 'juego', holdMs: held, ok: r.ok });
+            return json(res, 200, r);
+          }
+          if (gameDowns.delete(id)) return json(res, 200, { ok: true });
           const up = await keys.up(id);
           record('mando', { id, phase, ok: up.ok });
           return json(res, 200, up);
         }
         const action = bindings.find(id);
+        const name = action?.name ?? id.split('.').pop() ?? '';
+        if (DANGEROUS.has(name) && body?.confirm !== true) {
+          return json(res, 409, { ok: false, reason: 'confirm', message: tx('Confirma la acción antes de enviarla.', 'Confirm the action before sending it.') });
+        }
+        // 1) Por el juego: funciona sin tecla asignada y sin que el juego esté delante.
+        const viaGame = actions.find(name);
+        if (viaGame && !actions.state().actionsOff) {
+          let r: GameResult;
+          if (phase === 'down' && viaGame.holdable) {
+            actions.holdStart(id);
+            r = { ok: true };
+          } else {
+            r = await actions.trigger(name);
+            if (phase === 'down' && r.ok) gameDowns.add(id);
+          }
+          record('mando', { id, phase, via: 'juego', ok: r.ok, reason: r.ok ? undefined : r.reason });
+          // Si las acciones están apagadas en el juego o se ha perdido la conexión, se prueba con la tecla.
+          if (r.ok || (r.reason !== 'actions-off' && r.reason !== 'not-connected') || !action?.keys || !action.sendable) return json(res, 200, r);
+        }
+        // 2) Por teclado, como siempre.
         if (!action) return json(res, 404, { ok: false, reason: 'unbound', message: tx('Esa acción no existe en tus controles.', 'That action does not exist in your controls.') });
         if (!action.keys || !action.sendable) {
           return json(res, 200, {
@@ -730,9 +784,6 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
               ? tx('Esta acción usa el ratón o un eje: la botonera solo puede enviar teclado.', 'This action uses the mouse or an axis: the button pad can only send keyboard input.')
               : tx('Esta acción no tiene tecla asignada. Asígnale una en Opciones → Controles del juego.', 'This action has no key bound. Bind one in the game under Options → Keybindings.'),
           });
-        }
-        if (DANGEROUS.has(action.name) && body?.confirm !== true) {
-          return json(res, 409, { ok: false, reason: 'confirm', message: tx('Confirma la acción antes de enviarla.', 'Confirm the action before sending it.') });
         }
         const result = phase === 'down' ? await keys.down(id, action.keys) : await keys.tap(action.keys, action.plan);
         logKeyResult(action.name, result);
@@ -787,12 +838,28 @@ export function startServer({ config, store, tailer, lanUrl, bindings, keys, wik
       }
 
       // Telemetría del juego: cada petición la mantiene conectada; ?debug=1 añade el fotograma en crudo.
+      if (path === '/api/telemetry/passphrase') {
+        if (!isLoopback(req)) return json(res, 403, { error: tx('Solo desde este PC', 'Only from this PC') });
+        if (req.method !== 'POST') return json(res, 405, { error: 'Usa POST' });
+        const body = (await readJson(req)) as { passphrase?: unknown } | null;
+        const raw = body?.passphrase;
+        if (raw === null || raw === '') setSetting(store, 'telemetryPassphrase', null);
+        else {
+          const v = cleanPassphrase(raw);
+          if (!v) return json(res, 400, { ok: false, error: tx('La clave tiene que tener entre 1 y 128 caracteres, sin acentos ni espacios a los lados.', 'The passphrase must be 1 to 128 characters, with no accents or spaces at either end.') });
+          setSetting(store, 'telemetryPassphrase', v);
+        }
+        telemetry.passChanged();
+        return json(res, 200, { ok: true });
+      }
+
       if (path === '/api/telemetry') {
         telemetry.touch();
         const snap = telemetry.snapshot();
         // Nombre oficial de la nave (catálogo de la wiki); sin él, null y la pantalla usa la clase tal cual.
         const vehicleName = snap.vehicle ? await shipNameOf(snap.vehicle.className) : null;
-        const out = { ...snap, vehicleName, store: process.env.CG_STORE === '1' };
+        const weapons = snap.weapons ? { ...snap.weapons, weapons: snap.weapons.weapons.map((w) => ({ ...w, name: itemName(w.name) ?? w.name })) } : null;
+        const out = { ...snap, weapons, vehicleName, store: process.env.CG_STORE === '1' };
         return json(res, 200, url.searchParams.get('debug') === '1' ? { ...out, debug: telemetry.debug() } : out);
       }
 

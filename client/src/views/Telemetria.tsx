@@ -30,25 +30,40 @@ export interface Actor {
   crewRole: number;
   seatName: string;
   uecBalance: number | null;
+  /** Modo del puesto (solo sentado): 1 inactivo, 2 vuelo, 3 combate, 4 torreta, 5 misiles, 6 escáner, 7 minería, 8 cuántico, 9 repostaje, 11 salvamento. */
+  operatorMode: number | null;
+  /** Del sistema al sitio más concreto. */
+  place: Named[];
+  jurisdiction: Named | null;
+  armistice: boolean;
+  crimeStat: number;
+  playerName: string;
   externalTemperature: number;
   radiation: number;
   breathable: boolean;
 }
 
+export interface Named {
+  id: string;
+  name: string;
+}
+
 export interface Vehicle {
   name: string;
   className: string;
+  manufacturer: string;
   type: number;
   annunciators: number[];
   landed: boolean;
   gear: number;
   vtol: number;
+  transformation: number;
   speed: number;
   hydrogen: number;
   quantum: number | null;
   gForce: number;
   gForceMax: number;
-  boost: { engaged: boolean; output: number; reserves: number };
+  boost: { engaged: boolean; output: number; reserves: number; critical: boolean };
   altitude: number | null;
   radarAltitude: number | null;
   verticalSpeed: number;
@@ -61,18 +76,49 @@ export interface Vehicle {
   lightAmp: boolean;
   doors: number;
   locks: number;
+  /** Escudos (0-1) y sus caras: delante, detrás, izquierda, derecha (1, 2 o 4). */
+  shields: { level: number; faces: number[] } | null;
+  hull: number | null;
+  /** 1 NAV, 2 SCM, 3 sigilo, 0 otro. */
+  masterMode: { mode: number; spooled: boolean } | null;
+  /** 1 apagado, 2 listo, 3 alineando, 4 viajando, 5 enfriando. ETA y distancia son las del salto previsto. */
+  qt: { state: number; spool: number; calibration: number; destination: Named | null; etaSeconds: number | null; distanceM: number | null } | null;
 }
 
 export interface Weapons {
   weapons: { name: string; powered: boolean; ready: boolean; inGroup: boolean }[];
   countermeasures: { type: number; amount: number }[];
   gimbalsLocked: boolean | null;
+  presetIndex: number;
+  presetName: string;
 }
 
-export type Link = 'off' | 'waiting' | 'live' | 'stale';
+export interface Game {
+  /** 1 menú principal, 2 cargando, 3 en el juego. */
+  state: number;
+  menuOpen: boolean;
+  mode: string;
+  debug: { fps: number; frameMs: number; gpuMs: number | null; vramUsedMb: number | null; vramBudgetMb: number | null; pingMs: number | null; packetLoss: number | null; serverFps: number | null; shardId: string | null } | null;
+}
+
+export interface Contract {
+  revision: number;
+  details: { id: string; title: string; giver: string; objective: string | null; done: number; total: number; endsAt: number | null } | null;
+}
+
+/** auth: falta la clave o el juego la rechaza; nopass: el juego aún no tiene clave. */
+export type Link = 'off' | 'waiting' | 'live' | 'stale' | 'auth' | 'nopass';
 
 export interface Snapshot {
   link: Link;
+  authReason: 'missing' | 'rejected' | null;
+  passSource: 'manual' | 'game' | null;
+  game: Game | null;
+  contract: Contract | null;
+  dead: boolean;
+  events: { type: number; at: string }[];
+  /** Cuántas acciones acepta el juego por la telemetría (null sin conexión). */
+  actions: number | null;
   port: number | null;
   hz: number;
   frames: number;
@@ -91,6 +137,7 @@ export interface Snapshot {
     rawBytes: number;
     hzHistory: number[];
     intervalMs: { last: number | null; min: number | null; max: number | null };
+    lastStatus: { code: number | null; message: string } | null;
   };
 }
 
@@ -154,10 +201,15 @@ const VEHICLE_TYPE: Record<number, Bi> = { 1: ['Nave espacial', 'Spaceship'], 2:
 export const GEAR: Record<number, Bi> = { 1: ['Tren recogido', 'Gear up'], 2: ['Tren bajando', 'Gear lowering'], 3: ['Tren fuera', 'Gear down'], 4: ['Tren subiendo', 'Gear raising'] };
 export const VTOL: Record<number, Bi> = { 1: ['VTOL recogida', 'VTOL retracted'], 2: ['VTOL desplegándose', 'VTOL deploying'], 3: ['VTOL desplegada', 'VTOL deployed'], 4: ['VTOL recogiéndose', 'VTOL retracting'] };
 const LOCOMOTION: Record<number, Bi> = { 1: ['A pie', 'On foot'], 2: ['EVA', 'EVA'], 3: ['Sentado', 'Seated'] };
+/** Modo del puesto, con los nombres del HUD del juego. */
+export const OPERATOR: Record<number, Bi> = {
+  1: ['Puesto inactivo', 'Seat inactive'], 2: ['Modo vuelo', 'Flight mode'], 3: ['Modo armas', 'Guns mode'], 4: ['Torreta', 'Turret'], 5: ['Modo misiles', 'Missile mode'],
+  6: ['Modo escáner', 'Scanning mode'], 7: ['Modo minería', 'Mining mode'], 8: ['Navegación cuántica', 'Quantum navigation'], 9: ['Modo repostaje', 'Refuel mode'], 11: ['Modo salvamento', 'Salvage mode'],
+};
+export const MASTER: Record<number, string> = { 0: 'SMP', 1: 'NAV', 2: 'SCM', 3: 'STEALTH' };
+export const QT_STATE: Record<number, Bi> = { 1: ['Motor cuántico apagado', 'Quantum drive off'], 2: ['Listo', 'Ready'], 3: ['Alineando', 'Aligning'], 4: ['Viajando', 'Traveling'], 5: ['Enfriando', 'Cooling down'] };
 export const ROLE: Record<number, Bi> = { 1: ['Piloto', 'Pilot'], 2: ['Artillero', 'Gunner'], 3: ['Tripulante', 'Crew'] };
 const CM: Record<number, string> = { 1: 'Decoy', 2: 'Noise' };
-
-const COMMAND = 'setx GRPC_CLIENT_SERVER_ENABLED true';
 
 // ---------------------------------------------------------------- vista
 
@@ -197,7 +249,7 @@ export function Telemetria() {
   }, [debug]);
 
   const link: Link = failed || !snap ? 'off' : snap.link;
-  const showHelp = help || link === 'off';
+  const showHelp = help || link === 'off' || link === 'auth' || link === 'nopass';
   const dbg = paused ? frozen : snap?.debug;
 
   const togglePause = () => {
@@ -206,7 +258,7 @@ export function Telemetria() {
   };
 
   let body;
-  if (showHelp) body = <HelpBody t={t} store={snap?.store ?? false} onBack={help && link !== 'off' ? () => setHelp(false) : undefined} />;
+  if (showHelp) body = <HelpBody t={t} snap={failed ? null : snap} onBack={help && (link === 'live' || link === 'stale' || link === 'waiting') ? () => setHelp(false) : undefined} />;
   else if (link === 'waiting') body = <WaitBody t={t} ms={snap?.waitingMs ?? 0} onHelp={() => setHelp(true)} />;
   else if (debug && snap) body = <DebugBody t={t} snap={snap} dbg={dbg ?? null} paused={paused} onPause={togglePause} />;
   else if (snap?.vehicle && snap.actor) body = <ShipBody t={t} actor={snap.actor} vehicle={snap.vehicle} weapons={snap.weapons} />;
@@ -257,6 +309,12 @@ function Strip({
   } else if (link === 'off') {
     title = t('Apagada', 'Off');
     sub = t('El juego no tiene la telemetría activada, o está cerrado', "The game doesn't have telemetry turned on, or it's closed");
+  } else if (link === 'auth') {
+    title = t('Falta la clave', 'Passphrase needed');
+    sub = snap?.authReason === 'rejected' ? t('El juego ha rechazado la clave', 'The game rejected the passphrase') : t('No encuentro la clave en tu perfil del juego', "Can't find the passphrase in your game profile");
+  } else if (link === 'nopass') {
+    title = t('Esperando la clave', 'Waiting for the passphrase');
+    sub = t('El juego aún no ha creado su clave', "The game hasn't created its passphrase yet");
   } else if (link === 'waiting') {
     title = t('Esperando al juego', 'Waiting for the game');
     sub = t(`Conectado al puerto ${snap?.port ?? 2942}, sin datos todavía`, `Connected to port ${snap?.port ?? 2942}, no data yet`);
@@ -294,7 +352,7 @@ function Strip({
         </div>
       )}
       <span className="tl-spacer" />
-      <span className="badge amber tl-exp">{t('Experimental', 'Experimental')}</span>
+      <span className="badge tl-exp">{t('Oficial · 5.0', 'Official · 5.0')}</span>
       {receiving && (
         <div className="tl-tabs" role="tablist" aria-label={t('Vista', 'View')}>
           <button type="button" role="tab" aria-selected={view === 'panel' && !help} className={view === 'panel' && !help ? 'on' : ''} onClick={() => onView('panel')}>
@@ -312,7 +370,7 @@ function Strip({
         aria-label={t('Cómo se activa la telemetría', 'How to turn on telemetry')}
         aria-pressed={help}
         onClick={onHelp}
-        disabled={link === 'off'}
+        disabled={link === 'off' || link === 'auth' || link === 'nopass'}
       >
         <CircleHelp size={20} strokeWidth={1.7} aria-hidden />
       </button>
@@ -381,7 +439,11 @@ function ShipBody({ t, actor, vehicle, weapons }: { t: T; actor: Actor; vehicle:
 function CharacterPanel({ t, a }: { t: T; a: Actor }) {
   return (
     <section className="panel tl-pj" aria-label={t('Personaje', 'Character')}>
-      <PanelHead icon={UserRound} title={t('Personaje', 'Character')} extra={<span className="badge">{bi(t, LOCOMOTION[a.locomotion], String(a.locomotion))}</span>} />
+      <PanelHead
+        icon={UserRound}
+        title={t('Personaje', 'Character')}
+        extra={<span className="badge">{a.operatorMode != null && OPERATOR[a.operatorMode] ? bi(t, OPERATOR[a.operatorMode], '') : bi(t, LOCOMOTION[a.locomotion], String(a.locomotion))}</span>}
+      />
       <div className="tl-vitals">
         {vitalsOf(a, t).map((r) => (
           <div key={r.k} className="tl-vital">
@@ -404,6 +466,10 @@ function CharacterPanel({ t, a }: { t: T; a: Actor }) {
         <Cell k={t('Puesto', 'Seat')} v={a.crewRole ? bi(t, ROLE[a.crewRole], String(a.crewRole)) : '—'} />
       </div>
       {a.seatName && <div className="tl-mono tl-seat">{a.seatName}</div>}
+      <div className="tl-env tl-law">
+        <Cell k={a.armistice ? t('Armisticio', 'Armistice') : t('Jurisdicción', 'Jurisdiction')} v={a.jurisdiction?.name ?? t('Sin ley', 'Lawless')} tone={a.armistice ? 'ok' : undefined} />
+        <Cell k="CrimeStat" v={String(a.crimeStat)} tone={a.crimeStat > 0 ? 'bad' : undefined} />
+      </div>
       <Balance t={t} uec={a.uecBalance} />
     </section>
   );
@@ -435,6 +501,9 @@ function Balance({ t, uec, big }: { t: T; uec: number | null; big?: boolean }) {
 
 function ShipPanel({ t, v }: { t: T; v: Vehicle }) {
   const chips = [v.landed ? t('Aterrizada', 'Landed') : t('En vuelo', 'Flying')];
+  if (v.masterMode) chips.push((MASTER[v.masterMode.mode] ?? '—') + (v.masterMode.spooled ? '' : ' …'));
+  if (v.qt && v.qt.state > 1)
+    chips.push(v.qt.state === 4 && v.qt.etaSeconds != null ? t(`Cuántico ${Math.ceil(v.qt.etaSeconds)} s`, `Quantum ${Math.ceil(v.qt.etaSeconds)} s`) : bi(t, QT_STATE[v.qt.state], ''));
   if (GEAR[v.gear]) chips.push(bi(t, GEAR[v.gear], ''));
   if (VTOL[v.vtol]) chips.push(bi(t, VTOL[v.vtol], ''));
   const noData = t('Sin dato en el espacio', 'No data in space');
@@ -443,7 +512,8 @@ function ShipPanel({ t, v }: { t: T; v: Vehicle }) {
       <PanelHead icon={Rocket} title={t('Nave', 'Ship')} extra={<span className="badge green">{t('Encendida', 'Powered')}</span>} />
       <div className="tl-id">
         <div className="tl-id-name">
-          <span className="tl-class">{v.className || v.name}</span>
+          <span className="tl-class">{v.name || v.className}</span>
+          {v.manufacturer && <span className="tl-type">{v.manufacturer}</span>}
           <span className="tl-type">{bi(t, VEHICLE_TYPE[v.type], t('Vehículo', 'Vehicle'))}</span>
         </div>
         <div className="tl-flight">
@@ -492,7 +562,7 @@ function ShipPanel({ t, v }: { t: T; v: Vehicle }) {
           </div>
         </div>
       </div>
-      <div className="tl-instr">
+      <div className={`tl-instr ${v.shields || v.hull != null ? 'wide' : ''}`}>
         <Instr k={t('Hidrógeno', 'Hydrogen')} v={fx(v.hydrogen * 100, 1)} u="%" bar={v.hydrogen * 100} tone={v.hydrogen < 0.25 ? 'warn' : 'accent'} />
         <Instr
           k={t('Boost', 'Boost')}
@@ -502,6 +572,17 @@ function ShipPanel({ t, v }: { t: T; v: Vehicle }) {
           bar={v.boost.reserves * 100}
           tone={v.boost.reserves < 0.3 ? 'warn' : 'accent'}
         />
+        {v.shields && (
+          <Instr
+            k={t('Escudos', 'Shields')}
+            v={fx(v.shields.level * 100, 0)}
+            u="%"
+            bar={v.shields.level * 100}
+            tone={v.shields.level < 0.25 ? 'warn' : 'accent'}
+            note={v.shields.faces.length > 1 ? v.shields.faces.map((x) => fx(x * 100, 0)).join(' · ') : undefined}
+          />
+        )}
+        {v.hull != null && <Instr k={t('Casco', 'Hull')} v={fx(v.hull * 100, 0)} u="%" bar={v.hull * 100} tone={v.hull < 0.5 ? 'warn' : 'accent'} />}
         <Instr k={t('Fuerza G', 'G-force')} v={fx(v.gForce, 1)} u="G" note={t(`Máx. ${fx(v.gForceMax, 1)} G`, `Max ${fx(v.gForceMax, 1)} G`)} />
         <Instr k={t('Altitud', 'Altitude')} v={v.altitude == null ? '—' : n(v.altitude)} u={v.altitude == null ? '' : 'm'} note={v.altitude == null ? noData : undefined} />
         <Instr k={t('Alt. radar', 'Radar alt.')} v={v.radarAltitude == null ? '—' : n(v.radarAltitude)} u={v.radarAltitude == null ? '' : 'm'} note={v.radarAltitude == null ? noData : undefined} />
@@ -663,6 +744,9 @@ function FootBody({ t, actor: a }: { t: T; actor: Actor }) {
           <Row k={t('Radiación', 'Radiation')} v={fx(a.radiation, a.radiation > 0 && a.radiation < 10 ? 1 : 0)} u="R/s" tone={a.radiation > 0 ? 'warn' : undefined} />
           <Row k={t('Atmósfera', 'Atmosphere')} v={a.breathable ? t('Respirable', 'Breathable') : t('No respirable', 'Not breathable')} tone={a.breathable ? 'ok' : 'bad'} />
           <Row k={t('Presión', 'Pressure')} v={hpa(a.pressure)} u="hPa" />
+          <Row k={t('Lugar', 'Place')} v={a.place.at(-1)?.name ?? '—'} />
+          <Row k={t('Jurisdicción', 'Jurisdiction')} v={a.jurisdiction?.name ?? '—'} tone={a.armistice ? 'ok' : undefined} />
+          <Row k="CrimeStat" v={String(a.crimeStat)} tone={a.crimeStat > 0 ? 'bad' : undefined} />
         </section>
         <section className="panel tl-balance-panel" aria-label={t('Saldo', 'Balance')}>
           <Balance t={t} uec={a.uecBalance} big />
@@ -693,7 +777,20 @@ function Row({ k, v, u, tone }: { k: string; v: string; u?: string; tone?: 'ok' 
 
 // ---------------------------------------------------------------- sin datos
 
-function HelpBody({ t, store, onBack }: { t: T; store: boolean; onBack?: () => void }) {
+function HelpBody({ t, snap, onBack }: { t: T; snap: Snapshot | null; onBack?: () => void }) {
+  const opt = (s: string) => <strong className="tl-opt">{s}</strong>;
+  let problem: string | null = null;
+  if (snap?.link === 'auth' && snap.authReason === 'rejected')
+    problem = t(
+      'El juego ha rechazado la clave. Si la has cambiado con «Regenerate», CommandGlass la vuelve a leer sola en unos segundos; si la pusiste a mano en la ventana del PC, pega allí la nueva.',
+      'The game rejected the passphrase. If you changed it with "Regenerate", CommandGlass reads it again by itself in a few seconds; if you typed it by hand in the PC window, paste the new one there.',
+    );
+  else if (snap?.link === 'auth')
+    problem = t(
+      'No encuentro la clave en tu perfil del juego. Enciende «Game Telemetry» (el juego crea la clave al encenderla) o pega la clave en la ventana de CommandGlass del PC.',
+      "I can't find the passphrase in your game profile. Turn on \"Game Telemetry\" (the game creates the passphrase when you do) or paste it in the CommandGlass window on the PC.",
+    );
+  else if (snap?.link === 'nopass') problem = t('El juego aún no tiene clave: enciende «Game Telemetry» y espera unos segundos.', "The game doesn't have a passphrase yet: turn on \"Game Telemetry\" and wait a few seconds.");
   return (
     <div className="tl-help">
       <section className="panel tl-steps" aria-label={t('Activar la telemetría', 'Turn on telemetry')}>
@@ -708,97 +805,55 @@ function HelpBody({ t, store, onBack }: { t: T; store: boolean; onBack?: () => v
             )
           }
         />
+        {problem && (
+          <div className="tl-problem" role="status">
+            <TriangleAlert size={18} strokeWidth={1.8} aria-hidden />
+            <span>{problem}</span>
+          </div>
+        )}
         <p>
           {t(
-            'Star Citizen puede enviar a CommandGlass el estado de tu personaje y de tu nave unas 18 veces por segundo. Viene apagado: ' + (store ? 'lo enciendes una vez y ya se queda.' : 'puedes dejarlo siempre encendido o encenderlo solo cuando quieras.'),
-            "Star Citizen can send CommandGlass the state of your character and ship about 18 times a second. It's off by default: " + (store ? 'turn it on once and it stays on.' : 'you can keep it always on, or turn it on only when you want.'),
+            'Desde la 5.0, Star Citizen envía a CommandGlass el estado de tu personaje y de tu nave unas 20 veces por segundo, y deja que los botones de Mandos y de la cabina pulsen acciones sin teclas. Se activa una vez, en el propio juego:',
+            'Since 5.0, Star Citizen sends CommandGlass the state of your character and ship about 20 times a second, and lets the Controls and cockpit buttons press actions without keys. You turn it on once, in the game itself:',
           )}
         </p>
-        {store ? (
-          <ol>
-            <li>
-              <span className="num">1</span>
-              <div>
-                <strong>{t('En la ventana de CommandGlass del PC, pulsa «Copiar comando».', 'In the CommandGlass window on the PC, press “Copy command”.')}</strong>{' '}
-                {t(
-                  'Está en el panel Telemetría. Es este:',
-                  "It's in the Telemetry panel. This is the one:",
-                )}
-                <div className="tl-code">{COMMAND}</div>
-              </div>
-            </li>
-            <li>
-              <span className="num">2</span>
-              <div>
-                <strong>{t('Abre PowerShell en el PC, pégalo y pulsa Intro.', 'Open PowerShell on the PC, paste it and press Enter.')}</strong>{' '}
-                {t(
-                  'Solo hay que hacerlo una vez. En la ventana de CommandGlass, la luz de la telemetría se pondrá verde.',
-                  'You only do this once. In the CommandGlass window, the telemetry light will turn green.',
-                )}
-              </div>
-            </li>
-            <li>
-              <span className="num">3</span>
-              <div>
-                <strong>{t('Cierra el RSI Launcher del todo y vuelve a abrirlo.', 'Close the RSI Launcher completely and open it again.')}</strong>{' '}
-                {t(
-                  'Ciérralo también desde su icono junto al reloj: si se queda abierto, no se entera del cambio.',
-                  "Close it from its icon next to the clock too: if it stays open, it won't notice the change.",
-                )}
-              </div>
-            </li>
-            <li>
-              <span className="num">4</span>
-              <div>
-                <strong>{t('Entra al universo.', 'Enter the universe.')}</strong>{' '}
-                {t(
-                  'Esta pestaña empieza a recibir datos sola, sin tocar nada más.',
-                  'This tab starts receiving data by itself.',
-                )}
-              </div>
-            </li>
-          </ol>
-        ) : (
-          <ol>
-            <li>
-              <span className="num">1</span>
-              <div>
-                <strong>{t('En la ventana de CommandGlass del PC, enciende «Activarla siempre».', 'In the CommandGlass window on the PC, switch on “Always turn it on”.')}</strong>{' '}
-                {t(
-                  'Así abres el RSI Launcher como siempre. Para encenderla solo una vez, pulsa «Abrir Star Citizen con telemetría». Si el launcher ya estaba abierto, te ofrece cerrarlo y reabrirlo: si no, no se entera.',
-                  "Then you open the RSI Launcher as usual. To turn it on just once, press “Open Star Citizen with telemetry”. If the launcher was already open, it offers to close and reopen it: otherwise it won't notice.",
-                )}
-              </div>
-            </li>
-            <li>
-              <span className="num">2</span>
-              <div>
-                <strong>{t('O hazlo a mano:', 'Or do it by hand:')}</strong>{' '}
-                {t(
-                  'abre PowerShell en el PC y pega esto, una sola vez. Después cierra el RSI Launcher del todo, también desde su icono junto al reloj, y vuelve a abrirlo. Para quitarla, apaga «Activarla siempre».',
-                  'open PowerShell on the PC and paste this, just once. Then close the RSI Launcher completely, including from its icon next to the clock, and open it again. To undo it, switch off “Always turn it on”.',
-                )}
-                <div className="tl-code">{COMMAND}</div>
-              </div>
-            </li>
-            <li>
-              <span className="num">3</span>
-              <div>
-                <strong>{t('Entra al universo.', 'Enter the universe.')}</strong>{' '}
-                {t(
-                  'Esta pestaña empieza a recibir datos sola, sin tocar nada más.',
-                  'This tab starts receiving data by itself.',
-                )}
-              </div>
-            </li>
-          </ol>
-        )}
+        <ol>
+          <li>
+            <span className="num">1</span>
+            <div>
+              <strong>{t('En el juego, abre Opciones › Comms, FOIP, VR & Head Tracking', 'In the game, open Options › Comms, FOIP, VR & Head Tracking')}</strong>{' '}
+              {t('y baja hasta el final de la lista.', 'and scroll to the end of the list.')}
+            </div>
+          </li>
+          <li>
+            <span className="num">2</span>
+            <div>
+              <strong>{t('Pon', 'Set')} {opt('Game Telemetry')} {t('en Yes.', 'to Yes.')}</strong>{' '}
+              {t('El juego crea una clave y CommandGlass la lee sola de tu perfil: no tienes que copiarla.', 'The game creates a passphrase and CommandGlass reads it from your profile: you don\'t need to copy it.')}
+            </div>
+          </li>
+          <li>
+            <span className="num">3</span>
+            <div>
+              <strong>{t('Pon', 'Set')} {opt('Game Telemetry Actions')} {t('en Yes.', 'to Yes.')}</strong>{' '}
+              {t('Así los botones funcionan aunque no tengas la tecla asignada y sin que el juego tenga que estar delante.', "Then buttons work even without a key bound, and without the game having to be in front.")}
+            </div>
+          </li>
+          <li>
+            <span className="num">4</span>
+            <div>
+              <strong>{t('Si quieres,', 'If you like,')} {opt('Game Telemetry Debug Info')} {t('en Yes:', 'to Yes:')}</strong>{' '}
+              {t('añade los FPS, el ping y el servidor.', 'it adds FPS, ping and server stats.')}
+            </div>
+          </li>
+        </ol>
         <div className="tl-safe">
           <ShieldCheck size={18} strokeWidth={1.7} aria-hidden />
           <span>
-            {store
-              ? t('No toca el juego. El comando guarda una variable en tu usuario de Windows. Para quitarla, en el panel Telemetría del PC hay otro comando.', "It doesn't touch the game. The command saves a variable in your Windows user. To remove it, there's another command in the Telemetry panel on the PC.")
-              : t('No toca el juego. «Activarla siempre» guarda una variable en tu usuario de Windows y se quita desde el mismo sitio; encenderla una sola vez no deja nada guardado.', 'It doesn\'t touch the game. "Always turn it on" saves a variable in your Windows user, and you can turn it off in the same place; turning it on just once leaves nothing behind.')}
+            {t(
+              'No toca el juego ni sus archivos: CommandGlass solo lee la clave de tu perfil. La clave no sale de tu PC ni se guarda en los registros.',
+              "It doesn't touch the game or its files: CommandGlass only reads the passphrase from your profile. The passphrase never leaves your PC and isn't saved in logs.",
+            )}
           </span>
         </div>
       </section>
@@ -809,29 +864,29 @@ function HelpBody({ t, store, onBack }: { t: T; store: boolean; onBack?: () => v
             <span className="d ok" aria-hidden />
             <span>
               <strong>{t('Personaje', 'Character')}</strong>
-              {t(', siempre que estás en el universo: constantes, entorno, puesto y saldo.', ", whenever you're in the universe: vitals, environment, seat and balance.")}
+              {t(', en el universo: constantes, entorno, dónde estás, la ley, el contrato que sigues y tu saldo.', ", in the universe: vitals, environment, where you are, the law, the contract you track and your balance.")}
             </span>
             <span className="d accent" aria-hidden />
             <span>
               <strong>{t('Nave y armas', 'Ship and weapons')}</strong>
-              {t(', cuando estás sentado y la nave está encendida.', ", when you're seated and the ship is powered on.")}
+              {t(', sentado a los mandos: escudos, casco, modo maestro, salto cuántico, instrumentos y armas.', ', seated at the controls: shields, hull, master mode, quantum travel, instruments and weapons.')}
             </span>
             <span className="d" aria-hidden />
             <span>
-              <strong>{t('Nada', 'Nothing')}</strong>
-              {t(' en el menú, en las pantallas de carga ni al cambiar de personaje. No es un error.', " in the menu, on loading screens or while switching characters. It's not an error.")}
+              <strong>{t('Solo el estado del juego', 'Only the game state')}</strong>
+              {t(' en el menú y en las pantallas de carga. No es un error.', " in the menu and on loading screens. It's not an error.")}
             </span>
           </div>
         </section>
-        <section className="panel warn tl-exp-panel" aria-label={t('Función experimental', 'Experimental feature')}>
-          <PanelHead icon={TriangleAlert} title={t('Función experimental', 'Experimental feature')} />
+        <section className="panel tl-exp-panel" aria-label={t('Telemetría oficial', 'Official telemetry')}>
+          <PanelHead icon={ShieldCheck} title={t('Telemetría oficial de CIG', 'Official telemetry from CIG')} />
           <p>
             {t(
-              'CIG no ha documentado esta telemetría. Puede cambiar o dejar de llegar con cualquier parche, y algunos datos se interpretan a partir de lo que se ha observado.',
-              "CIG hasn't documented this telemetry. It may change or stop arriving with any patch, and some values are interpreted from what has been observed.",
+              'CIG la publicó con la 5.0. Puede cambiar con cada parche: si algo deja de llegar, se arregla en la siguiente versión de CommandGlass.',
+              'CIG released it with 5.0. It may change with each patch: if something stops arriving, the next CommandGlass version fixes it.',
             )}
           </p>
-          <p>{t('CommandGlass solo la lee: nunca la usa para pulsar teclas ni para actuar en el juego.', 'CommandGlass only reads it: it never uses it to press keys or act in the game.')}</p>
+          <p>{t('Los datos nunca pulsan nada: el juego solo hace una acción cuando tú tocas un botón.', 'The data never presses anything: the game only does an action when you tap a button.')}</p>
         </section>
       </div>
     </div>
@@ -849,11 +904,11 @@ function WaitBody({ t, ms, onHelp }: { t: T; ms: number; onHelp: () => void }) {
           </g>
           <path d="M30 48h8l4-10 8 22 5-12h11" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <h2>{t('Conectado. El juego aún no envía datos', "Connected. The game isn't sending data yet")}</h2>
+        <h2>{t('Conectado. Aún no estás en el universo', "Connected. You're not in the universe yet")}</h2>
         <p>
           {t(
-            'Es lo normal en el menú principal, en las pantallas de carga y al cambiar de personaje. Los datos aparecen solos en cuanto entras al universo.',
-            "That's normal in the main menu, on loading screens and while switching characters. Data shows up by itself as soon as you enter the universe.",
+            'En el menú principal y en las pantallas de carga solo llega el estado del juego. Tu personaje y tu nave aparecen solos en cuanto entras al universo.',
+            'In the main menu and on loading screens only the game state arrives. Your character and ship show up by themselves as soon as you enter the universe.',
           )}
         </p>
         <div className="tl-waitstat">
@@ -862,8 +917,8 @@ function WaitBody({ t, ms, onHelp }: { t: T; ms: number; onHelp: () => void }) {
         </div>
         <p className="sub">
           {t(
-            'Si ya estás en el universo y sigue así, puede que el launcher no se abriera con el comando. En la PTU 5.0, por ahora, el juego acepta la conexión pero no envía nada.',
-            "If you're already in the universe and it stays like this, the launcher may not have been opened with the command. On PTU 5.0, for now, the game accepts the connection but sends nothing.",
+            'Si ya estás en el universo y sigue así, comprueba en Opciones › Comms, FOIP, VR & Head Tracking que «Game Telemetry» sigue en Yes.',
+            'If you\'re already in the universe and it stays like this, check in Options › Comms, FOIP, VR & Head Tracking that "Game Telemetry" is still Yes.',
           )}
         </p>
         <button type="button" className="tl-btn" onClick={onHelp}>

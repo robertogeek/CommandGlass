@@ -7,7 +7,7 @@ import logo from '../assets/space-cowboys.png';
 import { hhmm } from '../format.ts';
 import { tr, useLang } from '../lang.tsx';
 import { getJson, postJson, useLive, type MyPad } from '../live.tsx';
-import { padState, useTelemetry } from '../mandos/state.ts';
+import { padState, suggestMode, useSteady, useTelemetry } from '../mandos/state.ts';
 import type { BoundAction, ControlsResponse, SendResult } from '../types.ts';
 import type { Snapshot as Tele } from './Telemetria.tsx';
 
@@ -205,6 +205,8 @@ type Avail = 'ok' | 'none' | 'mouse' | 'missing';
 
 export function availability(a: BoundAction | undefined): Avail {
   if (!a) return 'missing';
+  // Por la telemetría del juego no hace falta tecla (ni que no sea del ratón).
+  if (a.game) return 'ok';
   if (!a.keys) return 'none';
   if (!a.sendable) return 'mouse';
   return 'ok';
@@ -266,8 +268,9 @@ export function Mandos({ onExit }: { onExit: () => void }) {
     return m;
   }, [data]);
 
-  // Modo automático: en una nave, Nave; si no, A pie. Minería, chatarreo, combate y social se eligen a mano.
-  const suggested: ModeId = snapshot?.state?.ship ? 'nave' : 'pie';
+  // Modo automático. Con telemetría: el modo del puesto (minería, salvamento) y si vas sentado. Sin ella, el Game.log.
+  // Combate y social se eligen a mano (en SCM el puesto ya está en modo armas: no dice nada).
+  const suggested = useSteady(suggestMode(tele, !!snapshot?.state?.ship), 1000);
   const modeId = saved.auto ? suggested : saved.mode;
   const mode = MODES.find((m) => m.id === modeId) ?? MODES[0]!;
   useEffect(() => {
@@ -297,6 +300,13 @@ export function Mandos({ onExit }: { onExit: () => void }) {
     tele,
   }), [byId, tele]);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  // Una vez por sesión: si el jugador tiene apagadas las acciones del juego, se le dice cómo encenderlas.
+  const actionsOff = !!data?.actions?.actionsOff;
+  useEffect(() => {
+    if (!actionsOff || sessionStorage.getItem('cg-actions-off')) return;
+    sessionStorage.setItem('cg-actions-off', '1');
+    ctx.notify('warn', t('Activa «Game Telemetry Actions» en Opciones › Comms, FOIP, VR & Head Tracking para que los botones funcionen sin teclas.', 'Turn on "Game Telemetry Actions" in Options › Comms, FOIP, VR & Head Tracking so buttons work without keys.'));
+  }, [actionsOff, ctx, t]);
 
   const pick = (id: ModeId) => {
     setSaved({ mode: id, auto: id === suggested ? saved.auto : false });
@@ -901,7 +911,7 @@ function SearchSheet({ missingOnly, setMissingOnly, onClose, onPick, picked, ful
               </button>
             );
           }) : rows.map((a) => (
-            <Pad key={a.id} btn={b(a.id)} className="result">
+            <Pad key={a.id} btn={b(a.id, { danger: HOLD_TO_CONFIRM.has(a.id) })} className="result">
               <span className="mpad-label">{cleanLabel(a.label)}</span>
               {showKeys && a.keyLabels.length > 0 && <span className="pad-keys">{a.keyLabels.map((k) => <kbd key={k}>{k}</kbd>)}</span>}
             </Pad>
@@ -917,6 +927,8 @@ function SearchSheet({ missingOnly, setMissingOnly, onClose, onPick, picked, ful
 export interface Focus {
   focused: boolean | null;
   foreground: string | null;
+  /** Las acciones van por la telemetría: no hace falta que el juego esté delante. */
+  game?: boolean;
   /** Sello de los controles: cambia cuando cambias un atajo en el juego (o llega un parche). */
   controls?: string | null;
 }
@@ -973,7 +985,7 @@ function Clock({ focus, available }: { focus: Focus; available: boolean }) {
     const timer = setInterval(() => setNow(new Date()), 15_000);
     return () => clearInterval(timer);
   }, []);
-  const state = !available ? 'off' : focus.focused === null ? 'wait' : focus.focused ? 'live' : 'warn';
+  const state = focus.game ? 'live' : !available ? 'off' : focus.focused === null ? 'wait' : focus.focused ? 'live' : 'warn';
   const text = {
     off: t('Envío no disponible', 'Sending unavailable'),
     wait: t('Comprobando…', 'Checking…'),

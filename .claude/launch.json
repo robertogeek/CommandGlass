@@ -34,6 +34,19 @@
       "port": 5180
     },
     {
+      "name": "fake-telemetry",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/fake-telemetry.mjs", "29420"],
+      "port": 29420
+    },
+    {
+      "name": "sc-master-fake",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server/src/main.ts"],
+      "env": { "PORT": "8778", "CG_TELEMETRY_PORTS": "29420" },
+      "port": 8778
+    },
+    {
       "name": "client-dev-alt",
       "runtimeExecutable": "node",
       "runtimeArgs": ["client/node_modules/vite/bin/vite.js", "client", "--port", "5174", "--strictPort"],

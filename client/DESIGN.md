@@ -200,10 +200,15 @@ Sustituye de momento a Hangar en la barra (`#hangar` lleva aquí; `views/Hangar.
 Lienzo del diseño: https://claude.ai/artifact/3n272jjxsQkC2BVxJMzyGa. Textos y reglas completos en
 la especificación de la sesión de telemetría; lo esencial:
 
-- **Solo muestra datos.** Nunca envía teclas ni reacciona sola a lo que llega (regla de no macros).
-- **Franja de conexión** arriba: Apagada, Esperando al juego, Recibiendo · N Hz o «Sin datos desde
-  hace N s» (cuerpo atenuado, normal en cargas). Lleva la etiqueta «Experimental», las pestañas
-  Panel/Depuración y el botón «?» con las instrucciones de activación.
+- **Solo muestra datos.** Nunca envía nada ni reacciona sola a lo que llega (regla de no macros). Las acciones
+  del juego solo las piden Mandos y la cabina, cuando el jugador toca un botón.
+- **Franja de conexión** arriba: Apagada, Falta la clave, Esperando la clave, Esperando al juego, Recibiendo · N Hz o
+  «Sin datos desde hace N s» (cuerpo atenuado). Lleva la etiqueta «Oficial · 5.0», las pestañas Panel/Depuración y el
+  botón «?» con las instrucciones de activación (Opciones › Comms, FOIP, VR & Head Tracking; los nombres de las
+  opciones van en inglés, como en el juego, con la clase `tl-opt`). Si falta la clave o el juego la rechaza, un
+  recuadro ámbar (`tl-problem`) lo explica encima de los pasos.
+- **Datos de la 5.0:** escudos (nivel y caras), casco, modo maestro y salto cuántico en el panel de la nave; lugar,
+  jurisdicción, CrimeStat y modo del puesto en el del personaje (y en «Traje y entorno» a pie).
 - **Cuerpo según el estado:** con nave (Personaje · Nave · Energía + Armas), a pie (estado físico,
   traje y entorno, saldo y una franja «Sin nave»), esperando, apagada (cómo activarla) y depuración.
 - **Luces de aviso:** sigla del juego tal cual (PWR, WPN…), significado y estado. Normal en verde
@@ -214,8 +219,9 @@ la especificación de la sesión de telemetría; lo esencial:
   asientos, Decoy/Noise. Los ajustes de vuelo (IFCS) salen en Depuración, numerados y con su nombre en el esquema.
 - **Tamaños:** sin scroll en horizontal desde 1133×744; en vertical la nave va arriba a lo ancho y
   la vista puede hacer scroll. Clases con prefijo `tl-`.
-- **Para probar sin el juego:** `node scripts/fake-telemetry.mjs` y el servidor con
-  `CG_TELEMETRY_PORTS=29420`.
+- **Para probar sin el juego:** `node scripts/fake-telemetry.mjs` (exige la clave FakePass123 y apunta en consola
+  cada acción que pediría el juego; modos en `scripts/mode.txt`) y el servidor con `CG_TELEMETRY_PORTS=29420`.
+  En `.claude/launch.json`: «fake-telemetry» y «sc-master-fake».
 
 ## Red del tablet y Novedades (ventana del PC)
 
@@ -254,7 +260,14 @@ https://claude.ai/artifact/8r4YqCF8ndBX2dybsCKSHC. Código en `src/edge/` (`Cabi
 - **Situación:** a pie, en tierra, en vuelo, combate, torreta, tripulante, minería y chatarreo. Automática con
   telemetría: el puesto manda sobre la nave (bloque `turret` presente o artillero → torreta; tripulante →
   tripulante), luego combate (luces HIT o MISL en alerta, y 30 s más), luego aterrizada o en vuelo. Sin telemetría,
-  el Game.log solo distingue nave o a pie. Se puede anclar a mano. **Solo cambia lo que se ve: nunca pulsa nada.**
+  el Game.log solo distingue nave o a pie. Desde la 5.0, el modo del puesto (minería 7, salvamento 11) manda antes
+  que la deducción por la nave y las luces. Se puede anclar a mano. **Solo cambia lo que se ve: nunca pulsa nada.**
+- **Salto cuántico:** fase en grande (`cab-qt`): motor apagado, «Pasa a NAV para saltar», listo, cargando %,
+  calibrando %, «Listo para saltar» y, viajando, la cuenta atrás (56 px) con la distancia. El final del viaje sale
+  del cambio de estado: la ETA del juego es la del salto previsto y no avisa si se corta antes.
+- **Estado de la nave** (antes «Combustible»): escudos y casco encima de hidrógeno, cuántico y boost.
+- **Dónde estás:** con telemetría, el sitio más concreto, el sistema, la ley (armisticio, sin ley o la jurisdicción)
+  y el CrimeStat si lo hay; sin ella, el Game.log como antes.
 - **Módulos** (S 280, M 420, L 560 px de ancho, en fila con scroll horizontal): mezclan datos de la telemetría con
   botones de Mandos (`Pad`: nombre oficial, «mientras pulses», tapa 1,5 s en los delicados). El estado bajo un botón
   sale de la telemetría (energía, tren, VTOL, contramedidas), nunca de un interruptor inventado. Cada situación

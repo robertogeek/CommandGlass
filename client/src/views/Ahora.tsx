@@ -8,9 +8,16 @@ import { BODY_PART, MEDBED, SEVERITY } from '../terms.ts';
 import { duration, hhmm, n } from '../format.ts';
 import { getJson, mergeEvents, useLive } from '../live.tsx';
 import type { GameEvent, LiveState } from '../types.ts';
+import { useTelemetry } from '../mandos/state.ts';
+import { MASTER, type Snapshot as Tele } from './Telemetria.tsx';
+
+/** Telemetría en directo, si llega (si no, todo sale del Game.log como siempre). */
+const liveTele = (tele: Tele | null) => (tele && (tele.link === 'live' || tele.link === 'stale') ? tele : null);
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function Ahora() {
   const { snapshot, liveEvents } = useLive();
+  const teleRaw = useTelemetry();
   const state = snapshot?.state ?? null;
   const sessionId = snapshot?.status.sessionId ?? null;
   const [recent, setRecent] = useState<GameEvent[]>([]);
@@ -48,6 +55,7 @@ export function Ahora() {
     );
   }
 
+  const tele = liveTele(teleRaw);
   return (
     <div className="stack">
       {claims.list.length > 0 && (
@@ -58,13 +66,13 @@ export function Ahora() {
         </section>
       )}
       <div className="grid g3">
-        <LocationCard s={state} />
-        <ZoneCard s={state} />
-        <ShipCard s={state} />
+        <LocationCard s={state} tele={tele} />
+        <ZoneCard s={state} tele={tele} />
+        <ShipCard s={state} tele={tele} />
       </div>
 
       <div className="grid g3">
-        <MissionsCard s={state} />
+        <MissionsCard s={state} tele={tele} />
         <HealthCard s={state} />
         <SessionCard s={state} />
       </div>
@@ -80,13 +88,25 @@ export function Ahora() {
   );
 }
 
-function LocationCard({ s }: { s: LiveState }) {
+function LocationCard({ s, tele }: { s: LiveState; tele: Tele | null }) {
   const { t } = useLang();
   const loc = s.location;
+  const place = tele?.actor?.place ?? [];
+  const qt = tele?.vehicle?.qt;
   return (
     <div className="panel">
       <div className="label"><MapPin size={14} aria-hidden /> {t('Ubicación', 'Location')}</div>
-      {s.arena ? (
+      {!s.arena && qt?.state === 4 ? (
+        <>
+          <div className="big">{qt.destination ? t(`Hacia ${qt.destination.name}`, `To ${qt.destination.name}`) : t('Salto cuántico', 'Quantum jump')}</div>
+          <div className="sub">{qt.etaSeconds != null ? t(`Llegada en ${mmss(Math.ceil(qt.etaSeconds))}`, `Arriving in ${mmss(Math.ceil(qt.etaSeconds))}`) : t('Viajando', 'Traveling')}</div>
+        </>
+      ) : !s.arena && place.length > 0 ? (
+        <>
+          <div className="big">{place.at(-1)!.name}</div>
+          <div className="sub">{place.slice(0, -1).reverse().map((p) => p.name).join(' · ') || t('En el espacio', 'In space')}</div>
+        </>
+      ) : s.arena ? (
         <>
           <div className="big">Arena Commander</div>
           <div className="sub">{s.arena.name} · {t('desde las', 'since')} {hhmm(s.arena.since)}</div>
@@ -108,18 +128,23 @@ function LocationCard({ s }: { s: LiveState }) {
   );
 }
 
-function ZoneCard({ s }: { s: LiveState }) {
+function ZoneCard({ s, tele }: { s: LiveState; tele: Tele | null }) {
   const { t } = useLang();
-  const j = s.jurisdiction;
+  const a = tele?.actor;
+  // Con telemetría manda ella: el juego la da al momento (el Game.log solo al cruzar una frontera).
+  const j = a ? (a.jurisdiction ? { name: a.jurisdiction.name, lawless: a.jurisdiction.id === 'UnclaimedSpace' } : { name: '', lawless: true }) : s.jurisdiction;
   const lawless = !!j?.lawless;
+  const armistice = a ? a.armistice : s.armistice;
+  const crime = a?.crimeStat ?? 0;
   return (
-    <div className={`panel ${lawless ? 'warn' : s.armistice ? 'safe' : ''}`}>
+    <div className={`panel ${crime > 0 ? 'warn' : lawless ? 'warn' : armistice ? 'safe' : ''}`}>
       <div className="label">
         {lawless ? <ShieldAlert size={14} aria-hidden /> : <ShieldCheck size={14} aria-hidden />} {t('Jurisdicción', 'Jurisdiction')}
       </div>
       <div className="big">{j ? (lawless ? t('Sin ley', 'Lawless') : j.name) : '—'}</div>
       <div className="sub" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-        {s.armistice && <span className="badge green">{t('Armisticio', 'Armistice Zone')}</span>}
+        {crime > 0 && <span className="badge red">CrimeStat {crime}</span>}
+        {armistice && <span className="badge green">{t('Armisticio', 'Armistice Zone')}</span>}
         {s.monitored === true && <span className="badge">{t('Espacio vigilado', 'Monitored Space')}</span>}
         {s.monitored === false && <span className="badge amber">{t('Sin vigilancia', 'Unmonitored Space')}</span>}
         {lawless && <span className="badge amber">{t('Precaución', 'Caution')}</span>}
@@ -128,13 +153,25 @@ function ZoneCard({ s }: { s: LiveState }) {
   );
 }
 
-function ShipCard({ s }: { s: LiveState }) {
+function ShipCard({ s, tele }: { s: LiveState; tele: Tele | null }) {
   const { t } = useLang();
   const ship = s.ship;
+  const v = tele?.vehicle;
   return (
     <div className="panel">
       <div className="label"><Rocket size={14} aria-hidden /> {t('Nave', 'Ship')}</div>
-      {ship ? (
+      {v ? (
+        <>
+          <div className="big">{tele?.vehicleName ?? v.name}</div>
+          <div className="sub">
+            {[
+              v.masterMode ? MASTER[v.masterMode.mode] : null,
+              v.shields ? t(`Escudos ${Math.round(v.shields.level * 100)} %`, `Shields ${Math.round(v.shields.level * 100)}%`) : null,
+              v.hull != null ? t(`Casco ${Math.round(v.hull * 100)} %`, `Hull ${Math.round(v.hull * 100)}%`) : null,
+            ].filter(Boolean).join(' · ') || v.manufacturer}
+          </div>
+        </>
+      ) : ship ? (
         <>
           <div className="big">{ship.name}</div>
           <div className="sub">
@@ -151,11 +188,23 @@ function ShipCard({ s }: { s: LiveState }) {
   );
 }
 
-function MissionsCard({ s }: { s: LiveState }) {
+function MissionsCard({ s, tele }: { s: LiveState; tele: Tele | null }) {
   const { t } = useLang();
+  const c = tele?.contract?.details;
+  const left = c?.endsAt ? Math.max(0, (c.endsAt - Date.now()) / 1000) : null;
   return (
     <div className="panel">
       <div className="label"><FileText size={14} aria-hidden /> {t('Contratos activos', 'Active contracts')} · {s.missions.length}</div>
+      {c && (
+        <div className="mission tracked">
+          <div className="t">{c.title} <span className="badge">{t('Siguiendo', 'Tracking')}</span></div>
+          {c.objective && <div className="o"><Target size={14} aria-hidden /> {c.objective}</div>}
+          <div className="sub">
+            {c.total > 0 ? t(`${c.done} de ${c.total} objetivos`, `${c.done} of ${c.total} objectives`) : ''}
+            {left != null ? `${c.total > 0 ? ' · ' : ''}${t('quedan', 'left')} ${left >= 3600 ? `${Math.floor(left / 3600)} h ${Math.floor((left % 3600) / 60)} min` : mmss(left)}` : ''}
+          </div>
+        </div>
+      )}
       {s.missions.length === 0 && (
         <div className="empty">{t('Ningún contrato activo. Acepta uno en el mobiGlas del juego.', 'No active contracts. Accept one from your in-game mobiGlas.')}</div>
       )}

@@ -1,5 +1,9 @@
 # Telemetría local gRPC de Star Citizen (`GRPC_CLIENT_SERVER_ENABLED`)
 
+> **Histórico (4.10 y PTU 5.0 de noviembre).** Desde el 18 de diciembre de 2026 la telemetría es oficial: CIG publicó la
+> documentación, los `.proto` y el SDK con la 5.0. Lo vigente está en [informe-telemetria-5.0.md](informe-telemetria-5.0.md)
+> y en `server/src/game/telemetry.ts`. Lo de abajo (variable de entorno, sin clave, esquema reconstruido) ya no aplica.
+
 Informe de investigación, 20–22 de noviembre de 2026. **No se ha implementado nada** y no se ha
 tocado ningún fichero del juego ni user.cfg. Las pruebas reales las lanzó el usuario, con las
 variables puestas solo para esa sesión del launcher; la sonda solo leyó datos.

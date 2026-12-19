@@ -15,10 +15,24 @@ y sale en la lista de colaboradores del README.
 
 ## 0.1.15-beta (en desarrollo)
 
+- **Telemetría oficial de la 5.0.** CommandGlass se conecta a la telemetría que CIG ha publicado con la 5.0. Se enciende en el juego: Opciones › Comms, FOIP, VR & Head Tracking › «Game Telemetry» y «Game Telemetry Actions» en Yes. La clave la lee sola de tu perfil del juego; si no la encuentra, se pega en la ventana del PC.
+- **Los botones de Mandos y de la cabina funcionan sin teclas.** Si el juego acepta la acción (luces, tren, IFCS, energía, modos del puesto, minería, salvamento, emotes…), el botón se la pide por su nombre: da igual que no tengas tecla asignada o que la tengas en el ratón, y el juego no tiene que estar delante. Lo demás sigue yendo con tu tecla.
+- **Más datos en directo:** salto cuántico (carga, calibración, destino y tiempo de llegada), escudos, casco, modo maestro, lugar exacto, jurisdicción, armisticio, CrimeStat y el contrato que sigues con su objetivo. Salen en Ahora, en la cabina y en la pestaña Telemetría, y la cabina pasa sola a Minería o Salvamento con el modo del puesto.
+- **Avisos nuevos:** casco crítico, escudos a cero en SCM y poco hidrógeno.
+- **Soltar la carga volátil y pedir rescate piden mantener pulsado 1,5 s** también al buscarlos en la chuleta.
+- La activación de la 4.10 (la variable `GRPC_CLIENT_SERVER_ENABLED` y «Abrir Star Citizen con telemetría») ya no hace falta: la ventana del PC ofrece quitar la variable.
+- El README explica qué datos usa CommandGlass y adónde van, y que es un proyecto no oficial.
 - **Minería y el menú caben mejor en tablets Android** como la Galaxy Tab A8: el resultado del escáner sale al lado del teclado y las once secciones se ven sin deslizar, con el zoom de pantalla que trae de fábrica.
 
 **English**
 
+- **Official 5.0 telemetry.** CommandGlass connects to the telemetry CIG released with 5.0. Turn it on in the game: Options › Comms, FOIP, VR & Head Tracking › set "Game Telemetry" and "Game Telemetry Actions" to Yes. It reads the passphrase from your game profile by itself; if it can't find it, paste it in the PC window.
+- **Controls and cockpit buttons work without keys.** If the game accepts the action (lights, landing gear, IFCS, power, seat modes, mining, salvage, emotes…), the button asks for it by name: it doesn't matter if it has no key bound or it's on your mouse, and the game doesn't need to be in front. Everything else still uses your key.
+- **More live data:** quantum travel (spool, calibration, destination and arrival time), shields, hull, master mode, exact place, jurisdiction, armistice, CrimeStat and the contract you track with its objective. They show in Now, in the cockpit and in the Telemetry tab, and the cockpit switches to Mining or Salvage by itself with your seat mode.
+- **New alerts:** hull critical, shields at zero in SCM and low hydrogen.
+- **Jettisoning volatile cargo and calling for rescue need a 1.5 s hold** when you find them in the cheat sheet too.
+- The 4.10 activation (the `GRPC_CLIENT_SERVER_ENABLED` variable and "Open Star Citizen with telemetry") is no longer needed: the PC window offers to remove the variable.
+- The README explains what data CommandGlass uses and where it goes, and that it's an unofficial project.
 - **Mining and the menu fit better on Android tablets** such as the Galaxy Tab A8: the scanner result shows next to the keypad and all eleven sections are visible without scrolling, at the tablet's default screen zoom.
 
 ## 0.1.14-beta — 2026-12-12

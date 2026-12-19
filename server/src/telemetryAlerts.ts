@@ -29,6 +29,10 @@ const DANGERS: Danger[] = [
   { kind: 'hit', level: 'danger', rearmMs: 45_000, on: (f) => red(f, LIGHT.hit), text: () => [tx('Te están dando', "You're taking hits"), tx('Tu nave está recibiendo impactos.', 'Your ship is being hit.')] },
   { kind: 'shields', level: 'danger', rearmMs: 30_000, on: (f) => red(f, LIGHT.shld), text: () => [tx('Escudos en alerta', 'Shields critical'), tx('La nave los marca en rojo.', 'Your ship shows them in red.')] },
   { kind: 'engines', level: 'danger', rearmMs: 30_000, on: (f) => red(f, LIGHT.thr), text: () => [tx('Propulsores en alerta', 'Thrusters critical'), tx('La nave los marca en rojo.', 'Your ship shows them in red.')] },
+  { kind: 'hull', level: 'danger', rearmMs: 60_000, on: (f) => f.vehicle?.hull != null && f.vehicle.hull > 0 && f.vehicle.hull < 0.25, text: () => [tx('Casco crítico', 'Hull critical'), tx('A tu nave le queda menos del 25 %.', 'Your ship has less than 25% left.')] },
+  // En NAV los escudos bajan solos: solo cuentan en SCM.
+  { kind: 'shields-down', level: 'danger', rearmMs: 45_000, on: (f) => !!f.vehicle?.shields && f.vehicle.masterMode?.mode === 2 && f.vehicle.masterMode.spooled && f.vehicle.shields.level <= 0.01 && !f.vehicle.landed, text: () => [tx('Sin escudos', 'Shields down'), tx('Tus escudos están a cero.', 'Your shields are at zero.')] },
+  { kind: 'fuel', level: 'warn', rearmMs: 120_000, on: (f) => !!f.vehicle && !f.vehicle.landed && f.vehicle.hydrogen > 0 && f.vehicle.hydrogen < 0.1, text: () => [tx('Poco hidrógeno', 'Low hydrogen'), tx('Te queda menos del 10 %.', 'Less than 10% left.')] },
   { kind: 'oxygen', level: 'danger', rearmMs: 60_000, on: (f) => below(f.actor?.oxygen, 25), text: () => [tx('Poco oxígeno', 'Low oxygen'), tx('Te queda menos del 25 %.', 'Less than 25% left.')] },
   { kind: 'health', level: 'danger', rearmMs: 60_000, on: (f) => !!f.actor && f.actor.health.current > 0 && below(f.actor.health, 30), text: () => [tx('Salud baja', 'Low health'), tx('Te queda menos del 30 %.', 'Less than 30% left.')] },
 ];

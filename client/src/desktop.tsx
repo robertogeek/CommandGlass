@@ -42,6 +42,8 @@ interface DesktopInfo {
   uexConfigured: boolean;
   /** ¿El juego abierto envía telemetría? null = no hay juego abierto o aún no se sabe. */
   telemetry?: boolean | null;
+  /** Estado de la conexión con la telemetría (desde la 0.1.15). */
+  telemetryStatus?: TelemetryStatus;
 }
 
 interface Bridge {
@@ -52,10 +54,7 @@ interface Bridge {
   openDataDir(): Promise<void>;
   getChannels(): Promise<{ current: string; available: string[] } | null>;
   setChannel(ch: string): Promise<boolean>;
-  /** false en la versión de la Microsoft Store (y en versiones antiguas de la app, que no lo tienen). */
-  canLaunchTelemetry?(): Promise<boolean>;
-  launchTelemetry?(closeFirst: boolean): Promise<LaunchResult>;
-  /** Telemetría siempre encendida (desde la 0.1.13). canSet = false en la versión de la Microsoft Store. */
+  /** Variable de la 4.10 (desde la 0.1.13): solo se lee y se quita. canSet = false en la versión de la Microsoft Store. */
   getTelemetryAlways?(): Promise<TelemetryAlways | null>;
   setTelemetryAlways?(on: boolean): Promise<(TelemetryAlways & { launcherRunning: boolean }) | null>;
   /** Estado de la actualización; null si no aplica (Store o desarrollo). No existe en versiones antiguas de la app. */
@@ -84,10 +83,6 @@ type UpdateState =
 
 interface TelemetryAlways { on: boolean; canSet: boolean }
 
-type LaunchResult =
-  | { ok: true; closed: boolean }
-  | { ok: false; reason: 'not-found' | 'game-running' | 'launcher-running' | 'needs-admin' | 'cannot-close' | 'failed'; detail?: string };
-
 declare global {
   interface Window {
     commandglass?: Bridge;
@@ -104,6 +99,8 @@ const UEX_TOKEN_URL = 'https://uexcorp.space/api/apps';
  * robertogeek.com/CommandGlass/discord redirige a la invitación que da el rol de CommandGlass.
  */
 const DISCORD_URL = 'https://robertogeek.com/CommandGlass/discord';
+/** Qué datos usa CommandGlass y adónde van (lo pide la licencia de la telemetría de CIG). */
+const PRIVACY_URL = 'https://github.com/robertogeek/CommandGlass#privacidad-y-datos--privacy';
 
 interface ScreenInfo {
   id: number;
@@ -566,7 +563,7 @@ function Desktop() {
           {dirMsg && <div className="sub" role="status">{dirMsg}</div>}
         </section>
 
-        {info?.gameDirFound && <TelemetryLaunch game={info.telemetry ?? null} />}
+        {info?.gameDirFound && <TelemetryPanel status={info.telemetryStatus ?? null} game={info.telemetry ?? null} />}
 
         <div className="desk-side">
           {bridge && (
@@ -597,8 +594,8 @@ function Desktop() {
             <div className="label"><MessagesSquare size={16} aria-hidden /> {t('Cuéntanos qué te parece', 'Tell us what you think')}</div>
             <div className="sub">
               {t(
-                'Ideas, fallos y dudas, en el Discord de la comunidad: con este enlace ves el chat y el foro de CommandGlass. Y si te ayuda en tus partidas, puedes invitar a robertogeek a un café.',
-                'Ideas, bugs and questions go on the community Discord: this link gives you the CommandGlass chat and forum. And if it helps your sessions, you can buy robertogeek a coffee.',
+                'Ideas, fallos y dudas, en el Discord de la comunidad: con este enlace ves el chat y el foro de CommandGlass. Y si te ayuda en tus partidas, puedes invitar a robertogeek a un café: es voluntario, no da ninguna ventaja, y RSI ni lo recibe ni lo respalda.',
+                "Ideas, bugs and questions go on the community Discord: this link gives you the CommandGlass chat and forum. And if it helps your sessions, you can buy robertogeek a coffee: it's voluntary, gives no perks, and RSI neither receives nor endorses it.",
               )}
             </div>
             <div className="desk-coffee-actions">
@@ -636,39 +633,21 @@ function Switch({ on, label, onClick, disabled }: { on: boolean; label: string; 
   );
 }
 
-/**
- * La luz de la telemetría: verde, al abrir el juego como siempre la habrá; roja, no la habrá; ámbar, está activada pero
- * el juego que tienes abierto arrancó sin ella. Siempre con su texto: el color solo no basta.
- */
-function TelemetryLight({ on, game }: { on: boolean; game: boolean | null }) {
-  const { t } = useLang();
-  const [tone, title, text] =
-    on && game === false
-      ? ['warn', t('Activada, pero este juego se abrió sin ella', 'On, but this game was opened without it'),
-          t('Sal del juego, cierra el RSI Launcher desde su icono junto al reloj y vuelve a abrirlo.', 'Quit the game, close the RSI Launcher from its icon next to the clock and open it again.')]
-      : game === true
-        ? ['ok live', on ? t('Activada y funcionando', 'On and working') : t('Funcionando, solo esta vez', 'Working, just this once'),
-            on ? t('El juego está enviando los datos.', 'The game is sending the data.') : t('La próxima vez que abras el juego normal no la habrá.', "Next time you open the game normally, there won't be any.")]
-        : on
-          ? ['ok', t('Activada', 'On'), t('Abre el juego como siempre: habrá telemetría.', "Open the game as usual: you'll have telemetry.")]
-          : ['bad', t('Desactivada', 'Off'), t('Si abres el juego como siempre, no habrá telemetría.', "If you open the game as usual, there won't be any telemetry.")];
-  return (
-    <div className={`desk-light ${tone}`} role="status">
-      <i aria-hidden />
-      <div>
-        <strong>{title}</strong>
-        <span>{text}</span>
-      </div>
-    </div>
-  );
+/** Lo que el servidor sabe de la telemetría (nunca trae la clave). */
+interface TelemetryStatus {
+  link: 'off' | 'waiting' | 'live' | 'stale' | 'auth' | 'nopass';
+  authReason: 'missing' | 'rejected' | null;
+  passSource: 'manual' | 'game' | null;
+  manual: boolean;
+  actions: { connected: boolean; actionsOff: boolean; count: number | null };
+  debug: boolean;
 }
 
-const TELEMETRY_ON = 'setx GRPC_CLIENT_SERVER_ENABLED true';
-/** Avisa a Windows del cambio (`reg delete` no lo hace, y el launcher seguiría con ella hasta cerrar sesión). */
+/** Desde la 5.0 ya no hace falta: cómo quitarla en la versión de la Store, donde no se puede desde la app. */
 const TELEMETRY_OFF = "[Environment]::SetEnvironmentVariable('GRPC_CLIENT_SERVER_ENABLED', [NullString]::Value, 'User')";
 
 /** Copia un comando para pegarlo en PowerShell. */
-function CopyCommand({ command, label, main }: { command: string; label: string; main?: boolean }) {
+function CopyCommand({ command, label }: { command: string; label: string }) {
   const { t } = useLang();
   const [state, setState] = useState<'copied' | 'failed' | null>(null);
   const copy = async () => {
@@ -681,222 +660,140 @@ function CopyCommand({ command, label, main }: { command: string; label: string;
     window.setTimeout(() => setState(null), 2500);
   };
   return (
-    <button type="button" className={`chip ${main ? 'on desk-big' : ''}`} onClick={() => void copy()}>
+    <button type="button" className="chip" onClick={() => void copy()}>
       <Copy size={15} aria-hidden />
       <span aria-live="polite">{state === 'copied' ? t('Comando copiado', 'Command copied') : state === 'failed' ? t('No se ha podido copiar', "Couldn't copy") : label}</span>
     </button>
   );
 }
 
-/** Versión de la Microsoft Store: Windows no la deja guardar la variable para los demás programas, así que va a mano. */
-function TelemetryByHand() {
+/**
+ * Telemetría oficial de la 5.0: se enciende en las opciones del juego y la clave se lee sola del perfil. Aquí: la luz de
+ * estado (siempre con su texto), los pasos si falta algo y, solo si hace falta, el campo para pegar la clave.
+ */
+function TelemetryPanel({ status, game }: { status: TelemetryStatus | null; game: boolean | null }) {
   const { t } = useLang();
-  return (
-    <div className="desk-hand">
-      <div className="desk-sublabel">{t('Actívala: solo hay que hacerlo una vez', 'Turn it on: you only do this once')}</div>
-      <ol className="desk-howto">
-        <li>
-          <span className="desk-num" aria-hidden>1</span>
-          <span>{t('Copia el comando con el botón de abajo.', 'Copy the command with the button below.')}</span>
-        </li>
-        <li>
-          <span className="desk-num" aria-hidden>2</span>
-          <span>{t('Abre PowerShell desde el menú Inicio, pégalo y pulsa Intro. La luz se pondrá verde.', 'Open PowerShell from the Start menu, paste it and press Enter. The light will turn green.')}</span>
-        </li>
-        <li>
-          <span className="desk-num" aria-hidden>3</span>
-          <span>{t('Cierra el RSI Launcher, también desde su icono junto al reloj, y ábrelo otra vez.', 'Close the RSI Launcher, including from its icon next to the clock, and open it again.')}</span>
-        </li>
-      </ol>
-      <div className="desk-command">
-        <code>{TELEMETRY_ON}</code>
-        <CopyCommand main command={TELEMETRY_ON} label={t('Copiar comando', 'Copy command')} />
-      </div>
-    </div>
-  );
-}
-
-/** Abrir el RSI Launcher con la telemetría encendida, para la pestaña Telemetría del tablet. */
-function TelemetryLaunch({ game }: { game: boolean | null }) {
-  const { t } = useLang();
-  // null = aún no se sabe; false = versión de la Store (o una app antigua): se explica cómo hacerlo a mano.
-  const [can, setCan] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<LaunchResult | null>(null);
-  const [always, setAlways] = useState<TelemetryAlways | null>(null);
+  const link = status?.link ?? 'off';
+  const live = link === 'live' || link === 'stale' || link === 'waiting';
+  const [pass, setPass] = useState('');
   const [saving, setSaving] = useState(false);
-  // Se vuelve a mirar al traer la ventana al frente: otras apps (GameGlass) también la encienden.
+  const [msg, setMsg] = useState<string | null>(null);
+  const [envVar, setEnvVar] = useState<TelemetryAlways | null>(null);
   useEffect(() => {
-    if (!bridge?.getTelemetryAlways) return;
-    const read = () => void bridge?.getTelemetryAlways?.().then(setAlways).catch(() => {});
-    read();
-    window.addEventListener('focus', read);
-    return () => window.removeEventListener('focus', read);
+    void bridge?.getTelemetryAlways?.().then(setEnvVar).catch(() => {});
   }, []);
-  // En la versión de la Store se activa desde PowerShell, con esta ventana a la vista: la luz tiene que enterarse sola.
-  const byHand = always?.canSet === false;
-  const waitingForHand = byHand && !always.on;
-  useEffect(() => {
-    if (!waitingForHand) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void bridge?.getTelemetryAlways?.().then(setAlways).catch(() => {});
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [waitingForHand]);
-  const toggleAlways = async () => {
-    if (!bridge?.setTelemetryAlways || !always) return;
+
+  const savePass = async (value: string | null) => {
     setSaving(true);
-    setResult(null);
+    setMsg(null);
     try {
-      const r = await bridge.setTelemetryAlways(!always.on);
-      if (r) setAlways(r);
-      // Un launcher abierto de antes no se entera del cambio: se ofrece cerrarlo y reabrirlo.
-      if (r?.on && r.launcherRunning) setResult({ ok: false, reason: 'launcher-running' });
+      const r = await fetch('/api/telemetry/passphrase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passphrase: value }) });
+      const j = (await r.json()) as { ok?: boolean; error?: string };
+      if (j.ok) {
+        setPass('');
+        setMsg(value ? t('Guardada. Conectando…', 'Saved. Connecting…') : t('Vuelvo a usar la clave de tu perfil del juego.', "Using your game profile's passphrase again."));
+      } else setMsg(j.error ?? t('No se ha podido guardar.', "Couldn't save it."));
     } catch {
-      /* se queda como estaba */
+      setMsg(t('No se ha podido guardar.', "Couldn't save it."));
     }
     setSaving(false);
   };
-  useEffect(() => {
-    if (!bridge?.canLaunchTelemetry) return setCan(false);
-    bridge.canLaunchTelemetry().then(setCan).catch(() => setCan(false));
-  }, []);
-
-  const launch = async (closeFirst: boolean) => {
-    if (!bridge?.launchTelemetry) return;
-    setBusy(true);
-    setResult(null);
-    try {
-      setResult(await bridge.launchTelemetry(closeFirst));
-    } catch {
-      setResult({ ok: false, reason: 'failed' });
-    }
-    setBusy(false);
+  const removeEnvVar = async () => {
+    const r = await bridge?.setTelemetryAlways?.(false).catch(() => null);
+    if (r) setEnvVar(r);
   };
 
-  const message = (r: LaunchResult): string => {
-    if (r.ok) return t('Launcher abierto con la telemetría. Entra al universo y mira la pestaña Telemetría del tablet.', 'Launcher opened with telemetry. Enter the universe and check the Telemetry tab on the tablet.');
-    switch (r.reason) {
-      case 'launcher-running':
-        return t(
-          'El RSI Launcher sigue abierto, aunque no veas su ventana: al cerrarla se queda en la bandeja del sistema, junto al reloj. Así la telemetría no se activa: hay que cerrarlo del todo y reabrirlo. Si está descargando una actualización, espera a que termine.',
-          "The RSI Launcher is still running, even if you can't see its window: closing it leaves it in the system tray, next to the clock. That way telemetry won't turn on: it has to be fully closed and reopened. If it's downloading an update, wait for it to finish.",
-        );
-      case 'cannot-close':
-        return t(
-          'Windows no deja a CommandGlass cerrar el RSI Launcher (suele pasar si se abre como administrador). Ciérralo tú desde su icono de la bandeja, junto al reloj (clic derecho → Salir), y vuelve a pulsar el botón.',
-          "Windows won't let CommandGlass close the RSI Launcher (it usually happens when it runs as administrator). Close it yourself from its tray icon next to the clock (right-click → Quit) and press the button again.",
-        );
-      case 'needs-admin':
-        return t(
-          'Tu RSI Launcher se abre como administrador, y así Windows no deja a CommandGlass pasarle la telemetría. Quita esa opción (clic derecho en el acceso directo del launcher → Propiedades → Compatibilidad → «Ejecutar este programa como administrador») o actívala a mano como explica la pestaña Telemetría del tablet, con PowerShell abierto como administrador.',
-          'Your RSI Launcher runs as administrator, so Windows won\'t let CommandGlass pass telemetry to it. Turn that off (right-click the launcher shortcut → Properties → Compatibility → "Run this program as an administrator") or turn telemetry on by hand as the Telemetry tab on the tablet explains, with PowerShell opened as administrator.',
-        );
-      case 'game-running':
-        return t('Star Citizen está abierto. Sal del juego y vuelve a pulsar: la telemetría se enciende al abrir el launcher.', 'Star Citizen is running. Quit the game and press again: telemetry turns on when the launcher opens.');
-      case 'not-found':
-        return t('No encuentro el RSI Launcher. Ábrelo a mano con el comando de la pestaña Telemetría.', "Can't find the RSI Launcher. Open it by hand with the command in the Telemetry tab.");
-      default:
-        return t(
-          `No se ha podido abrir el RSI Launcher${r.detail ? ` (${r.detail})` : ''}. Si sigue fallando, crea el informe de diagnóstico: guarda lo que ha pasado.`,
-          `Couldn't open the RSI Launcher${r.detail ? ` (${r.detail})` : ''}. If it keeps failing, create the diagnostic report: it records what happened.`,
-        );
-    }
-  };
+  const [tone, title, text] =
+    live
+      ? status?.actions.actionsOff
+        ? ['warn live', t('Recibiendo, sin acciones', 'Receiving, no actions'), t('Los datos llegan, pero los botones necesitan «Game Telemetry Actions» en Yes.', 'Data is arriving, but buttons need "Game Telemetry Actions" set to Yes.')]
+        : ['ok live', t('Recibiendo', 'Receiving'), t('El juego envía los datos y acepta los botones del tablet.', 'The game is sending data and accepts the tablet buttons.')]
+      : link === 'auth' && status?.authReason === 'rejected'
+        ? ['bad', t('Clave rechazada', 'Passphrase rejected'), status.passSource === 'manual' ? t('Pega abajo la clave nueva.', 'Paste the new passphrase below.') : t('Si la regeneraste en el juego, la leo sola en unos segundos.', 'If you regenerated it in the game, I read it by myself in a few seconds.')]
+        : link === 'auth'
+          ? ['warn', t('Falta la clave', 'Passphrase needed'), t('Enciende «Game Telemetry» en el juego: crea la clave y la leo sola.', 'Turn on "Game Telemetry" in the game: it creates the passphrase and I read it by myself.')]
+          : link === 'nopass'
+            ? ['warn', t('El juego aún no tiene clave', "The game doesn't have a passphrase yet"), t('Espera unos segundos tras encender «Game Telemetry».', 'Wait a few seconds after turning on "Game Telemetry".')]
+            : game === false
+              ? ['bad', t('Apagada en el juego', 'Off in the game'), t('El juego está abierto sin telemetría: actívala en sus opciones.', 'The game is running without telemetry: turn it on in its options.')]
+              : ['idle', t('Sin juego abierto', 'No game running'), t('Se conecta sola cuando abres Star Citizen con la telemetría activada.', 'It connects by itself when you open Star Citizen with telemetry on.')];
 
-  const mustClose = result && !result.ok && result.reason === 'launcher-running';
   return (
-    <section className={`panel desk-tele ${result ? 'has-result' : ''} ${can === false && !always?.on ? 'has-hand' : ''}`} aria-label={t('Telemetría', 'Telemetry')}>
+    <section className="panel desk-tele" aria-label={t('Telemetría', 'Telemetry')}>
       <div className="label">
-        <Activity size={16} aria-hidden /> {t('Telemetría', 'Telemetry')} <span className="desk-badge">{t('Experimental', 'Experimental')}</span>
+        <Activity size={16} aria-hidden /> {t('Telemetría', 'Telemetry')} <span className="desk-badge">{t('Oficial · 5.0', 'Official · 5.0')}</span>
       </div>
-      {always && <TelemetryLight on={always.on} game={game} />}
+      <div className={`desk-light ${tone}`} role="status">
+        <i aria-hidden />
+        <div>
+          <strong>{title}</strong>
+          <span>{text}</span>
+        </div>
+      </div>
+      {/* Con los pasos o la clave a la vista no cabe: la explicación sale cuando ya funciona. */}
+      {live && !status?.actions.actionsOff && (
       <p className="sub">
         {t(
-          'Star Citizen puede enviar al tablet lo que pasa en directo, unas 18 veces por segundo.',
-          "Star Citizen can send the tablet what's happening live, about 18 times a second.",
+          'Con ella, el tablet y la Xeneon ven tu nave y tu personaje en directo, y sus botones pulsan acciones del juego sin necesitar teclas.',
+          'With it, the tablet and the Xeneon see your ship and character live, and their buttons press game actions without needing keys.',
         )}
       </p>
-      <div className="desk-tele-what">
-        <div>
-          <div className="desk-sublabel">{t('Tu personaje', 'Your character')}</div>
-          <span>{t('Salud, oxígeno, hambre, sed, pulso, entorno y saldo', 'Health, oxygen, hunger, thirst, heart rate, environment and balance')}</span>
-        </div>
-        <div>
-          <div className="desk-sublabel">{t('Tu nave', 'Your ship')}</div>
-          <span>{t('Luces de aviso, velocidad, rumbo, hidrógeno, boost, energía, armas y contramedidas', 'Warning lights, speed, heading, hydrogen, boost, power, weapons and countermeasures')}</span>
-        </div>
-      </div>
-      {always?.on && (
+      )}
+      {(!live || status?.actions.actionsOff) && (
         <ol className="desk-howto">
           <li>
             <span className="desk-num" aria-hidden>1</span>
-            <span>
-              {byHand
-                ? t('Cierra el RSI Launcher del todo y ábrelo.', 'Fully close the RSI Launcher and open it.')
-                : t('Abre el RSI Launcher como siempre.', 'Open the RSI Launcher as usual.')}
-            </span>
+            <span>{t('En el juego: Opciones › Comms, FOIP, VR & Head Tracking, al final.', 'In the game: Options › Comms, FOIP, VR & Head Tracking, at the end.')}</span>
           </li>
           <li>
             <span className="desk-num" aria-hidden>2</span>
-            <span>{t('Entra al universo como siempre.', 'Enter the universe as usual.')}</span>
+            <span>{t('«Game Telemetry»: Yes. La clave la leo sola.', '"Game Telemetry": Yes. I read the passphrase by myself.')}</span>
           </li>
           <li>
             <span className="desk-num" aria-hidden>3</span>
-            <span>{t('En el tablet, abre la pestaña Telemetría.', 'On the tablet, open the Telemetry tab.')}</span>
+            <span>{t('«Game Telemetry Actions»: Yes, para los botones.', '"Game Telemetry Actions": Yes, for the buttons.')}</span>
           </li>
         </ol>
       )}
-      <div className="desk-tele-go">
-        {always?.canSet && (
-          <div className="kv desk-always">
-            <span>
-              {t('Activarla siempre', 'Always turn it on')}
-              <span className="faint desk-small">
-                {t('Guarda una variable en tu usuario de Windows. No toca el juego.', "Saves a variable in your Windows user. It doesn't touch the game.")}
-              </span>
-            </span>
-            <Switch on={always.on} label={t('Activar siempre la telemetría', 'Always turn telemetry on')} onClick={() => void toggleAlways()} disabled={saving || busy} />
-          </div>
-        )}
-        {can === false ? (
-          always?.on ? (
-            <div className="desk-command off">
-              <span className="faint">{t('Para quitarla, pega este comando en PowerShell.', 'To turn it off, paste this command in PowerShell.')}</span>
-              <CopyCommand command={TELEMETRY_OFF} label={t('Copiar comando', 'Copy command')} />
-            </div>
-          ) : (
-            <TelemetryByHand />
-          )
-        ) : always?.on && !result ? null : (
-          <>
-            {result && (
-              <div className={`sub ${result.ok ? 'desk-ok' : 'desk-warn'}`} role="status">
-                {message(result)}
-              </div>
+      {(link === 'auth' || status?.manual) && (
+        <form
+          className="desk-pass"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pass.trim()) void savePass(pass);
+          }}
+        >
+          <label className="desk-sublabel" htmlFor="tele-pass">
+            {t('Clave a mano (Game Telemetry Passphrase)', 'Passphrase by hand (Game Telemetry Passphrase)')}
+          </label>
+          <div className="desk-pass-row">
+            <input id="tele-pass" type="password" autoComplete="off" spellCheck={false} maxLength={128} value={pass} onChange={(e) => setPass(e.target.value)} placeholder={status?.manual ? t('Guardada · pega otra para cambiarla', 'Saved · paste another to change it') : ''} />
+            <button type="submit" className="chip on" disabled={saving || !pass.trim()}>
+              <KeyRound size={15} aria-hidden /> {t('Guardar', 'Save')}
+            </button>
+            {status?.manual && (
+              <button type="button" className="chip" disabled={saving} onClick={() => void savePass(null)}>
+                {t('Usar la del juego', "Use the game's")}
+              </button>
             )}
-            <div className="desk-actions">
-              {always?.on && !mustClose ? null : mustClose ? (
-                <>
-                  <button className="chip on desk-big" onClick={() => void launch(true)} disabled={busy}>
-                    <Power size={16} aria-hidden /> {busy ? t('Reabriendo…', 'Reopening…') : t('Cerrar el launcher y reabrirlo', 'Close and reopen the launcher')}
-                  </button>
-                  <button className="chip" onClick={() => setResult(null)} disabled={busy}>
-                    {t('Cancelar', 'Cancel')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button className="chip on desk-big" onClick={() => void launch(false)} disabled={busy || can === null}>
-                    <Activity size={16} aria-hidden /> {busy ? t('Abriendo…', 'Opening…') : t('Abrir Star Citizen con telemetría', 'Open Star Citizen with telemetry')}
-                  </button>
-                  <span className="faint">{t('Solo esta vez', 'Just this once')}</span>
-                </>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+          </div>
+          {msg && <span className="sub" role="status">{msg}</span>}
+        </form>
+      )}
+      {envVar?.on && (
+        <div className="desk-command off">
+          <span className="faint">
+            {t('La variable GRPC_CLIENT_SERVER_ENABLED de la 4.10 ya no hace falta.', 'The 4.10 GRPC_CLIENT_SERVER_ENABLED variable is no longer needed.')}
+          </span>
+          {envVar.canSet ? (
+            <button type="button" className="chip" onClick={() => void removeEnvVar()}>
+              {t('Quitarla', 'Remove it')}
+            </button>
+          ) : (
+            <CopyCommand command={TELEMETRY_OFF} label={t('Copiar comando para quitarla', 'Copy command to remove it')} />
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -965,13 +862,15 @@ function MadeByCommunity() {
  * (support.robertsspaceindustries.com/hc/en-us/articles/360006895793). Los textos van tal cual los da CIG.
  */
 function CommunityFooter({ children }: { children?: ReactNode }) {
+  const { t } = useLang();
   return (
     <footer className="desk-foot">
       <div className="desk-foot-text">
         {children && <p>{children}</p>}
         <p className="desk-legal">
           This is an unofficial Star Citizen fan project, not affiliated with the Cloud Imperium group of companies.
-          Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC.
+          Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC.{' '}
+          <a href={PRIVACY_URL} target="_blank" rel="noreferrer">{t('Privacidad y datos', 'Privacy and data')}</a>
         </p>
       </div>
     </footer>

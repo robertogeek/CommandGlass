@@ -61,5 +61,10 @@ export function dropSavedQr(path: string): void {
 
 /** Nada de claves ni tokens en el registro: la clave de emparejamiento va en los enlaces (?k=…). */
 export function redact(s: string): string {
-  return s.replace(/([?&]k=)[^&\s"']+/g, '$1***').replace(/(Bearer\s+)[\w.-]+/gi, '$1***');
+  return s
+    .replace(/([?&]k=)[^&\s"']+/g, '$1***')
+    .replace(/(Bearer\s+)[^\s"',]+/gi, '$1***')
+    // Clave de la telemetría del juego: en user.cfg (server.game.telemetry.passphrase = …) o en el perfil (attributes.xml).
+    .replace(/(telemetry\.passphrase\s*=?\s*)[^\r\n]*/gi, '$1***')
+    .replace(/(GameTelemetryPassphrase"\s+value=")[^"]*/gi, '$1***');
 }

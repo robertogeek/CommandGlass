@@ -162,9 +162,11 @@ function useAutoScene(tele: Tele | null, state: LiveState | null, ships: MiningR
     const misl = ANN.findIndex((a) => a.code === 'MISL');
     if (isAlert(v.annunciators[hit]) || isAlert(v.annunciators[misl])) lastCombat.current = Date.now();
     if (Date.now() - lastCombat.current < COMBAT_HOLD_MS) return { scene: 'combate', source: 'tele' };
-    // En una nave de minería o de chatarreo, su situación. El juego no dice si estás en modo minería (ni en
-    // escaneo): solo se nota NAV (escudos apagados y cuántico listo), y ahí vuelve a «En vuelo». Un vehículo de
-    // tierra (ROC) mina estando en el suelo.
+    // Desde la 5.0 el juego dice el modo del puesto: minería (7) y salvamento (11).
+    if (tele.actor.operatorMode === 7) return { scene: 'mineria', source: 'tele' };
+    if (tele.actor.operatorMode === 11) return { scene: 'chatarreo', source: 'tele' };
+    // Sin modo del puesto (versiones anteriores a la 5.0): en una nave de minería o de chatarreo, su situación salvo
+    // en NAV (escudos apagados y cuántico listo). Un vehículo de tierra (ROC) mina estando en el suelo.
     const work = workOf({ name: tele.vehicleName ?? v.name, className: v.className }, ships);
     const shld = ANN.findIndex((a) => a.code === 'SHLD');
     const qdrv = ANN.findIndex((a) => a.code === 'QDRV');
@@ -430,7 +432,7 @@ function ClockFocus({ focus, available, t }: { focus: Focus; available: boolean;
     const timer = setInterval(() => setNow(new Date()), 15_000);
     return () => clearInterval(timer);
   }, []);
-  const st = !available ? 'off' : focus.focused === null ? 'wait' : focus.focused ? 'live' : 'warn';
+  const st = focus.game ? 'live' : !available ? 'off' : focus.focused === null ? 'wait' : focus.focused ? 'live' : 'warn';
   const text = {
     off: t('Envío no disponible', 'Sending unavailable'),
     wait: t('Comprobando…', 'Checking…'),
@@ -449,6 +451,22 @@ function Where({ t, state, tele }: { t: T; state: LiveState | null; tele: Tele |
   const loc = state?.location;
   const j = state?.jurisdiction;
   const noHelmet = helmetDanger(state, tele);
+  const a = tele?.link === 'live' || tele?.link === 'stale' ? tele.actor : null;
+  if (a && !state?.arena && a.place.length) {
+    const lawless = a.jurisdiction?.id === 'UnclaimedSpace' || !a.jurisdiction;
+    return (
+      <div className="cab-where">
+        <span className="cab-k">{t('Dónde estás', 'Where you are')}</span>
+        <span className="cab-where-name">{a.place.at(-1)!.name}</span>
+        {a.place.length > 1 && <span className="cab-where-sub">{a.place[0]!.name}</span>}
+        <span className={`cab-chip ${a.armistice ? 'safe' : lawless ? 'warn' : ''}`}>
+          {a.armistice ? t('Armisticio', 'Armistice') : lawless ? t('Sin ley', 'Lawless') : a.jurisdiction!.name}
+        </span>
+        {a.crimeStat > 0 && <span className="cab-chip bad">CrimeStat {a.crimeStat}</span>}
+        {noHelmet && <span className="cab-chip bad" role="alert">{t('Sin casco · no respirable', 'No helmet · not breathable')}</span>}
+      </div>
+    );
+  }
   return (
     <div className="cab-where">
       <span className="cab-k">{t('Dónde estás', 'Where you are')}</span>
@@ -588,6 +606,38 @@ function Module({ id, p, edit, index, first, last, onLeft, onRight, onRemove }: 
 const fx = (v: number, d = 0) => v.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const pctOf = (v: Vital) => (v.max > 0 ? (100 * v.current) / v.max : v.current);
 
+/** Fases del motor cuántico. El final del viaje es el cambio de estado: la ETA es la del salto previsto. */
+function QtState({ t, qt, nav }: { t: T; qt: NonNullable<NonNullable<Tele['vehicle']>['qt']>; nav: boolean }) {
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const dist = (m: number) => (m >= 1e9 ? `${fx(m / 1e9, 2)} Gm` : m >= 1e6 ? `${fx(m / 1e6)} Mm` : `${fx(m / 1000)} km`);
+  if (qt.state === 4)
+    return (
+      <div className="cab-qt travel">
+        <span className="cab-k">{qt.destination?.name ?? t('Viajando', 'Traveling')}</span>
+        <strong>{qt.etaSeconds != null ? mmss(Math.ceil(qt.etaSeconds)) : '—'}</strong>
+        {qt.distanceM != null && <small>{dist(qt.distanceM)}</small>}
+      </div>
+    );
+  if (qt.state === 3)
+    return (
+      <div className="cab-qt">
+        <span className="cab-k">{qt.destination?.name ?? t('Sin destino', 'No destination')}</span>
+        <strong>{qt.calibration >= 0.999 ? t('Listo para saltar', 'Ready to jump') : qt.spool < 0.999 ? t(`Cargando ${fx(qt.spool * 100)} %`, `Spooling ${fx(qt.spool * 100)}%`) : t(`Calibrando ${fx(qt.calibration * 100)} %`, `Calibrating ${fx(qt.calibration * 100)}%`)}</strong>
+      </div>
+    );
+  const word =
+    qt.state === 5 ? t('Enfriando', 'Cooling down')
+    : qt.state === 1 ? t('Motor apagado', 'Drive off')
+    : !nav ? t('Pasa a NAV para saltar', 'Switch to NAV to jump')
+    : t('Listo', 'Ready');
+  return (
+    <div className={`cab-qt ${qt.state === 2 && nav ? 'ready' : ''}`}>
+      <span className="cab-k">{t('Motor cuántico', 'Quantum drive')}</span>
+      <strong>{word}</strong>
+    </div>
+  );
+}
+
 function Stat({ k, v, u, tone, big }: { k: string; v: string; u?: string; tone?: 'warn' | 'bad' | 'ok'; big?: boolean }) {
   return (
     <div className={`cab-stat ${big ? 'big' : ''} ${tone ?? ''}`}>
@@ -649,9 +699,13 @@ const MODS: Record<ModId, ModDef> = {
   salto: {
     title: ['Salto cuántico', 'Quantum jump'], size: 'S', src: 'tele',
     Body: ({ t, tele }) => {
-      const q = tele?.vehicle?.quantum;
+      const v = tele?.vehicle;
+      const q = v?.quantum;
+      const qt = v?.qt;
+      const nav = v?.masterMode?.mode === 1;
       return (
         <>
+          {qt && <QtState t={t} qt={qt} nav={nav} />}
           {q != null && <Bar k={t('Combustible cuántico', 'Quantum fuel')} pct={q * 100} />}
           <Pads cols={1} className="tall" ids={[b('spaceship_quantum.v_toggle_qdrive_engagement', { tone: 'accent', big: true }), 'spaceship_hud.v_starmap']} />
         </>
@@ -706,15 +760,17 @@ const MODS: Record<ModId, ModDef> = {
     },
   },
   combustible: {
-    title: ['Combustible', 'Fuel'], size: 'S', tele: true, dataOnly: true, src: 'tele',
+    title: ['Estado de la nave', 'Ship status'], size: 'S', tele: true, dataOnly: true, src: 'tele',
     Body: ({ t, tele }) => {
       const v = tele?.vehicle;
       if (!v) return null;
       return (
         <div className="cab-bars">
+          {v.shields && <Bar k={t('Escudos', 'Shields')} pct={v.shields.level * 100} note={v.shields.faces.length > 1 ? v.shields.faces.map((x) => fx(x * 100)).join(' · ') : undefined} />}
+          {v.hull != null && <Bar k={t('Casco', 'Hull')} pct={v.hull * 100} />}
           <Bar k={t('Hidrógeno', 'Hydrogen')} pct={v.hydrogen * 100} />
           {v.quantum != null && <Bar k={t('Cuántico', 'Quantum')} pct={v.quantum * 100} />}
-          <Bar k="Boost" pct={v.boost.reserves * 100} note={v.boost.engaged ? t('Activo', 'Active') : undefined} />
+          <Bar k="Boost" pct={v.boost.reserves * 100} note={v.boost.critical ? t('Agotado', 'Depleted') : v.boost.engaged ? t('Activo', 'Active') : undefined} />
         </div>
       );
     },
@@ -748,6 +804,7 @@ const MODS: Record<ModId, ModDef> = {
         <>
           {tele && (
             <ul className="cab-weapons">
+              {tele.weapons?.presetName && <li className="muted">{tele.weapons.presetName}</li>}
               {list.length === 0 && <li className="muted">{t('Sin armas en esta nave, o aún no han llegado.', 'No weapons on this ship, or they have not arrived yet.')}</li>}
               {list.slice(0, 4).map((w, i) => (
                 <li key={`${w.name}-${i}`}>

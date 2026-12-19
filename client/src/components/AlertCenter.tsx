@@ -1,4 +1,4 @@
-import { Bell, BellOff, Crosshair, Flame, HeartPulse, Pickaxe, Rocket, ShieldAlert, ShieldOff, Skull, Sparkles, Swords, Wind, X, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, Crosshair, Flame, Fuel, HeartPulse, Pickaxe, Rocket, ShieldAlert, ShieldOff, Skull, Sparkles, Swords, Wind, Wrench, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../lang.tsx';
 import { useLive, type Alert } from '../live.tsx';
@@ -26,6 +26,9 @@ const ICON: Record<string, LucideIcon> = {
   engines: Flame,
   oxygen: Wind,
   health: HeartPulse,
+  hull: Wrench,
+  'shields-down': ShieldOff,
+  fuel: Fuel,
 };
 
 function soundOn(): boolean {

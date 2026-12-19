@@ -8,8 +8,8 @@ import { GEAR, VTOL, type Snapshot as Tele } from '../views/Telemetria.tsx';
  * pulsado: si el juego no lo dice, el botón no enseña nada.
  */
 
-/** Telemetría en directo mientras la pantalla está a la vista (4 veces por segundo). */
-export function useTelemetry(): Tele | null {
+/** Telemetría en directo mientras la pantalla está a la vista (4 veces por segundo, o cada `everyMs`). */
+export function useTelemetry(everyMs = 250): Tele | null {
   const [snap, setSnap] = useState<Tele | null>(null);
   useEffect(() => {
     let alive = true;
@@ -23,14 +23,14 @@ export function useTelemetry(): Tele | null {
           if (alive) setSnap(null);
         }
       }
-      if (alive) timer = setTimeout(poll, 250);
+      if (alive) timer = setTimeout(poll, everyMs);
     };
     void poll();
     return () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, []);
+  }, [everyMs]);
   return snap;
 }
 
@@ -77,4 +77,28 @@ const STATES: Record<string, (tele: Tele) => PadState | null> = {
 /** null = el juego no lo dice (o no hay telemetría en directo). */
 export function padState(id: string, tele: Tele | null): PadState | null {
   return tele?.link === 'live' ? (STATES[id]?.(tele) ?? null) : null;
+}
+
+/**
+ * Modo de Mandos que toca ahora. Con la telemetría en directo: el modo del puesto (7 minería, 11 salvamento) y si vas
+ * sentado. Sin ella, lo que dice el Game.log (si has subido a una nave). Solo cambia lo que se ve: nunca pulsa nada.
+ */
+export function suggestMode(tele: Tele | null, inShipByLog: boolean): 'nave' | 'pie' | 'mineria' | 'chatarreo' {
+  const a = tele && (tele.link === 'live' || tele.link === 'stale') ? tele.actor : null;
+  if (!a) return inShipByLog ? 'nave' : 'pie';
+  if (a.locomotion === 3 && a.operatorMode === 7) return 'mineria';
+  if (a.locomotion === 3 && a.operatorMode === 11) return 'chatarreo';
+  if (a.locomotion === 3) return 'nave';
+  return 'pie';
+}
+
+/** El valor, pero solo cuando lleva `ms` sin cambiar (para que un parpadeo de la telemetría no mueva la pantalla). */
+export function useSteady<V>(value: V, ms: number): V {
+  const [steady, setSteady] = useState(value);
+  useEffect(() => {
+    if (value === steady) return;
+    const timer = window.setTimeout(() => setSteady(value), ms);
+    return () => window.clearTimeout(timer);
+  }, [value, steady, ms]);
+  return steady;
 }

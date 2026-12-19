@@ -214,6 +214,8 @@ body {
 .desk-light { --tone: 240, 138, 138; display: flex; align-items: center; gap: 16px; padding: clamp(12px, 1.5vh, 16px) 16px; border: 1px solid rgba(var(--tone), 0.5); border-radius: var(--r-ctl, 6px); background: rgba(var(--tone), 0.09); }
 .desk-light.ok { --tone: 111, 209, 138; }
 .desk-light.warn { --tone: 245, 194, 107; }
+/* Sin juego abierto: no es un error, solo espera. */
+.desk-light.idle { --tone: 129, 148, 165; }
 .desk-light i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 0 5px rgba(var(--tone), 0.18), 0 0 18px rgba(var(--tone), 0.75); }
 .desk-light.live i { animation: desk-light-live 1.6s ease-in-out infinite alternate; }
 @keyframes desk-light-live { to { box-shadow: 0 0 0 9px rgba(var(--tone), 0.1), 0 0 26px rgba(var(--tone), 0.9); } }
@@ -230,6 +232,22 @@ body {
 .desk-switch[aria-checked='true'] .desk-switch-track i { transform: translateX(24px); background: var(--green); }
 /* Versión de la Microsoft Store: los pasos a mano, con su comando listo para copiar. */
 .desk-hand { display: grid; gap: 10px; }
+/* Clave de la telemetría puesta a mano: solo sale si no se encuentra en el perfil o el juego la rechaza. */
+.desk-pass { display: grid; gap: 8px; }
+.desk-pass-row { display: flex; align-items: center; gap: 10px; }
+.desk-pass-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--seam-hi);
+  border-radius: var(--r-ctl, 6px);
+  background: #060a10;
+  color: var(--frost);
+  font: 15px/1 Consolas, 'Cascadia Mono', ui-monospace, monospace;
+}
+.desk-pass-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.desk-pass-row .chip { flex: none; }
 .desk-command { display: flex; align-items: center; gap: 12px; }
 .desk-command code { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--seam-hi); border-radius: var(--r-ctl, 6px); background: #060a10; font: 14px/1.5 Consolas, 'Cascadia Mono', ui-monospace, monospace; color: var(--frost); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .desk-command .chip { flex: none; }

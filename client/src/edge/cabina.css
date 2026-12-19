@@ -285,6 +285,14 @@
 .cab-line .ok { color: var(--green); }
 .cab-line .warn { color: var(--amber); }
 
+/* Salto cuántico: fase en grande; viajando, la cuenta atrás y la distancia. */
+.cab-qt { display: grid; gap: 6px; min-width: 0; }
+.cab-qt strong { font: 600 30px/1.05 var(--display); color: var(--frost); }
+.cab-qt.travel strong { font-size: 56px; line-height: 0.95; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cab-qt.ready strong { color: var(--green); }
+.cab-qt small { font: 500 18px/1 var(--display); color: var(--muted); }
+.cab-qt .cab-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .cab-bars { display: grid; gap: 18px; }
 .cab-bar { display: grid; gap: 8px; }
 .cab-bar-k { display: flex; justify-content: space-between; font: 600 15px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }

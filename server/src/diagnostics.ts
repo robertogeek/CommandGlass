@@ -190,7 +190,8 @@ export function buildDiagnostics({ config, store, tailer, sources, devices }: Di
     { name: 'estado.json', data: redact(JSON.stringify({ status: st, state }, null, 2)) },
   ];
   for (const f of logFiles()) files.push({ name: f.split(/[\\/]/).pop()!, data: readFileSync(f) });
-  if (cfgText !== null) files.push({ name: 'user.cfg', data: cfgText });
+  // Sin la clave de la telemetría, si el jugador la puso en su user.cfg.
+  if (cfgText !== null) files.push({ name: 'user.cfg', data: redact(cfgText) });
   if (opts.gameLog && st.found) {
     try {
       files.push({ name: 'Game.log', data: tail(st.path, 40 * 2 ** 20) });
