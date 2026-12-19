@@ -13,7 +13,7 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
-## 0.1.15-beta (en desarrollo)
+## 0.1.15-beta — 2026-12-19
 
 - **Telemetría oficial de la 5.0.** CommandGlass se conecta a la telemetría que CIG ha publicado con la 5.0. Se enciende en el juego: Opciones › Comms, FOIP, VR & Head Tracking › «Game Telemetry» y «Game Telemetry Actions» en Yes. La clave la lee sola de tu perfil del juego; si no la encuentra, se pega en la ventana del PC.
 - **Los botones de Mandos y de la cabina funcionan sin teclas.** Si el juego acepta la acción (luces, tren, IFCS, energía, modos del puesto, minería, salvamento, emotes…), el botón se la pide por su nombre: da igual que no tengas tecla asignada o que la tengas en el ratón, y el juego no tiene que estar delante. Lo demás sigue yendo con tu tecla.
