@@ -35,7 +35,7 @@ y sale en la lista de colaboradores del README.
   - Las teclas llevan un nombre corto; mantenlas pulsadas para ver el nombre oficial. En Editar se cambia cualquier tecla o las tarjetas de una página.
   - Ya no hay huecos vacíos ni scroll.
   - Los módulos que tenías guardados no encajan en la cuadrícula nueva y se quitan, con un aviso. «Mis botones» sigue igual.
-- **Gráficos oficiales del juego** (con permiso de CIG):
+- **Gráficos oficiales del juego:**
   - el logo del fabricante de tu nave en el HUD, la tarjeta Piloto, Ahora y la barra de abajo de la tableta;
   - la silueta de tu nave dentro del anillo de escudos (unas 80 naves y vehículos);
   - los iconos de los minerales en Minería y en el escáner, y los de las mercancías en Comercio;
@@ -73,7 +73,7 @@ y sale en la lista de colaboradores del README.
   - Keys have a short name; hold one to see its official name. Edit lets you change any key or a page's cards.
   - No more empty gaps or scrolling.
   - Your saved modules don't fit the new grid and are removed, with a notice. "My buttons" is unchanged.
-- **Official game graphics** (with CIG's permission): your ship maker's logo in the HUD, the Pilot card, Now and the tablet's bottom bar; your ship's silhouette inside the shield ring (about 80 ships and vehicles); mineral icons in Mining and the scanner and commodity icons in Trade; the game's kill-feed icons and each ship's logo in Combat;, the tablet menu with the mobiGlas app icons; and on foot, body status that looks like the mobiGlas health screen, with the holographic skeleton from the game's medical screens marking injuries in amber or red.
+- **Official game graphics:** your ship maker's logo in the HUD, the Pilot card, Now and the tablet's bottom bar; your ship's silhouette inside the shield ring (about 80 ships and vehicles); mineral icons in Mining and the scanner and commodity icons in Trade; the game's kill-feed icons and each ship's logo in Combat;, the tablet menu with the mobiGlas app icons; and on foot, body status that looks like the mobiGlas health screen, with the holographic skeleton from the game's medical screens marking injuries in amber or red.
 - **Digital vehicle speedometer:** big digits, a segmented bar that changes colour, m/s, the session's top speed and whether you're speeding up or slowing down.
 - **Screens that stay open update themselves** (the Xeneon's iCUE widget, the tablet tab): when CommandGlass updates or restarts, they reload with the new version instead of keeping the old one.
 - **If the game doesn't do an action, the button sends it with your key.** Fixes buttons such as request landing or the starmap, which said "The game didn't do the action". If several actions fail in a row, CommandGlass assumes "Game Telemetry Actions" is off in the game and tells you how to turn it on.
