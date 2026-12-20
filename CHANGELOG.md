@@ -1,0 +1,334 @@
+# Cambios de CommandGlass
+
+Cada versión sale por dos sitios:
+
+- **GitHub Releases**: instalador de Windows (`commandglass_v.X.Y.Z_b.exe`, sin firmar: Windows avisa la primera vez).
+- **Microsoft Store**: la misma versión firmada por Microsoft, cuando pasa la certificación.
+
+Este archivo es la fuente de las notas de las dos. Cada versión lleva su parte en español y en inglés; el
+flujo `Instalador de Windows` copia la sección de la etiqueta (`v0.1.3-beta` → `## 0.1.3-beta`) en la release.
+Lo que se vaya haciendo se apunta en la versión «en desarrollo» de arriba.
+
+Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y a su pull request
+(`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
+y sale en la lista de colaboradores del README.
+
+## 0.1.16-beta (en desarrollo)
+
+- A pie: el estado del cuerpo se parece a la pantalla de salud del mobiGlas. Constantes en fichas con los iconos del juego a los lados del esqueleto holográfico de las pantallas médicas del juego (usado con permiso de CIG), con la zona herida en ámbar o rojo, y traje y entorno a la derecha. / On foot: body status now looks like the mobiGlas health screen. Vitals in tiles with the game's icons on both sides of the holographic skeleton from the game's medical screens (used with CIG's permission), with the injured area in amber or red, and suit and environment on the right.
+
+- **En la tableta, Mandos y Telemetría son ahora una sola sección: Cabina**, con la misma lógica que la de la Xeneon:
+  - los mismos grupos y páginas, que cambian solas según tu puesto;
+  - la tarjeta principal a todo lo ancho (HUD de vuelo, tablero, minería, ingeniería, tiro o cuerpo);
+  - las teclas con icono, color y estado, una fila cada vez, con pestañas;
+  - abajo, dónde estás, la ley, el contrato, el salto y Emergencia.
+
+  En vertical, Navegación y Contrato van debajo de la principal. La telemetría completa (todos los datos, la depuración y cómo activarla) está en el botón Datos. Los mandos completos y su búsqueda, en la lupa. Los enlaces a Mandos y a Telemetría llevan a la cabina.
+
+- **Cabina nueva para la Xeneon Edge, organizada por estados como el Stream Deck oficial.**
+  - A la izquierda, cinco grupos: Piloto (Vuelo, Minería, Salvamento y Escáner), Tripulación (Nave, Armas e IFCS), Personaje, Social y tus botones.
+  - La página sigue tu puesto y el modo del puesto. Si eliges otra, se queda hasta que te levantes o cambies de asiento.
+  - Arriba, seis tarjetas de instrumentos. Algunas se adelantan solas: el salto cuántico, el CrimeStat, los escudos o el casco bajos y un objetivo nuevo.
+  - Abajo, 36 teclas con su estado. En las cuatro páginas de Piloto, las dos primeras filas no se mueven; solo cambia la del trabajo.
+  - **Cada situación empieza por su tarjeta principal**, grande y con el aspecto del HUD del juego. Vehículo de tierra: cuadro de coche con velocímetro, el objetivo del contrato y dónde estás en el centro, escudos y casco, combustible y armas; si el juego no manda los datos del vehículo (el Ursa no los manda), los relojes salen apagados y se dice. Minería y escáner: teclado de la firma, la roca y las rocas de aquí. Tripulante: ingeniería (escudos, casco, sistemas, combustibles y luces de aviso). Artillero: tiro (armas, señuelos y ruido, cardán, escudos). A pie: estado del cuerpo (heridas en la silueta, salud, oxígeno, temperatura, hambre, sed y casco). Las teclas son algo más bajas para dejarles sitio.
+  - **Nueva página Vehículo:** al volante de un rover o un ROC la cabina lo reconoce y enseña sus teclas: arrancar, claxon, freno, turbo, luces…
+  - **Pilotando, un HUD de vuelo grande va primero**, con el aspecto del HUD del juego y sus cifras: velocidad, altitud, fuerza G, velocidad vertical y rumbo, la nave con un arco de escudo por cara y el casco, modo maestro, tren, boost y combustibles, todo a la vez. Un misil entrante o un impacto se ven en rojo y en grande.
+  - Cada tecla lleva el icono del juego de su función (los que CIG publicó con StarDeck) y el color de su familia: vuelo, energía, nave, comunicación, trabajo, combate, personaje y social. El estado sale en una etiqueta de color.
+  - Las teclas llevan un nombre corto; mantenlas pulsadas para ver el nombre oficial. En Editar se cambia cualquier tecla o las tarjetas de una página.
+  - Ya no hay huecos vacíos ni scroll.
+  - Los módulos que tenías guardados no encajan en la cuadrícula nueva y se quitan, con un aviso. «Mis botones» sigue igual.
+- **Las pantallas que siguen abiertas se ponen al día solas** (el widget de iCUE de la Xeneon, la pestaña del tablet): cuando CommandGlass se actualiza o se reinicia, se recargan con la versión nueva en vez de seguir con la anterior.
+- **Si el juego no hace una acción, el botón la manda por tu tecla.** Arregla botones como pedir aterrizaje o el mapa estelar, que daban «El juego no ha hecho la acción». Si fallan varias acciones seguidas, CommandGlass entiende que en el juego tienes apagado «Game Telemetry Actions» y te dice cómo activarlo.
+- **Con «Game Telemetry Actions» apagado en el juego, los botones que solo funcionan por la telemetría (la mayoría de los gestos, por ejemplo) ya no parecen disponibles:** dicen «Activar en el juego» y explican dónde. La barra de la cabina lo recuerda mientras siga apagado.
+- **A pie, fuera los botones que se manejan con el ratón** (modo interacción, menú radial de consumibles y de granadas, vista libre, personalizar arma), que desde una pantalla no sirven. Entran recargar, combinar munición y el accesorio del arma. El «Menú de fuero interno (MFI)» del juego pasa a llamarse «Menú radial».
+- Nuevos estados en los botones: motor cuántico, modo maestro, modo del puesto, crucero, limitador e interruptores de IFCS, puertas, ajustes de armas, repostaje y HUD avanzado.
+
+**English**
+
+- **On the tablet, Controls and Telemetry are now one section: Cockpit**, with the same logic as the Xeneon's:
+  - the same groups and pages, switching by themselves with your seat;
+  - the main card full width (flight HUD, dashboard, mining, engineering, gunnery or body);
+  - keys with icon, colour and state, one row at a time with tabs;
+  - at the bottom, where you are, the law, the contract, the jump and Emergency.
+
+  In portrait, Navigation and Contract sit under the main card. Full telemetry (all the data, debugging and how to turn it on) is behind the Data button. Full controls and their search are behind the magnifier. Links to Controls and Telemetry lead to the cockpit.
+- **New Xeneon Edge cockpit, organised by situation like the official Stream Deck plugin.**
+  - On the left, five groups: Pilot (Flight, Mining, Salvage and Scanning), Crew (Ship, Weapons and IFCS), Character, Social and your own buttons.
+  - The page follows your seat and seat mode. If you pick another one, it stays until you stand up or change seats.
+  - At the top, six instrument cards. Some take over by themselves: quantum travel, CrimeStat, low shields or hull, and a new objective.
+  - Below, 36 keys showing their state. On the four Pilot pages the first two rows never move; only the work row changes.
+  - **Every situation starts with its main card**, large and styled like the game's HUD. Ground vehicle: a car-style cluster with speedometer, the contract objective and where you are in the middle, shields and hull, fuel and weapons; when the game sends no vehicle data (the Ursa doesn't), the gauges stay dark and say so. Mining and scanning: signature keypad, the rock and the rocks here. Crew: engineering (shields, hull, systems, fuel and warning lights). Gunner: gunnery (weapons, decoys and noise, gimbals, shields). On foot: body status (injuries on a silhouette, health, oxygen, temperature, hunger, thirst and helmet). Keys are a little shorter to make room.
+  - **New Vehicle page:** at the wheel of a rover or ROC the cockpit recognises it and shows its keys: start up, horn, brake, boost, lights…
+  - **When flying, a large flight HUD comes first**, styled like the game's HUD with its digits: speed, altitude, G-force, vertical speed and heading, the ship with a shield arc per face and the hull, master mode, gear, boost and fuel, all at once. An incoming missile or a hit shows big and red.
+  - Each key shows the game's icon for its function (the ones CIG released with StarDeck) and the colour of its family: flight, power, ship, comms, work, combat, character and social. Its state shows on a coloured tag.
+  - Keys have a short name; hold one to see its official name. Edit lets you change any key or a page's cards.
+  - No more empty gaps or scrolling.
+  - Your saved modules don't fit the new grid and are removed, with a notice. "My buttons" is unchanged.
+- **Screens that stay open update themselves** (the Xeneon's iCUE widget, the tablet tab): when CommandGlass updates or restarts, they reload with the new version instead of keeping the old one.
+- **If the game doesn't do an action, the button sends it with your key.** Fixes buttons such as request landing or the starmap, which said "The game didn't do the action". If several actions fail in a row, CommandGlass assumes "Game Telemetry Actions" is off in the game and tells you how to turn it on.
+- **With "Game Telemetry Actions" off in the game, buttons that only work through telemetry (most emotes, for example) no longer look available:** they say "Enable in game" and explain where. The cockpit bar keeps reminding you while it's off.
+- **On foot, mouse-driven buttons are gone** (interaction mode, consumable and grenade radial menus, free look, weapon customisation): they're no use from a screen. Reload, combine ammo and the weapon attachment come in. The game's "Personal Inner Thought" is now called "Radial menu".
+- New button states: quantum drive, master mode, seat mode, cruise, speed limiter and IFCS switches, doors, weapon settings, refuel mode and advanced HUD.
+
+## 0.1.15-beta — 2026-12-19
+
+- **Telemetría oficial de la 5.0.** CommandGlass se conecta a la telemetría que CIG ha publicado con la 5.0. Se enciende en el juego: Opciones › Comms, FOIP, VR & Head Tracking › «Game Telemetry» y «Game Telemetry Actions» en Yes. La clave la lee sola de tu perfil del juego; si no la encuentra, se pega en la ventana del PC.
+- **Los botones de Mandos y de la cabina funcionan sin teclas.** Si el juego acepta la acción (luces, tren, IFCS, energía, modos del puesto, minería, salvamento, emotes…), el botón se la pide por su nombre: da igual que no tengas tecla asignada o que la tengas en el ratón, y el juego no tiene que estar delante. Lo demás sigue yendo con tu tecla.
+- **Más datos en directo:** salto cuántico (carga, calibración, destino y tiempo de llegada), escudos, casco, modo maestro, lugar exacto, jurisdicción, armisticio, CrimeStat y el contrato que sigues con su objetivo. Salen en Ahora, en la cabina y en la pestaña Telemetría, y la cabina pasa sola a Minería o Salvamento con el modo del puesto.
+- **Avisos nuevos:** casco crítico, escudos a cero en SCM y poco hidrógeno.
+- **Soltar la carga volátil y pedir rescate piden mantener pulsado 1,5 s** también al buscarlos en la chuleta.
+- La activación de la 4.10 (la variable `GRPC_CLIENT_SERVER_ENABLED` y «Abrir Star Citizen con telemetría») ya no hace falta: la ventana del PC ofrece quitar la variable.
+- El README explica qué datos usa CommandGlass y adónde van, y que es un proyecto no oficial.
+- **Minería y el menú caben mejor en tablets Android** como la Galaxy Tab A8: el resultado del escáner sale al lado del teclado y las once secciones se ven sin deslizar, con el zoom de pantalla que trae de fábrica.
+
+**English**
+
+- **Official 5.0 telemetry.** CommandGlass connects to the telemetry CIG released with 5.0. Turn it on in the game: Options › Comms, FOIP, VR & Head Tracking › set "Game Telemetry" and "Game Telemetry Actions" to Yes. It reads the passphrase from your game profile by itself; if it can't find it, paste it in the PC window.
+- **Controls and cockpit buttons work without keys.** If the game accepts the action (lights, landing gear, IFCS, power, seat modes, mining, salvage, emotes…), the button asks for it by name: it doesn't matter if it has no key bound or it's on your mouse, and the game doesn't need to be in front. Everything else still uses your key.
+- **More live data:** quantum travel (spool, calibration, destination and arrival time), shields, hull, master mode, exact place, jurisdiction, armistice, CrimeStat and the contract you track with its objective. They show in Now, in the cockpit and in the Telemetry tab, and the cockpit switches to Mining or Salvage by itself with your seat mode.
+- **New alerts:** hull critical, shields at zero in SCM and low hydrogen.
+- **Jettisoning volatile cargo and calling for rescue need a 1.5 s hold** when you find them in the cheat sheet too.
+- The 4.10 activation (the `GRPC_CLIENT_SERVER_ENABLED` variable and "Open Star Citizen with telemetry") is no longer needed: the PC window offers to remove the variable.
+- The README explains what data CommandGlass uses and where it goes, and that it's an unofficial project.
+- **Mining and the menu fit better on Android tablets** such as the Galaxy Tab A8: the scanner result shows next to the keypad and all eleven sections are visible without scrolling, at the tablet's default screen zoom.
+
+## 0.1.14-beta — 2026-12-12
+
+- **Empareja el tablet con un código de 6 dígitos**, si no puedes escanear el QR. Abre en el navegador del tablet la dirección que sale en la ventana del PC y escribe el código. Cambia cada 5 minutos, vale una sola vez y se anula si alguien falla 5 veces.
+- **El tablet ya no se desempareja al pasar de LIVE a PTU.** Cada versión del juego guardaba su propia clave; ahora hay una para todas. No tienes que volver a emparejar nada.
+- **Pantalla completa en Android.** Un botón arriba, junto al idioma, quita las barras del navegador. Si recargas o sales sin querer, vuelve con el siguiente toque. Gracias a [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
+- **El QR de emparejar ya no se guarda en los registros del PC.** Al abrir esta versión se borran los que hubiera.
+
+**English**
+
+- **Pair your tablet with a 6-digit code** if you can't scan the QR code. Open the address shown in the PC window in your tablet's browser and type the code. It changes every 5 minutes, works only once and is cancelled after 5 wrong tries.
+- **Your tablet no longer gets unpaired when you switch from LIVE to PTU.** Each game version kept its own key; now there's one for all of them. You don't need to pair anything again.
+- **Full screen on Android.** A button at the top, next to the language, hides the browser bars. If you reload or leave by accident, it comes back with your next tap. Thanks to [@kp1304](https://github.com/kp1304) ([#7](https://github.com/robertogeek/CommandGlass/pull/7)).
+- **The pairing QR code is no longer saved in the PC's logs.** Any saved ones are deleted when you open this version.
+
+## 0.1.13-beta — 2026-12-12
+
+- **Telemetría siempre encendida.** Enciende **Telemetría → Activarla siempre** en la ventana del PC una sola vez y abre el RSI Launcher como siempre. Una luz te dice si la habrá: verde, sí; roja, no; ámbar, este juego se abrió sin ella. No toca el juego: guarda una variable en tu usuario de Windows y se quita desde el mismo sitio. En la versión de la Microsoft Store se activa con un comando que copias desde esa misma ventana.
+- **Arena Commander ya no se mezcla con el universo.** Hasta ahora sus muertes y naves destruidas contaban como si fueran de tus partidas normales. Ahora van aparte, en su propio panel de **Combate**, con las partidas por modo. Tu historial se vuelve a leer solo al actualizar, así que tus números pueden cambiar.
+- **Por qué te estrellaste.** Combate enseña tus últimos choques: con qué nave, a qué velocidad y contra qué (una nave, restos, una roca, una plataforma…), cuando el juego lo dice. También aparecen naves perdidas que antes no salían, porque durante meses el juego solo apuntaba el choque.
+- **Nave perdida: cuánto tarda en volver.** Al perder una nave tuya, **Ahora** y la cabina te dicen los minutos de la reclamación normal y de la urgente, con su coste. Tócalo cuando la reclames en el terminal: empieza la cuenta atrás y te avisa cuando está lista.
+- **Los botones de Mandos enseñan su estado**, con la telemetría encendida: tren, VTOL, escudos, armas, vuelo acoplado, gimbals, contramedidas que quedan…
+- **Mis botones.** Un séptimo modo en **Mandos** con las acciones que tú elijas, hasta 24, con el nombre y el color que quieras. Sale igual en todas tus pantallas y tiene su módulo en la cabina de la Xeneon Edge.
+- **Avisos de peligro**, en cualquier pantalla: misil, impactos, escudos o propulsores en rojo, poco oxígeno y salud baja. Funcionan con la telemetría encendida y alguna pantalla usándola (Mandos, Telemetría o la cabina).
+- **Cabina:** los avisos salen grandes en la columna de la izquierda, y en Energía hay un botón nuevo para encender y apagar los motores y los nombres ya se leen enteros.
+
+**English**
+
+- **Telemetry always on.** Switch on **Telemetry → Always turn it on** in the PC window just once and open the RSI Launcher as usual. A light tells you if you'll have it: green, yes; red, no; amber, this game was opened without it. It doesn't touch the game: it saves a variable in your Windows user, and you turn it off in the same place. In the Microsoft Store version you turn it on with a command you copy from that same window.
+- **Arena Commander no longer mixes with the universe.** Until now its deaths and destroyed ships counted as if they were from your normal sessions. Now they're separate, in their own **Combat** panel, with matches by mode. Your history is read again by itself when you update, so your numbers may change.
+- **Why you crashed.** Combat shows your latest crashes: which ship, how fast and into what (a ship, wreckage, a rock, a landing pad…), when the game says so. Lost ships that were missing before show up too, because for months the game only logged the crash.
+- **Ship lost: how long until you get it back.** When you lose a ship of yours, **Now** and the cockpit tell you the minutes for a normal and an expedited claim, with its cost. Tap it when you file the claim at the terminal: the countdown starts and you get an alert when it's ready.
+- **Controls buttons show their state**, with telemetry on: gear, VTOL, shields, weapons, coupled flight, gimbals, countermeasures left…
+- **My buttons.** A seventh mode in **Controls** with the actions you pick, up to 24, with the name and colour you want. It looks the same on all your screens and has its own module in the Xeneon Edge cockpit.
+- **Danger alerts**, on any screen: missile, hits, shields or thrusters in red, low oxygen and low health. They work with telemetry on and some screen using it (Controls, Telemetry or the cockpit).
+- **Cockpit:** alerts show up large in the left column, and Power has a new button to switch the engines on and off, with names you can read in full.
+
+## 0.1.12-beta — 2026-12-08
+
+- **Cabina de la Xeneon Edge: el escáner de firmas, rehecho para la pantalla.** En la 0.1.11 se veía muy pequeño: el teclado ocupaba solo la mitad de arriba del módulo y el texto era diminuto. Ahora el teclado llena todo el alto, con teclas grandes para tocar con el brazo estirado, y el resultado va con letra de cabina. Sin nada tecleado salen tus últimos escaneos, y con un toque vuelves a ver qué eran.
+- **Rocas de aquí**, en la cabina, también se lee mejor: letra más grande, el selector del sitio del tamaño de un botón y las firmas de 1 a 3 rocas en una sola línea.
+
+**English**
+
+- **Xeneon Edge cockpit: the signature scanner, rebuilt for the screen.** In 0.1.11 it looked tiny: the keypad only filled the top half of the module and the text was very small. Now the keypad fills the whole height, with big keys you can tap at arm's length, and the result uses cockpit-size text. With nothing typed it shows your latest scans, and one tap brings back what they were.
+- **Rocks here**, on the cockpit, is easier to read too: bigger text, a button-sized place picker and the signatures for 1 to 3 rocks on a single line.
+
+## 0.1.11-beta — 2026-12-08
+
+- **Nuevo: la cabina como widget de iCUE para la Xeneon Edge.** Si usas iCUE con la Xeneon Edge, instálalo con un clic desde la ventana del PC (**O en tu Xeneon Edge, como widget de iCUE → Instalar en iCUE**) o desde el icono de la bandeja, acepta en iCUE y ponlo en tamaño **Extra Large**. La ventana te dice si ya lo tienes y te deja actualizarlo cuando la app trae uno más nuevo. También está suelto en la release (`commandglass_cabina_v.….icuewidget`). Sale la misma cabina que abre la app, así que puedes tenerla en la Edge sin quitar tus otros widgets de iCUE. Necesita CommandGlass abierto en el PC: si está cerrado, el widget te lo dice y la cabina aparece sola en cuanto lo abres.
+- **Nuevo: Minería.**
+  - **Escáner de firmas:** haz ping, teclea la cifra que sale junto a la roca y te dice qué es y cuántas hay (por ejemplo, 6340 son 2 rocas de Cuantanio). Si hay varias posibilidades, primero las que salen donde estás. Debajo aparecen:
+    - la composición de la roca;
+    - la inestabilidad y la resistencia;
+    - la calidad;
+    - si es volátil;
+    - la mejor venta;
+    - las refinerías con bonificación.
+  - **Minerales:** la ficha de cada uno, con sus firmas de 1 a 10 rocas, dónde sale y dónde refinarlo.
+  - **Dónde minar:** qué rocas hay en cada planeta, luna, cinturón y punto de Lagrange, y con qué probabilidad.
+  - **Refinar:** el rendimiento de cada refinería con cada mineral.
+  - **Origen de los datos:** salen de los ficheros del propio juego y se actualizan solos en cada parche. Incluyen los asteroides de tipo C, E, I, M, P, Q y S de las bases mineras. Los precios y las refinerías vienen de UEX, con tu token.
+  - **Por qué hay que teclear la firma:** el juego no apunta el escaneo en el registro ni en la telemetría.
+- **En la cabina de la Xeneon Edge,** la situación Minería trae el escáner y las rocas del sitio donde estás. Además, se pone sola cuando vas en una nave de minería (y Chatarreo en una de chatarreo), salvo en modo NAV. La sección Minería también sale en el cajón de la izquierda.
+- Para colaborar: `npm run widget` empaqueta el widget con la herramienta oficial de Corsair (`icuewidget-cli`).
+- Para colaborar: `node scripts/validar-mineria.mjs` compara los datos de minería con los de SCMINER.
+
+**English**
+
+- **New: the cockpit as an iCUE widget for the Xeneon Edge.** If you use iCUE with the Xeneon Edge, install it with one click from the PC window (**Or on your Xeneon Edge, as an iCUE widget → Install in iCUE**) or from the tray icon, accept in iCUE and set it to **Extra Large**. The window tells you whether you already have it and lets you update it when the app brings a newer one. It is also in the release on its own (`commandglass_cabina_v.….icuewidget`). It's the same cockpit the app opens, so you can have it on the Edge alongside your other iCUE widgets. It needs CommandGlass running on the PC: if it's closed, the widget says so and the cockpit shows up by itself as soon as you open it.
+- For contributors: `npm run widget` packages the widget with Corsair's official tool (`icuewidget-cli`).
+- **New: Mining.**
+  - **Signature scanner:** ping, type the number shown next to the rock and it tells you what it is and how many there are (for example, 6340 is 2 Quantainium rocks). If there are several possibilities, the ones found where you are come first. Below it shows:
+    - the rock's composition;
+    - its instability and resistance;
+    - its quality;
+    - whether it's volatile;
+    - the best sale price;
+    - the refineries with a bonus.
+  - **Minerals:** a sheet for each one, with its signatures for 1 to 10 rocks, where it spawns and where to refine it.
+  - **Where to mine:** which rocks you find on each planet, moon, belt and Lagrange point, and how likely each one is.
+  - **Refine:** how much each refinery yields for each mineral.
+  - **Where the data comes from:** it's read from the game's own files and updates itself with each patch. It includes the C, E, I, M, P, Q and S-type asteroids from the mining bases. Prices and refineries come from UEX, with your token.
+  - **Why you type the signature:** the game doesn't record scans in its log or in the telemetry.
+- **On the Xeneon Edge cockpit,** the Mining situation brings the scanner and the rocks where you are. It also switches on by itself when you're in a mining ship (and Salvage in a salvage ship), except in NAV mode. The Mining section is also in the left-hand drawer.
+- For contributors: `node scripts/validar-mineria.mjs` compares the mining data with SCMINER's.
+
+## 0.1.10-beta — 2026-12-04
+
+- **Experimental: una cabina para la Corsair Xeneon Edge.** Si tienes la Xeneon Edge (la pantalla táctil alargada de 2560×720) y abres CommandGlass en ella desde la ventana del PC (**O en una pantalla táctil de este PC**), sale una interfaz hecha para ella: sin pestañas arriba, a la izquierda la situación y en el centro módulos que juntan los datos de la telemetría con los botones de Mandos. Solo sale en la Xeneon Edge (se reconoce por el nombre del monitor): en cualquier otra pantalla, aunque sea muy alargada, sigue la de siempre. Se ve igual con Windows al 100, 125 o 150 %.
+- **La cabina cambia según lo que haces**: a pie, en tierra, en vuelo, combate (cuando se encienden las luces de impacto o de misil), torreta (también la remota que se maneja desde el asiento del piloto) y tripulante. Lo sabe por la telemetría; sin ella, por el Game.log. Puedes fijar una situación a mano, y en cada una eliges qué módulos salen y en qué orden con **Editar módulos**. Solo cambia lo que ves: nunca pulsa nada por ti.
+- En la cabina, las secciones (Contratos, Mapa, Combate…) salen tocando el borde izquierdo y la bitácora tocando el derecho. Mandos completo y la emergencia (tras la tapa, se mantiene 1,5 s) siguen a mano.
+- **Casco**: la cabina sabe si llevas el casco puesto, colgado del cinturón o en la mano (el Game.log lo apunta cada vez que lo mueves) y avisa en rojo si la atmósfera no es respirable y no lo llevas puesto.
+- **Mandos coge al momento los atajos que cambias en el juego.** Antes, si cambiabas una tecla en las opciones de Star Citizen, había que cerrar y volver a abrir Mandos para que la usara; ahora la usa en unos segundos, en el tablet y en las pantallas del PC.
+- Para colaborar: `npm run setup` instala exactamente lo que dice `package-lock.json` (con `npm ci`) y ya no lo reescribe.
+
+**English**
+
+- **Experimental: a cockpit for the Corsair Xeneon Edge.** If you have the Xeneon Edge (the long 2560×720 touchscreen) and open CommandGlass on it from the PC window (**Or on a touchscreen of this PC**), you get an interface made for it: no tabs at the top, your situation on the left and, in the middle, modules that combine telemetry readouts with Controls buttons. It only shows up on the Xeneon Edge (recognised by the monitor's name): any other screen, however wide, keeps the usual one. It looks the same with Windows at 100, 125 or 150 %.
+- **The cockpit changes with what you're doing**: on foot, landed, flying, combat (when the hit or missile warning lights come on), turret (including a remote turret operated from the pilot seat) and crew. It knows from the telemetry; without it, from the Game.log. You can pin a situation by hand, and for each one choose which modules show and in what order with **Edit modules**. It only changes what you see: it never presses anything for you.
+- In the cockpit, the sections (Contracts, Map, Combat…) slide out from the left edge and the logbook from the right. Full Controls and the emergency actions (behind the cover, hold 1.5 s) are still at hand.
+- **Helmet**: the cockpit knows whether your helmet is on, hanging on your belt or in your hand (the Game.log notes it every time you move it), and warns in red if the atmosphere isn't breathable and you're not wearing it.
+- **Controls picks up the bindings you change in the game right away.** Before, if you changed a key in Star Citizen's options, you had to close and reopen Controls for it to use it; now it does within a few seconds, on the tablet and on the PC's displays.
+- For contributors: `npm run setup` installs exactly what `package-lock.json` says (with `npm ci`) and no longer rewrites it.
+
+## 0.1.9-beta — 2026-11-28
+
+- **El QR va a la red buena.** Si tu PC tiene varias redes (wifi y cable, o una VPN como ZeroTier o Tailscale), el QR ya no sale con la que no toca: usa la tarjeta del PC por la que sale internet. Si hay más de una, debajo del QR eliges otra con un toque y el QR cambia al momento. Si el cortafuegos de Windows no deja entrar al tablet (por ejemplo, porque la red está como pública), lo avisa y te lleva a los ajustes. Idea y primera versión de [@kp1304](https://github.com/kp1304) ([#1](https://github.com/robertogeek/CommandGlass/pull/1)).
+- **Novedades**: la primera vez que abres una versión nueva, la ventana del PC te cuenta qué ha cambiado y quién ha colaborado.
+
+**English**
+
+- **The QR uses the right network.** If your PC has several networks (Wi-Fi and cable, or a VPN like ZeroTier or Tailscale), the QR no longer picks the wrong one: it uses the PC's adapter that has internet. If there's more than one, you can pick another one under the QR with a tap and the QR changes right away. If Windows Firewall won't let the tablet in (for example, because the network is set as public), it tells you and takes you to the settings. Idea and first version by [@kp1304](https://github.com/kp1304) ([#1](https://github.com/robertogeek/CommandGlass/pull/1)).
+- **What's new**: the first time you open a new version, the PC window tells you what changed and who contributed.
+
+## 0.1.8-beta — 2026-11-23
+
+- **Juego en otro idioma: ahora sí se ve cuándo subes a una nave.** El arreglo de la 0.1.7 no llegaba a quien ya tenía la app instalada: los textos del juego se quedaban guardados de la versión anterior, sin los nuevos. Ahora se vuelven a leer y el historial se procesa de nuevo.
+- **Experimental: CommandGlass en una pantalla táctil de este PC.** Sin tablet, ábrelo a pantalla completa en otro monitor (hasta dos a la vez), desde la ventana del PC o desde el icono de la bandeja. Esas ventanas no le quitan el foco al juego al tocarlas, así que **Mandos funciona si la pantalla es táctil**. Con el ratón no: para llegar al otro monitor el juego deja de estar en primer plano. El resto de secciones se pueden usar igual. Cada ventana recuerda su pantalla y su sección.
+- Botón **Abrir Star Citizen con telemetría**: avisa de que el RSI Launcher puede seguir abierto en la bandeja aunque no se vea su ventana, y si Windows no deja abrirlo o cerrarlo (por ejemplo, porque está puesto para ejecutarse como administrador) explica qué hacer. Lo que pasa al pulsarlo queda en el informe de diagnóstico.
+- **Mandos**: si una tecla no llega a enviarse, el informe de diagnóstico apunta el motivo y qué programa estaba delante. Y si el ayudante de teclado se cierra de golpe, ahora se avisa en vez de dar la tecla por enviada.
+
+**English**
+
+- **Game in another language: boarding a ship now really shows up.** The 0.1.7 fix didn't reach people who already had the app installed: the game texts stayed cached from the previous version, without the new ones. They're now read again and the history is reprocessed.
+- **Experimental: CommandGlass on a touchscreen of this PC.** No tablet needed, open it full screen on another monitor (up to two at a time), from the PC window or the tray icon. Those windows don't take focus from the game when you touch them, so **Controls work if the screen is a touchscreen**. Not with the mouse: reaching the other monitor takes the game out of the foreground. The other sections work either way. Each window remembers its display and its section.
+- **Open Star Citizen with telemetry** button: it tells you the RSI Launcher may still be running in the tray even if you can't see its window, and if Windows won't let it open or close it (for example, because it's set to run as administrator) it explains what to do. What happens when you press it is now in the diagnostic report.
+- **Controls**: if a key can't be sent, the diagnostic report notes why and which program was in front. And if the keyboard helper suddenly closes, you're now told instead of the key being reported as sent.
+
+## 0.1.7-beta — 2026-11-23
+
+- Con el juego en español (u otro idioma), CommandGlass no veía cuándo subías a una nave y te marcaba siempre **a pie**: el aviso «Te has unido al canal 'Nave : Dueño'» lleva un texto dentro de otro y solo se traducía el de fuera. Ahora se entiende (con los packs de zalaca y de 0zzyt0), igual que quién sube y baja de tu nave, y al abrir la app se repasa el historial para que también cuenten las naves de antes.
+- **Abrir el Discord** abre la invitación en la app de Discord si la tienes instalada, en vez de en el navegador.
+- Arriba en la ventana del PC se ve si estás **al día**, con un botón **Buscar ahora** para comprobar si hay versión nueva sin esperar.
+
+**English**
+
+- With the game in Spanish (or another language), CommandGlass didn't notice when you boarded a ship and always showed you **on foot**: the "You have joined channel 'Ship : Owner'" notification has one text inside another, and only the outer one was translated. It's understood now (with both the zalaca and 0zzyt0 packs), as is who boards and leaves your ship, and when you open the app your history is reprocessed so earlier ships count too.
+- **Open Discord** opens the invite in the Discord app if you have it installed, instead of in the browser.
+- The top of the PC window shows whether you're **up to date**, with a **Check now** button to look for a new version without waiting.
+
+## 0.1.6-beta — 2026-11-23
+
+- **El token de UEX se pide una sola vez**: ahora es uno para toda la app. Antes se guardaba con el historial de cada versión del juego, y al cambiar a PTU (o volver a LIVE) había que ponerlo otra vez.
+- Instrucciones de UEX más claras, con enlace directo: el token es el **Bearer Token** de uexcorp.space/api/apps. No hace falta crear ninguna aplicación y no cambia.
+- **Discord de la comunidad**: en la ventana del PC, **Abrir el Discord** te lleva al chat y al foro de CommandGlass para contarnos ideas, fallos y dudas. Cada versión nueva se anuncia allí.
+
+**English**
+
+- **The UEX token is asked only once**: it's now one for the whole app. It used to be stored with each game version's history, so switching to PTU (or back to LIVE) meant entering it again.
+- Clearer UEX instructions with a direct link: the token is the **Bearer Token** at uexcorp.space/api/apps. You don't need to create an app, and it never changes.
+- **Community Discord**: in the PC window, **Open Discord** takes you to the CommandGlass chat and forum to share ideas, bugs and questions. Every new version is announced there.
+
+## 0.1.5-beta — 2026-11-23
+
+- **Se actualiza sola** (versión de GitHub): al abrirla, CommandGlass mira si hay una versión nueva, la descarga y la instala, y vuelve a abrirse. Si estás jugando no te interrumpe: espera y se instala al salir de la app, o cuando pulses **Instalar y reiniciar** en la ventana del PC. Windows pide permiso para instalarla. La versión de la Microsoft Store la sigue actualizando la Store. Esta 0.1.5 hay que instalarla a mano una última vez.
+
+- Mandos renovado: ocupa toda la pantalla del tablet y tiene seis modos (Nave, Combate, A pie, Minería, Chatarreo y Social), cada uno con un control central (anillo del salto cuántico, panal de objetivos, rueda de armas, láser de minería, cabezales de chatarreo e invitaciones), una fila de conmutadores rápidos y los grupos de botones a los lados. Los botones dicen qué hacen, sin la tecla.
+- Abajo, siempre a mano: aceptar y rechazar, mobiGlas, mapa, chat y la emergencia tras una tapa (se mantiene 1,5 s para confirmar).
+- Cambia solo entre Nave y A pie según lo que haces en el juego (botón **Auto**), y cada tablet recuerda su modo: puedes tener uno con Combate y otro con Nave.
+- Avisa de las funciones que no tienen tecla de teclado en tu perfil del juego (por ejemplo, el láser de minería va con el ratón) y las lista en **Buscar › Sin tecla en Mandos** para que las asignes.
+- Nueva pestaña **Telemetría** (experimental), en el sitio de Hangar: si abres el RSI Launcher con la telemetría del juego activada, ves en directo tu salud, oxígeno, hambre, sed, pulso, entorno y saldo, y en la nave las luces de aviso, velocidad, rumbo, hidrógeno, boost, energía de cada sistema, armas y contramedidas. Solo lee datos: no actúa en el juego. Para activarla, la ventana del PC tiene el botón **Abrir Star Citizen con telemetría**, que abre el RSI Launcher con ella encendida (en la versión de la Microsoft Store se hace a mano; la pestaña explica cómo).
+- Ventana del PC rediseñada para 1080p o más: se abre a 1920×1080 (maximizada en una pantalla de 1080p) y se ve entera sin scroll. A la izquierda el tablet (QR grande, pasos y tablets conectados); en el centro el juego y la telemetría; a la derecha ajustes, informe de diagnóstico y café.
+- Con la app en inglés ya no queda nada en español: las naves de la IA salían como «(IA criminal)» en Combate y en la bitácora, y el instalador solo estaba en español. Ahora el instalador sale en el idioma de Windows (inglés o español).
+
+**English**
+
+- **It updates itself** (GitHub version): when you open it, CommandGlass checks for a new version, downloads and installs it, and opens again. If you're playing it won't interrupt you: it waits and installs when you quit the app, or when you click **Install and restart** in the PC window. Windows asks for permission to install it. The Microsoft Store version is still updated by the Store. This 0.1.5 has to be installed by hand one last time.
+- Controls redesigned: it fills the whole tablet screen and has six modes (Ship, Combat, On foot, Mining, Salvage and Social), each with a central control (quantum jump ring, target honeycomb, weapon wheel, mining laser, salvage heads and invitations), a row of quick toggles and button groups on both sides. Buttons say what they do, without the key.
+- Always at hand at the bottom: accept and decline, mobiGlas, map, chat and the emergency actions behind a cover (hold 1.5 s to confirm).
+- It switches between Ship and On foot by itself depending on what you're doing in the game (**Auto** button), and each tablet remembers its mode: you can have one on Combat and another on Ship.
+- It flags the functions that have no keyboard key in your game profile (for example, the mining laser is on the mouse) and lists them under **Search › Unbound in Controls** so you can bind them.
+- New **Telemetry** tab (experimental), where Hangar used to be: if you open the RSI Launcher with the game's telemetry turned on, you see your health, oxygen, hunger, thirst, heart rate, environment and balance live, and in a ship the warning lights, speed, heading, hydrogen, boost, power to each system, weapons and countermeasures. It only reads data: it never acts in the game. To turn it on, the PC window has an **Open Star Citizen with telemetry** button that opens the RSI Launcher with it on (in the Microsoft Store version it's done by hand; the tab explains how).
+- PC window redesigned for 1080p and up: it opens at 1920×1080 (maximized on a 1080p screen) and shows everything without scrolling. The tablet on the left (big QR code, steps and connected tablets); the game and telemetry in the middle; settings, diagnostic report and coffee on the right.
+- With the app in English, nothing is left in Spanish: AI ships showed up as "(IA criminal)" in Combat and the logbook, and the installer was only in Spanish. The installer now follows your Windows language (English or Spanish).
+
+## 0.1.4-beta — 2026-11-22
+
+- UEX vuelve a funcionar cuando tu operadora bloquea parte de Cloudflare (pasa en España durante el fútbol): si su dirección principal no responde, CommandGlass usa la otra.
+
+**English**
+
+- UEX works again when your internet provider blocks part of Cloudflare (it happens in Spain during football matches): if its main address doesn't respond, CommandGlass uses the other one.
+
+## 0.1.3-beta — 2026-11-21
+
+- Los avisos del juego se entienden en cualquier idioma, también con traducciones de la comunidad (como la de Ozzyto): contratos, zonas, heridas, delitos, recompensas…
+- Ya arranca con logs enormes: había jugadores con un Game.log archivado de 600 MB y la app se quedaba sin abrir. Ahora se leen por partes y con poca memoria.
+- Si algo impide arrancar, la ventana dice el motivo real (puerto ocupado, puerto reservado por Windows, error al leer el historial) y tiene **Reintentar** y **Abrir carpeta del registro**.
+
+**English**
+
+- Game notifications are understood in any language, including community translations: contracts, zones, injuries, crimes, rewards…
+- It now starts with huge logs: some players had a 600 MB archived Game.log and the app never opened. Logs are now read in parts, using little memory.
+- If something stops it from starting, the window shows the real reason (port in use, port reserved by Windows, error reading the history) with **Retry** and **Open log folder**.
+
+## 0.1.2-beta — 2026-11-19
+
+- Toda la interfaz en español y en inglés, con selector de idioma.
+- El mapa usa el starmap del propio juego en cada parche (Stanton, Pyro y Nyx, con sus estaciones, puestos y saltos).
+- Informe de diagnóstico para mandarnos si algo falla, y registro de la app.
+
+**English**
+
+- The whole interface in English and Spanish, with a language switch.
+- The map uses the game's own starmap for each patch (Stanton, Pyro and Nyx, with their stations, outposts and jumps).
+- A diagnostic report you can send us if something goes wrong, and an app log.
+
+## 0.1.1-beta — 2026-11-19
+
+- Ventana de Windows: logo «Made by the Community» y avisos de CIG.
+- Botón para invitarnos a un café por PayPal (solo en la ventana del PC).
+
+**English**
+
+- Windows window: "Made by the Community" logo and CIG notices.
+- A button to buy us a coffee through PayPal (PC window only).
+
+## 0.1.0-beta — 2026-11-19
+
+Primera versión: un mobiGlas en la tablet que lee el Game.log del juego (sin tocar nada del juego).
+
+- **Ahora**: nave, zona, contratos en curso y salud de un vistazo.
+- **Bitácora** y **Archivo**: todo lo que pasa en cada partida, con tu historial desde los logs antiguos y resumen anual.
+- **Contratos**: historial, estadísticas por tipo y briefing con reputación, cooldown, oleadas y blueprints.
+- **Hangar**: naves usadas, equipo personal, flota y fichas con mejoras de componentes.
+- **Mapa**, **Contactos**, **Combate**, **Comercio** (cartera estimada y mercado de UEX), refinería y blueprints.
+- **Mandos**: botonera táctil y chuleta con tus controles.
+- Nombres oficiales del juego, LIVE y PTU, y emparejar la tablet con un QR.
+
+**English**
+
+First release: a mobiGlas on your tablet that reads the game's Game.log (without touching the game).
+
+- **Now**: ship, zone, active contracts and health at a glance.
+- **Logbook** and **Archive**: everything that happens in each session, with your history from old logs and a yearly summary.
+- **Contracts**: history, stats by type and briefing with reputation, cooldown, waves and blueprints.
+- **Hangar**: ships used, personal gear, fleet and spec sheets with component upgrades.
+- **Map**, **Contacts**, **Combat**, **Trade** (estimated wallet and UEX market), refinery and blueprints.
+- **Controls**: touch button pad and a cheat sheet with your bindings.
+- Official game names, LIVE and PTU, and tablet pairing with a QR code.
