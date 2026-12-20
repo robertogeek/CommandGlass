@@ -13,9 +13,7 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
-## 0.1.16-beta (en desarrollo)
-
-- A pie: el estado del cuerpo se parece a la pantalla de salud del mobiGlas. Constantes en fichas con los iconos del juego a los lados del esqueleto holográfico de las pantallas médicas del juego (usado con permiso de CIG), con la zona herida en ámbar o rojo, y traje y entorno a la derecha. / On foot: body status now looks like the mobiGlas health screen. Vitals in tiles with the game's icons on both sides of the holographic skeleton from the game's medical screens (used with CIG's permission), with the injured area in amber or red, and suit and environment on the right.
+## 0.1.16-beta — 2026-12-20
 
 - **En la tableta, Mandos y Telemetría son ahora una sola sección: Cabina**, con la misma lógica que la de la Xeneon:
   - los mismos grupos y páginas, que cambian solas según tu puesto;
@@ -37,11 +35,21 @@ y sale en la lista de colaboradores del README.
   - Las teclas llevan un nombre corto; mantenlas pulsadas para ver el nombre oficial. En Editar se cambia cualquier tecla o las tarjetas de una página.
   - Ya no hay huecos vacíos ni scroll.
   - Los módulos que tenías guardados no encajan en la cuadrícula nueva y se quitan, con un aviso. «Mis botones» sigue igual.
+- **Gráficos oficiales del juego** (con permiso de CIG):
+  - el logo del fabricante de tu nave en el HUD, la tarjeta Piloto, Ahora y la barra de abajo de la tableta;
+  - la silueta de tu nave dentro del anillo de escudos (unas 80 naves y vehículos);
+  - los iconos de los minerales en Minería y en el escáner, y los de las mercancías en Comercio;
+  - en Combate, los iconos del registro de muertes del juego y el logo de cada nave;
+  - el menú de la tableta con los iconos de las apps del mobiGlas;
+  - a pie, el estado del cuerpo se parece a la pantalla de salud del mobiGlas: constantes en fichas con los iconos del juego a los lados del esqueleto holográfico de sus pantallas médicas, con la zona herida en ámbar o rojo, y traje y entorno a la derecha.
+- **Velocímetro digital del vehículo:** la cifra en grande, una barra de segmentos que cambia de color, los m/s, la máxima de la sesión y si aceleras o frenas.
 - **Las pantallas que siguen abiertas se ponen al día solas** (el widget de iCUE de la Xeneon, la pestaña del tablet): cuando CommandGlass se actualiza o se reinicia, se recargan con la versión nueva en vez de seguir con la anterior.
 - **Si el juego no hace una acción, el botón la manda por tu tecla.** Arregla botones como pedir aterrizaje o el mapa estelar, que daban «El juego no ha hecho la acción». Si fallan varias acciones seguidas, CommandGlass entiende que en el juego tienes apagado «Game Telemetry Actions» y te dice cómo activarlo.
 - **Con «Game Telemetry Actions» apagado en el juego, los botones que solo funcionan por la telemetría (la mayoría de los gestos, por ejemplo) ya no parecen disponibles:** dicen «Activar en el juego» y explican dónde. La barra de la cabina lo recuerda mientras siga apagado.
 - **A pie, fuera los botones que se manejan con el ratón** (modo interacción, menú radial de consumibles y de granadas, vista libre, personalizar arma), que desde una pantalla no sirven. Entran recargar, combinar munición y el accesorio del arma. El «Menú de fuero interno (MFI)» del juego pasa a llamarse «Menú radial».
 - Nuevos estados en los botones: motor cuántico, modo maestro, modo del puesto, crucero, limitador e interruptores de IFCS, puertas, ajustes de armas, repostaje y HUD avanzado.
+- Los botones que van por tu tecla (el juego no los ofrece por la telemetría) llevan una muesca ámbar en la esquina en vez de la etiqueta «Tecla». Al mantenerlos pulsados lo explica.
+- Al cambiar de servidor, los contratos que el juego pierde ya no se quedan como activos (el juego no lo registra). Si el juego los vuelve a mostrar, vuelven.
 
 **English**
 
@@ -52,6 +60,7 @@ y sale en la lista de colaboradores del README.
   - at the bottom, where you are, the law, the contract, the jump and Emergency.
 
   In portrait, Navigation and Contract sit under the main card. Full telemetry (all the data, debugging and how to turn it on) is behind the Data button. Full controls and their search are behind the magnifier. Links to Controls and Telemetry lead to the cockpit.
+
 - **New Xeneon Edge cockpit, organised by situation like the official Stream Deck plugin.**
   - On the left, five groups: Pilot (Flight, Mining, Salvage and Scanning), Crew (Ship, Weapons and IFCS), Character, Social and your own buttons.
   - The page follows your seat and seat mode. If you pick another one, it stays until you stand up or change seats.
@@ -64,11 +73,15 @@ y sale en la lista de colaboradores del README.
   - Keys have a short name; hold one to see its official name. Edit lets you change any key or a page's cards.
   - No more empty gaps or scrolling.
   - Your saved modules don't fit the new grid and are removed, with a notice. "My buttons" is unchanged.
+- **Official game graphics** (with CIG's permission): your ship maker's logo in the HUD, the Pilot card, Now and the tablet's bottom bar; your ship's silhouette inside the shield ring (about 80 ships and vehicles); mineral icons in Mining and the scanner and commodity icons in Trade; the game's kill-feed icons and each ship's logo in Combat;, the tablet menu with the mobiGlas app icons; and on foot, body status that looks like the mobiGlas health screen, with the holographic skeleton from the game's medical screens marking injuries in amber or red.
+- **Digital vehicle speedometer:** big digits, a segmented bar that changes colour, m/s, the session's top speed and whether you're speeding up or slowing down.
 - **Screens that stay open update themselves** (the Xeneon's iCUE widget, the tablet tab): when CommandGlass updates or restarts, they reload with the new version instead of keeping the old one.
 - **If the game doesn't do an action, the button sends it with your key.** Fixes buttons such as request landing or the starmap, which said "The game didn't do the action". If several actions fail in a row, CommandGlass assumes "Game Telemetry Actions" is off in the game and tells you how to turn it on.
 - **With "Game Telemetry Actions" off in the game, buttons that only work through telemetry (most emotes, for example) no longer look available:** they say "Enable in game" and explain where. The cockpit bar keeps reminding you while it's off.
 - **On foot, mouse-driven buttons are gone** (interaction mode, consumable and grenade radial menus, free look, weapon customisation): they're no use from a screen. Reload, combine ammo and the weapon attachment come in. The game's "Personal Inner Thought" is now called "Radial menu".
 - New button states: quantum drive, master mode, seat mode, cruise, speed limiter and IFCS switches, doors, weapon settings, refuel mode and advanced HUD.
+- Buttons that go through your key (the game doesn't offer them through telemetry) now have an amber notch in the corner instead of the "Key" tag. Long-press explains it.
+- After changing servers, contracts the game drops no longer stay active (the game doesn't log it). If the game shows them again, they come back.
 
 ## 0.1.15-beta — 2026-12-19
 
