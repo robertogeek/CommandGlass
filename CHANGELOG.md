@@ -13,6 +13,26 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.16-beta.2 — 2026-12-20
+
+<!-- silenciosa: corrección sin aviso en Discord -->
+
+- **Los botones encendidos se iluminan enteros** (borde, brillo e icono), no solo su etiqueta: tren, luces, energía, escudos, motores, armas, IFCS… Las luces de la nave dicen también cuándo están apagadas.
+- **El botón del casco dice si lo llevas puesto o quitado**, con lo que registra el juego. La linterna no puede: el juego no dice si está encendida.
+- **Naves perdidas, con el reclamo actual:** se reclaman al momento en una terminal ASOP, con el equipamiento asegurado (el coste lo da el juego) o con el de serie, gratis. Fuera la cuenta atrás y la tasa de urgencia, que eran del sistema anterior.
+- En la cabina, los avisos salen solo en su barra; antes salía además una tarjeta flotante con el mismo aviso.
+- En el tablet, el adorno de arriba salía repetido en la cabina.
+- En el anillo de escudos, la nave ya no pisa los porcentajes ni el casco.
+
+**English**
+
+- **Buttons that are on now light up entirely** (border, glow and icon), not just their tag: landing gear, lights, power, shields, engines, weapons, IFCS… Ship lights also say when they're off.
+- **The helmet button says whether you're wearing it**, from what the game logs. The flashlight can't: the game doesn't say whether it's on.
+- **Lost ships, with the current claim system:** you claim them right away at an ASOP terminal, with your insured loadout (the game shows the cost) or the default one, free. The countdown and expedite fee from the old system are gone.
+- In the cockpit, alerts only show in its bar; before, a floating card repeated the same alert.
+- On the tablet, the top ornament showed twice in the cockpit.
+- In the shield ring, the ship no longer overlaps the percentages or the hull.
+
 ## 0.1.16-beta — 2026-12-20
 
 - **En la tableta, Mandos y Telemetría son ahora una sola sección: Cabina**, con la misma lógica que la de la Xeneon:
