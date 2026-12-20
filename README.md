@@ -69,6 +69,8 @@ Gracias a quienes han mejorado CommandGlass con su código. Cada aportación sal
 
 Thanks to everyone who has improved CommandGlass with their code. Each contribution is also credited in its version's release notes and in the app's What's new window.
 
+¿Quieres colaborar? Pídelo en el [Discord de CommandGlass](https://robertogeek.com/CommandGlass/discord). *Want to contribute? Ask on the [CommandGlass Discord](https://robertogeek.com/CommandGlass/discord).* ([CONTRIBUTING.md](CONTRIBUTING.md))
+
 | Colaborador · Contributor | Aportación · Contribution | Versión · Version |
 | --- | --- | --- |
 | [@kp1304](https://github.com/kp1304) | Elegir la red del QR del tablet y avisar si el cortafuegos no le deja entrar · Choosing the tablet QR's network and warning when the firewall blocks it | 0.1.9 |
@@ -77,6 +79,6 @@ Thanks to everyone who has improved CommandGlass with their code. Each contribut
 
 ## Licencia / License
 
-Copyright © 2026 Roberto Romero Pérez. Con la licencia [PolyForm Strict 1.0.0](LICENSE.md): puedes usar CommandGlass gratis y sin fines comerciales, pero no venderlo, redistribuirlo ni publicar versiones modificadas. El nombre CommandGlass y su logo son de Roberto Romero Pérez y no se pueden usar en otros programas. Los iconos y las imágenes del juego que usa la app son de Cloud Imperium Games y se usan con su licencia y su permiso: no están cubiertos por la licencia de CommandGlass ni se pueden sacar para usarlos aparte.
+Copyright © 2026 Roberto Romero Pérez. Con la licencia [PolyForm Strict 1.0.0](LICENSE.md): puedes usar CommandGlass gratis y sin fines comerciales, pero no venderlo, redistribuirlo ni publicar versiones modificadas. El código fuente no es público, y ninguna copia o fork del código antiguo, de cuando el repositorio era público, se puede usar ni distribuir. El nombre CommandGlass y su logo son de Roberto Romero Pérez y no se pueden usar en otros programas. Los iconos y las imágenes del juego que usa la app son de Cloud Imperium Games y se usan con su licencia y su permiso: no están cubiertos por la licencia de CommandGlass ni se pueden sacar para usarlos aparte.
 
-Copyright © 2026 Roberto Romero Pérez. Licensed under [PolyForm Strict 1.0.0](LICENSE.md): you may use CommandGlass for free for noncommercial purposes, but you may not sell it, redistribute it or publish modified versions. The CommandGlass name and logo belong to Roberto Romero Pérez and may not be used for other software. The game icons and artwork used by the app belong to Cloud Imperium Games and are used under their licence and with their permission: they are not covered by the CommandGlass licence and may not be extracted for use elsewhere.
+Copyright © 2026 Roberto Romero Pérez. Licensed under [PolyForm Strict 1.0.0](LICENSE.md): you may use CommandGlass for free for noncommercial purposes, but you may not sell it, redistribute it or publish modified versions. The source code is not public, and no copy or fork of the earlier code, from when the repository was public, may be used or distributed. The CommandGlass name and logo belong to Roberto Romero Pérez and may not be used for other software. The game icons and artwork used by the app belong to Cloud Imperium Games and are used under their licence and with their permission: they are not covered by the CommandGlass licence and may not be extracted for use elsewhere.

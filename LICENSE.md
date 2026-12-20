@@ -1,21 +1,24 @@
 Required Notice: Copyright (c) 2026 Roberto Romero Pérez (https://github.com/robertogeek)
 
-## Additional Permission: Contributions
+## Source Code
 
-In addition to the PolyForm Strict License 1.0.0 below, the licensor grants you permission to fork this repository on GitHub, keep that fork on GitHub, and make changes to the software, solely in order to:
+The CommandGlass source code is not public. These terms let you use the official CommandGlass releases published by the licensor (installers, Microsoft Store packages and the iCUE widget). They do not give you any right to the source code.
 
-1. propose those changes for inclusion in the official CommandGlass repository (<https://github.com/robertogeek/CommandGlass>) through a pull request; and
-2. build, run and test those changes on your own computers while you prepare that contribution.
+## Earlier Versions and Forks
 
-This permission does not allow you to distribute the software or your changes in any other way, including publishing installers, binaries or modified versions, or using them for any commercial purpose.
+Earlier versions of these terms included an additional permission to fork the CommandGlass repository on GitHub and change the software in order to propose pull requests. That permission is withdrawn. No copy or fork of the CommandGlass source code, including code obtained while the repository was public, may be used, built, run, modified, published or distributed, in whole or in part. If you hold such a copy, you must stop using it.
 
-By submitting a pull request, you confirm that you have the right to submit your contribution, and you agree that the licensor may include it in CommandGlass and use, modify and distribute it under these terms or under any future license of the project.
+## Contributions
+
+If you would like to collaborate on CommandGlass, ask on the CommandGlass Discord (<https://robertogeek.com/CommandGlass/discord>). Access to the source code is granted only by invitation from the licensor and on the terms the licensor sets.
+
+By submitting a contribution, you confirm that you have the right to submit it, and you agree that the licensor may include it in CommandGlass and use, modify and distribute it under these terms or under any future license of the project.
 
 ## Name and Logo
 
 The name "CommandGlass" and its logo belong to the licensor. These terms do not grant any right to use them, and you may not use them to name or promote any other software.
 
-A Spanish version of this Additional Permission and of the Name and Logo section is in [CONTRIBUTING.md](CONTRIBUTING.md). If the two versions differ, this English version applies.
+A Spanish version of these sections is in [CONTRIBUTING.md](CONTRIBUTING.md). If the two versions differ, this English version applies.
 
 ---
 
