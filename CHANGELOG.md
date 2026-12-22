@@ -13,6 +13,36 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.1.17-beta — 2026-12-22
+
+- **La telemetría manda en todo.** Sitio, ley, nave y saldo salen de la telemetría oficial del juego; el registro solo se usa para lo que ella no da. Si juegas sin ella, CommandGlass te dice dónde encenderla: Opciones › Comms, FOIP, VR & Head Tracking › «Game Telemetry».
+- **Comercio, Mapa y Minería te siguen al momento.** Comercio ya no se queda en una estación donde no estás ni dice que el juego está cerrado mientras juegas.
+- **La cabina ya no tiene pestañas en las tarjetas:** lo enseñan todo a la vez, para no soltar los mandos, con el aspecto del mobiGlas. El salto sale con su destino y su cuenta atrás, y los avisos ya no tapan datos.
+- **A pie, el estado del cuerpo es como la app de salud del mobiGlas:** sus medidores y sus iconos, más grandes y nítidos en la Xeneon, con el esqueleto en el centro. La presión ya sale bien.
+- **De torretero, la tarjeta Tiro** agrupa las armas iguales y dice cuál falla, enseña los escudos de la nave por cada lado y si el piloto está cargando un salto.
+- **Sin señal del juego, la cabina se queda sin corriente:** instrumentos apagados y una alarma que dice qué pasa y cómo arreglarlo. Al abrir el juego, conecta en segundos.
+- **Perfil de teclas desde la ventana del PC.** Si algún botón no tiene tecla y la telemetría no lo acepta, crea un perfil con una para cada uno, sin perder las tuyas. Lo copias a la carpeta de controles, lo cargas en el juego y CommandGlass comprueba que están todas. Solo usa teclas que se llaman igual en cualquier teclado, guarda antes una copia de tu configuración y no escribe nada en la carpeta del juego.
+- **Tu saldo real en Comercio**, que también es el presupuesto de las rutas de Mercado, y cuánto has ganado o perdido en la sesión: en Ahora, Comercio y Archivo.
+- **Mejores rutas recuerda tu nave,** o la que elijas por defecto, con su carga y los filtros. Reconoce más naves, como la Constellation Mk V Centaurus.
+- **Contratos marca el que sigues en el juego**, con quién lo da y cuánto queda, y avisa a los 2 minutos del final. Si cambias de servidor y no se ha perdido, vuelve enseguida a la lista.
+- **Avisos de CrimeStat:** cuando sube y cuando se borra.
+- En la barra de la cabina, «Nave perdida · reclamar» ya no se parte en dos líneas.
+
+**English**
+
+- **Telemetry comes first everywhere.** Place, law, ship and balance come from the game's official telemetry; the log is only used for what it doesn't give. If you play without it, CommandGlass tells you where to turn it on: Options › Comms, FOIP, VR & Head Tracking › "Game Telemetry".
+- **Trade, Map and Mining follow you right away.** Trade no longer gets stuck on a station you've left or says the game isn't running while you play.
+- **No more tabs in the cockpit cards:** they show everything at once, so your hands stay on the controls, with the mobiGlas look. The jump shows its destination and countdown, and alerts no longer cover data.
+- **On foot, your body status looks like the mobiGlas health app:** its gauges and icons, larger and sharp on the Xeneon, with the skeleton in the middle. Pressure is right now.
+- **As a gunner, the Gunnery card** groups identical weapons and says which one is failing, shows the ship's shields on each side and whether the pilot is spooling a jump.
+- **With no signal from the game, the cockpit loses power:** dark instruments and an alarm that says what's wrong and how to fix it. When the game starts, it connects within seconds.
+- **Key profile from the PC window.** If a button has no key and telemetry doesn't accept it, it makes a profile with a key for each one, keeping yours. You copy it to the controls folder, load it in the game, and CommandGlass checks they're all there. It only uses keys with the same name on any keyboard, saves a backup of your settings first and writes nothing in the game folder.
+- **Your actual balance in Trade**, which is also the budget for Market routes, and how much you've earned or lost this session: in Now, Trade and Archive.
+- **Best routes remembers your ship,** or the default one you pick, with its cargo and the filters. It recognises more ships, such as the Constellation Mk V Centaurus.
+- **Contracts marks the one you're tracking in game**, with who offers it and how long is left, and alerts you 2 minutes before the end. If you change servers and it wasn't lost, it comes back to the list right away.
+- **CrimeStat alerts:** when it goes up and when it's cleared.
+- In the cockpit bar, "Ship lost · claim" no longer wraps onto two lines.
+
 ## 0.1.16-beta.2 — 2026-12-20
 
 <!-- silenciosa: corrección sin aviso en Discord -->

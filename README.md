@@ -39,22 +39,22 @@ En el juego: **Opciones › Comms, FOIP, VR & Head Tracking**, al final de la li
 ## Qué hace / What it does
 
 - **Cabina** en el tablet y en la Xeneon Edge: HUD de vuelo, salto cuántico, escudos y casco, minería, ingeniería, tiro, estado del cuerpo y botones del juego con iconos, que cambian solos según tu puesto.
-- **Botones sin teclas:** con la telemetría, cada botón pide la acción al juego por su nombre (191 acciones), aunque no la tengas asignada o esté en el ratón.
+- **Botones sin teclas:** con la telemetría, cada botón pide la acción al juego por su nombre (191 acciones), aunque no la tengas asignada o esté en el ratón. Para las que el juego no acepta así, la ventana del PC te crea un perfil de teclas.
 - **Ahora, Bitácora, Contactos, Hangar, Contratos, Combate, Comercio** (precios de UEX), **Minería, Mapa y Archivo**, con todo tu historial de sesiones.
 - **Avisos:** espacio sin ley, heridas, misiles, casco crítico, refinería lista, contratos fallidos, jugadores hostiles…
 - Un toque es una acción: no hay macros, y la telemetría nunca pulsa nada por su cuenta.
 
-*Cockpit on your tablet and Xeneon Edge (flight HUD, quantum, shields and hull, mining, engineering, gunnery, body status and game buttons with icons that follow your seat), keyless buttons through the official telemetry, your full session history, UEX prices and alerts. One tap is one action: no macros.*
+*Cockpit on your tablet and Xeneon Edge (flight HUD, quantum, shields and hull, mining, engineering, gunnery, body status and game buttons with icons that follow your seat), keyless buttons through the official telemetry (and a key profile for the rest), your full session history, UEX prices and alerts. One tap is one action: no macros.*
 
 ## Privacidad y datos / Privacy
 
 - **Qué lee:** el `Game.log` y sus copias, la telemetría local del juego y los ficheros del juego que necesita (textos, controles, datos de minería), siempre en solo lectura. Si pones tu token de UEX, también consulta precios a UEX.
 - **Adónde va:** a tu PC y a los tablets y pantallas que emparejas en tu red de casa. Se tratan como periféricos tuyos: nada sale de tu red local salvo las consultas de precios y fichas de naves a UEX y a la Star Citizen Wiki, que no llevan tu nombre ni tu historial. No hay cuentas, servidores propios ni anuncios.
-- **Qué guarda:** tu historial (sesiones, contratos, combate, contactos…) en una base de datos en tu PC. La telemetría no se guarda. Para borrarlo todo, borra la carpeta de datos (la abre la ventana del PC) o desinstala la app.
+- **Qué guarda:** tu historial (sesiones, contratos, combate, contactos…) en una base de datos en tu PC. De la telemetría solo se guarda lo último que dijo (sitio, nave pilotada y saldo) y tu saldo al empezar y acabar cada partida. El perfil de teclas y las copias de tu configuración de controles, si lo creas, van a `Documentos\CommandGlass`. Para borrarlo todo, borra la carpeta de datos (la abre la ventana del PC) y esa carpeta de Documentos.
 - **La clave de la telemetría** no sale de tu PC, no se escribe en los registros y no va en el informe de diagnóstico.
 - **Soporte y privacidad:** [Issues de GitHub](https://github.com/robertogeek/CommandGlass/issues) o el [Discord de CommandGlass](https://robertogeek.com/CommandGlass/discord).
 
-*In English:* CommandGlass reads the game's `Game.log` and its official local telemetry (read-only). Data stays on your PC and the tablets and screens you pair on your home network, which are treated as your own peripherals; nothing leaves your local network except price and ship lookups to UEX and the Star Citizen Wiki, which never include your name or history. Your history is stored in a local database; telemetry isn't stored. The telemetry passphrase never leaves your PC and isn't logged. Support and privacy: [GitHub Issues](https://github.com/robertogeek/CommandGlass/issues) or the [CommandGlass Discord](https://robertogeek.com/CommandGlass/discord).
+*In English:* CommandGlass reads the game's `Game.log` and its official local telemetry (read-only). Data stays on your PC and the tablets and screens you pair on your home network, which are treated as your own peripherals; nothing leaves your local network except price and ship lookups to UEX and the Star Citizen Wiki, which never include your name or history. Your history is stored in a local database; from telemetry, only the last place, ship flown and balance, plus your balance at the start and end of each session, are kept. If you create a key profile, it and the backups of your control settings go to `Documents\CommandGlass`. The telemetry passphrase never leaves your PC and isn't logged. Support and privacy: [GitHub Issues](https://github.com/robertogeek/CommandGlass/issues) or the [CommandGlass Discord](https://robertogeek.com/CommandGlass/discord).
 
 ## Soporte / Support
 
