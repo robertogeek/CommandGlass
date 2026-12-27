@@ -13,6 +13,44 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.2.0-beta — 2026-12-27
+
+- **Mapa nuevo en 3D**, con los planetas, las lunas y los puestos del juego en su sitio exacto. En el tablet, gíralo con un dedo y acércalo con dos. En la Xeneon Edge ocupa toda la pantalla y lo enseña todo a la vez, sin pestañas ni scroll.
+- **Tu viaje en directo:** cuánto falta y qué te espera al llegar: si cabe tu nave, qué servicios hay y quién manda. Sin salto, lo más cercano para reparar, curarte, vender o refinar.
+- **La ficha de cada sitio:** servicios, qué comprar allí y dónde venderlo, y cuántas veces has estado. En planetas y lunas, qué se mina. Puedes seguir un sitio para tenerlo siempre a mano.
+- **Marcadores orbitales (OM-1 a OM-6)** en cada planeta y luna, y los tres más cercanos a cada puesto. Nyx I sale con sus 25 centros.
+- **Busca por nombre o por servicio**, lo más cercano primero. En la Xeneon hay 14 filtros de un toque y un teclado en pantalla.
+- **Mapa, contratos y reclamos salen de los archivos de tu juego** y se ponen al día solos con cada parche. Más contratos tienen ficha: reputación con cada facción, naves que esperar, objetos que te da y blueprints posibles.
+- **La ventana del PC es nueva**, con el estilo de la cabina y cuatro pestañas: Conectar, Juego, Ajustes y Ayuda. Enseña tu nave en holograma y el fondo cambia con el sistema.
+- **Aviso de impactos:** un marco rojo alrededor del juego cuando te dan, más fuerte si el daño llega al casco. Viene apagado: enciéndelo en Ajustes. El juego tiene que estar en ventana o sin bordes.
+- **Tutorial de un minuto** la primera vez que abres CommandGlass. Puedes repetirlo desde Ayuda.
+- **Las torretas de minería y salvamento tienen su propia página**, con las teclas del láser o de los rayos primero y más grandes, y una tarjeta nueva de Salvamento.
+- **Texto de los botones más grande:** Normal, Grande o Extra grande, aparte para la Xeneon y para los tablets.
+- **El idioma, el sonido de los avisos y tu token de UEX** se cambian en la ventana del PC, y las pantallas se actualizan al momento.
+- **Más ligera mientras juegas:** la primera vez tras cada parche ya no se queda congelada unos segundos, y el tablet gasta menos batería.
+- En el tablet, todas las secciones tienen los mismos márgenes, y Minería, Salvamento y Escáner abren con sus propias teclas. En pantallas bajas, como la Galaxy Tab A8, el HUD de vuelo sale entero.
+- **Si el navegador del tablet es antiguo, te lo dice** y te explica cómo actualizarlo, en vez de quedarse en negro. Y si falla una sección, las demás siguen funcionando.
+- En Ahora, el saldo de la sesión ya no se parte en dos líneas y el contrato que sigues no sale repetido.
+
+**English**
+
+- **New 3D map**, with the game's planets, moons and outposts exactly where they are. On the tablet, turn it with one finger and zoom with two. On the Xeneon Edge it fills the whole screen and shows everything at once, with no tabs or scrolling.
+- **Your trip, live:** how long is left and what's waiting when you arrive: whether your ship fits, the services and who's in charge. Not jumping? See the closest place to repair, heal, sell or refine.
+- **A card for every place:** services, what to buy there and where to sell it, and how many times you've been. For planets and moons, what you can mine. Follow a place to keep it close at hand.
+- **Orbital markers (OM-1 to OM-6)** on every planet and moon, and the three closest to each outpost. Nyx I shows its 25 hubs.
+- **Search by name or by service**, nearest first. The Xeneon has 14 one-tap filters and an on-screen keyboard.
+- **Map, contracts and claims come from your own game files** and update themselves with every patch. More contracts have a card: reputation with each faction, ships to expect, items you get and possible blueprints.
+- **The PC window is new**, with the cockpit's look and four tabs: Connect, Game, Settings and Help. It shows your ship as a hologram, and the background changes with the system.
+- **Hit warning:** a red frame around the game when you take damage, stronger if it reaches the hull. It's off by default: turn it on in Settings. The game has to run windowed or borderless.
+- **One-minute tutorial** the first time you open CommandGlass. You can replay it from Help.
+- **Mining and salvage turrets have their own page**, with the laser or beam keys first and larger, and a new Salvage card.
+- **Larger button text:** Normal, Large or Extra large, set separately for the Xeneon and for tablets.
+- **Language, alert sound and your UEX token** are now set in the PC window, and your screens update right away.
+- **Lighter while you play:** the first start after each patch no longer freezes for a few seconds, and the tablet uses less battery.
+- On the tablet, every section has the same margins, and Mining, Salvage and Scanning open with their own keys. On short screens, like the Galaxy Tab A8, the flight HUD is no longer cut off.
+- **If your tablet's browser is too old, CommandGlass tells you** and explains how to update it, instead of showing a black screen. And if one section fails, the others keep working.
+- In Now, the session balance no longer breaks into two lines and the contract you're tracking isn't listed twice.
+
 ## 0.1.17-beta — 2026-12-22
 
 - **La telemetría manda en todo.** Sitio, ley, nave y saldo salen de la telemetría oficial del juego; el registro solo se usa para lo que ella no da. Si juegas sin ella, CommandGlass te dice dónde encenderla: Opciones › Comms, FOIP, VR & Head Tracking › «Game Telemetry».
