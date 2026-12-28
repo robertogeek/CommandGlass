@@ -13,6 +13,34 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.2.3-beta — 2026-12-28
+
+- **Ahora, rediseñada:** cabe entera, sin deslizar, y sus tarjetas son las de la cabina: salud con los medidores del juego, jurisdicción con armisticio y CrimeStat, y los escudos, el casco y el combustible de tu nave.
+- **Sin deslizar en ninguna pantalla:** Contratos, Comercio, Combate, Minería, Contactos, Bitácora, Archivo y los datos de telemetría caben enteros. Lo largo va en pestañas y páginas, con botones grandes para pasar de una a otra.
+- **Texto a tu gusto en todo el tablet:** todas las secciones crecen con el tamaño que eliges en la ventana del PC. La letra más pequeña es ahora mayor.
+- **Un mismo estilo en toda la app:** las fichas de la cabina, en todas las pantallas. Y cada color significa siempre lo mismo: azul se toca, cian es un dato, y verde, ámbar y rojo dicen si algo va bien, avisa o falla.
+- **Teclado numérico normal en el escáner:** 1-2-3, 4-5-6, 7-8-9, en el tablet y en la Xeneon Edge.
+- **La hora local, en Ahora:** la tarjeta Ubicación enseña en grande la hora del sitio donde estás, si es de día o de noche y cuánto falta para que cambie. Sale sola; si el juego solo dice el planeta, eliges el sitio en el mapa.
+- **Salvamento en la Reclaimer:** al sentarte en el puesto de fracturar se abre Salvamento, no la página de la nave.
+- **Botones de salvamento:** nuevo «Modo salvamento», que dice si está activo, y los haces de fractura y de desintegrar, también en la página del piloto. Esos dos van con tu tecla, con el juego delante. Los de la tarjeta, que solo eligen la herramienta, están ahora bajo «Seleccionar».
+- **Minería:** nuevo botón «Modo minería», que dice si está activo, en la página del piloto y en la de las torretas. Si la potencia del láser va con el ratón, el botón lo dice en vez de parecer disponible.
+- **Naves de minería y salvamento, reconocidas:** la Prospector, la Golem, la MOLE, la Vulture, la Fortune y la Salvation abren su página al sentarte, también en el puesto de láser del copiloto de la MOLE. En modo NAV vuelve la de vuelo.
+- **Arreglado:** a veces Minería se quedaba en «Leyendo los datos» aunque ya los tuviera.
+
+**English**
+
+- **Now, redesigned:** it fits on one screen with no scrolling, and its cards match the cockpit: health with the game's gauges, jurisdiction with armistice and CrimeStat, and your ship's shields, hull and fuel.
+- **No scrolling on any screen:** Contracts, Trade, Combat, Mining, Contacts, Logbook, Archive and the telemetry data all fit. Long content goes into tabs and pages, with large buttons to move between them.
+- **Text your way across the tablet:** every section grows with the size you pick in the PC window, and the smallest text is now bigger.
+- **One look across the app:** the cockpit's cards on every screen. And each colour always means the same thing: blue can be tapped, cyan is a reading, and green, amber and red say whether something is fine, needs attention or has failed.
+- **A normal number pad in the scanner:** 1-2-3, 4-5-6, 7-8-9, on the tablet and the Xeneon Edge.
+- **Local time on the Now screen:** the Location card shows the time where you are in large type, whether it's day or night and how long until it changes. It's automatic; if the game only says which planet you're on, you pick the place on the map.
+- **Salvage in the Reclaimer:** taking the fracture seat now opens Salvage instead of the ship page.
+- **Salvage buttons:** a new "Salvage mode" button that shows whether it's on, and the fracture and disintegrate beams, now on the pilot page too. Those two use your key bind, with the game in front. The ones on the card, which only select the tool, are now under "Select".
+- **Mining:** a new "Mining mode" button that shows whether it's on, on the pilot page and the turret page. If laser power is on your mouse, the button now says so instead of looking available.
+- **Mining and salvage ships recognised:** the Prospector, Golem, MOLE, Vulture, Fortune and Salvation open their own page when you sit down, including the copilot's laser seat in the MOLE. In NAV mode the flight page comes back.
+- **Fixed:** Mining sometimes stayed on "Reading the game's mining data" even though it already had it.
+
 ## 0.2.2-beta — 2026-12-28
 
 - **Ya no hace falta la clave de UEX:** los precios, las rutas y las refinerías salen desde el primer momento, sin crear ninguna cuenta. Si tenías una clave guardada, CommandGlass la borra de tu PC.
