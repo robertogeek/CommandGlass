@@ -42,11 +42,13 @@ En el juego: **Opciones › Comms, FOIP, VR & Head Tracking**, al final de la li
 - **Botones sin teclas:** con la telemetría, cada botón pide la acción al juego por su nombre (191 acciones), aunque no la tengas asignada o esté en el ratón. Para las que el juego no acepta así, la ventana del PC te crea un perfil de teclas.
 - **Ahora, Bitácora, Contactos, Hangar, Contratos, Combate, Comercio** (precios de UEX), **Minería, Mapa y Archivo**, con todo tu historial de sesiones.
 - **Mapa 3D** con los planetas, lunas y puestos del juego en su sitio, leído de tus archivos en cada parche: tu viaje en directo, los servicios de cada sitio, qué se mina y los marcadores orbitales.
+- **Hora local** en todos los planetas y lunas: si es de día o de noche en cada sitio, cuánto falta para que cambie y si llegarás con luz.
+- **Vista de aterrizaje** en la cabina: tu nave por detrás, la altura, la velocidad de bajada, la deriva y un aviso si tienes que frenar.
 - **Ventana del PC** con cuatro pestañas, tu nave en holograma, tutorial de un minuto y, si quieres, un marco rojo alrededor del juego cuando te dan.
 - **Avisos:** espacio sin ley, heridas, misiles, casco crítico, refinería lista, contratos fallidos, jugadores hostiles…
 - Un toque es una acción: no hay macros, y la telemetría nunca pulsa nada por su cuenta.
 
-*Cockpit on your tablet and Xeneon Edge (flight HUD, quantum, shields and hull, mining, engineering, gunnery, body status and game buttons with icons that follow your seat), keyless buttons through the official telemetry (and a key profile for the rest), a 3D map read from your own game files, a new PC window with your ship as a hologram, your full session history, UEX prices and alerts. One tap is one action: no macros.*
+*Cockpit on your tablet and Xeneon Edge (flight HUD, quantum, shields and hull, mining, engineering, gunnery, body status and game buttons with icons that follow your seat), keyless buttons through the official telemetry (and a key profile for the rest), a 3D map read from your own game files, local time on every planet and moon, a landing view with a brake warning, a new PC window with your ship as a hologram, your full session history, UEX prices and alerts. One tap is one action: no macros.*
 
 ## Privacidad y datos / Privacy
 

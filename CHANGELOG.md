@@ -13,6 +13,30 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.2.1-beta — 2026-12-28
+
+- **Hora local en todos los planetas y lunas:** si es de día o de noche en cada sitio y cuánto falta para que amanezca o anochezca, con la hora también en tu reloj. Contrastado con herramientas de la comunidad.
+- **La noche se ve en el mapa 3D:** media esfera en sombra, y en la lista de cada planeta, qué sitios tienen sol ahora.
+- **Tu viaje te dice si llegarás de día o de noche** cuando vas hacia un sitio en tierra.
+- **En la cabina, a pie o en un vehículo,** la tarjeta de Navegación enseña cuánto queda de luz. En sitios donde el juego solo dice el planeta, como Nyx I, elige dónde estás en el mapa.
+- Si un parche grande puede haber cambiado los giros, pone «sin comprobar» en vez de darte una hora que quizá no sea.
+- **Vista de aterrizaje:** al bajar con el tren fuera, la tarjeta de vuelo enseña tu nave por detrás acercándose al suelo, la altura, los segundos que quedan, si bajas suave, rápido o tienes que frenar, y cuánto te vas de lado. Vuelve sola al posarte, si subes o si te disparan, y se quita con un toque. Se puede apagar en Ajustes, en la ventana del PC.
+- **El aviso de proximidad es más claro:** ámbar si hay algo en tu camino y rojo, con «Frena», si vas a chocar. Dice si está abajo, arriba o hacia donde vas, según cómo te mueves; el juego no da qué es ni a qué distancia.
+- **«Saca el tren»** si vas a posarte con él recogido.
+- La etiqueta «Armisticio» de los botones ya cambia de idioma al momento.
+
+**English**
+
+- **Local time on every planet and moon:** whether it's day or night at each place and how long until sunrise or sunset, also shown in your own time. Cross-checked with community tools.
+- **See the night on the 3D map:** half the globe in shadow, and each planet's list shows which places have sunlight right now.
+- **Your trip tells you if you'll arrive in daylight or at night** when you're heading to a place on the ground.
+- **In the cockpit, on foot or in a vehicle,** the Navigation card shows how much daylight is left. Where the game only gives the planet, as on Nyx I, pick where you are on the map.
+- If a major patch may have changed how planets turn, it says "not checked" instead of showing a time that could be wrong.
+- **Landing view:** as you descend with the gear down, the flight card shows your ship from behind closing in on the ground, your height, the seconds left, whether you're coming down smoothly, fast or need to slow down, and how much you're drifting sideways. It goes back by itself once you touch down, climb or get shot at, and one tap dismisses it. You can turn it off in Settings, in the PC window.
+- **A clearer proximity warning:** amber when something is in your path, and red with "Brake" when you're about to hit it. It says whether it's below, above or in your path, based on how you're moving; the game doesn't tell us what it is or how far.
+- **"Lower gear"** if you're about to land with it up.
+- The "Armistice" tag on buttons now switches language right away.
+
 ## 0.2.0-beta — 2026-12-27
 
 - **Mapa nuevo en 3D**, con los planetas, las lunas y los puestos del juego en su sitio exacto. En el tablet, gíralo con un dedo y acércalo con dos. En la Xeneon Edge ocupa toda la pantalla y lo enseña todo a la vez, sin pestañas ni scroll.
