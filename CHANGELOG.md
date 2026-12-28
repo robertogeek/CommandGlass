@@ -13,6 +13,18 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.2.2-beta — 2026-12-28
+
+- **Ya no hace falta la clave de UEX:** los precios, las rutas y las refinerías salen desde el primer momento, sin crear ninguna cuenta. Si tenías una clave guardada, CommandGlass la borra de tu PC.
+- **Se acabó la configuración inicial:** la primera vez abre directamente con el tutorial, donde también eliges el idioma. Si no encuentra Star Citizen, te lleva a elegir su carpeta.
+- Si UEX no responde, Comercio y Minería lo dicen claro, usan los últimos precios guardados y lo vuelven a intentar solos.
+
+**English**
+
+- **No more UEX key:** prices, routes and refineries work from the start, with no account to create. If you had a key saved, CommandGlass deletes it from your PC.
+- **No more initial setup:** the first time, it opens straight into the tutorial, where you can also pick your language. If it can't find Star Citizen, it takes you to choose its folder.
+- If UEX doesn't respond, Trade and Mining say so clearly, use the last saved prices and try again on their own.
+
 ## 0.2.1-beta — 2026-12-28
 
 - **Hora local en todos los planetas y lunas:** si es de día o de noche en cada sitio y cuánto falta para que amanezca o anochezca, con la hora también en tu reloj. Contrastado con herramientas de la comunidad.

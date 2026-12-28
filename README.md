@@ -19,12 +19,12 @@ Este repositorio es el sitio público de CommandGlass: las versiones para descar
 
 1. Descarga `commandglass_v.X.Y.Z_b.exe` y ábrelo. Si Windows muestra «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (el instalador aún no está firmado; la versión de la Store sí).
 2. El instalador busca dónde está Star Citizen; si no lo encuentra, te pide la carpeta.
-3. Al terminar se abre la **configuración inicial**: confirma la carpeta del juego y pega tu **token de UEX**, gratis: entra en [uexcorp.space/api/apps](https://uexcorp.space/api/apps) y copia tu **Bearer Token**.
-4. Escanea el **QR** con la cámara del tablet o, sin cámara, abre en su navegador la dirección que sale debajo y escribe el **código de 6 dígitos**.
+3. Al terminar se abre CommandGlass con un tutorial corto. No hay cuentas ni claves que crear. Si no encuentra Star Citizen, te pide su carpeta en **Juego**.
+4. En **Conectar**, escanea el **QR** con la cámara del tablet o, sin cámara, abre en su navegador la dirección que sale debajo y escribe el **código de 6 dígitos**.
 
 Cerrar la ventana no apaga CommandGlass: sigue en la bandeja del sistema mientras juegas. El tablet tiene que estar en la misma red que el PC, y esa red tiene que ser **privada** en Windows.
 
-*Download and run the installer (or get it from the Microsoft Store), confirm your Star Citizen folder, paste your free UEX Bearer Token from [uexcorp.space/api/apps](https://uexcorp.space/api/apps) and scan the QR with your tablet (or type the 6-digit code). The tablet must be on the same network as the PC, and that network must be set to **private** in Windows.*
+*Download and run the installer (or get it from the Microsoft Store), confirm your Star Citizen folder and scan the QR with your tablet (or type the 6-digit code). The tablet must be on the same network as the PC, and that network must be set to **private** in Windows.*
 
 ## Telemetría del juego (5.0) / Game telemetry
 
