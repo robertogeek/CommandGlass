@@ -13,6 +13,36 @@ Si un cambio viene de un colaborador, su punto acaba con el enlace a su perfil y
 (`[@usuario](https://github.com/usuario) ([#N](…/pull/N))`): la ventana de Novedades de la app le da las gracias
 y sale en la lista de colaboradores del README.
 
+## 0.2.4-beta — 2026-12-29
+
+- **Guarda cualquier sitio de un planeta o una luna y vuelve a él:** una cueva, un yacimiento, un pecio o un buen lugar para aterrizar. En el Mapa, toca «Guardar donde estoy» y escribe `/showlocation` en el chat del juego. Para volver, CommandGlass te da la distancia y el rumbo, y te dice si vas bien. Los yacimientos y los puntos de reunión pasan al archivo a los 7 días, salvo que los fijes; nada se borra solo.
+- **Compártelo con tu party:** cada sitio tiene un código de 12 letras y números. Lo dictas o lo escribes en el chat, y tus amigos lo ven en su mapa con el mineral que hay. Sin cuentas y sin pasar por ningún servidor.
+- **Buscar en la Xeneon Edge, sin teclado:** tocas las letras, y solo salen las que pueden seguir. «A», «L», «U» y ya está: Aluminum. En español vale tanto el nombre español del juego como el inglés. Funciona en Comercio, Minería, Contratos, Contactos, Bitácora y Mandos. Los SCU de tu nave se ponen con el teclado numérico.
+- **Mandos completos en la Xeneon Edge** vuelve a verse en su sitio: los botones salían amontonados.
+- **Mapa de la Xeneon Edge:** la ficha de las ciudades y las estaciones se cortaba por abajo. Ahora cabe entera, repartida en páginas.
+- **Tu nave, y no otra:** cada nave y vehículo enseña su propia silueta en la cabina, vista desde arriba. Antes, a muchas les salía la de una Hornet. La vista por detrás del aterrizaje y el holograma de la ventana del PC también están todas.
+- **Nombres de los botones, más legibles:** con el texto grande crecen también en tablets pequeños, donde antes salían más pequeños que con el normal. Los botones dobles y las etiquetas de estado también crecen.
+- **Hora de 12 h:** elige 24 h o 12 h (AM/PM) en la ventana del PC, en Ajustes. Vale para todas tus pantallas.
+- **La X, como tú quieras:** la primera vez que cierres la ventana del PC te pregunta si quieres cerrar CommandGlass o dejarla en la bandeja. Después se cambia en Ajustes.
+- **Más datos de tu propio juego:** la carga y el tipo de cada nave, y los métodos de refinado, salen ahora de los ficheros de tu juego y no de UEX. De UEX quedan los precios, las terminales y el rendimiento de cada refinería.
+- **Clave de telemetría:** si pegaste una a mano y luego la cambias en el juego, CommandGlass prueba sola la del juego en vez de quedarse en «Clave rechazada».
+- **Informe de errores más claro:** dice de dónde instalaste la app y cómo fue la última actualización.
+
+**English**
+
+- **Save any spot on a planet or moon and get back to it:** a cave, a deposit, a wreck or a good landing spot. On the Map, tap "Save where I am" and type `/showlocation` in the in-game chat. To return, CommandGlass gives you the distance and heading, and tells you whether you're on track. Deposits and meeting points move to the archive after 7 days unless you pin them; nothing is ever deleted on its own.
+- **Share it with your party:** each place has a 12-character code. Read it out or type it in chat, and your friends see it on their own map, mineral included. No accounts, and it doesn't go through any server.
+- **Search on the Xeneon Edge, no keyboard needed:** tap letters, and only the ones that can come next are shown. "A", "L", "U" and you're there: Aluminum. It works in Trade, Mining, Contracts, Contacts, Logbook and Controls. Your ship's SCU is entered on the number pad.
+- **Full controls on the Xeneon Edge** are laid out properly again: the buttons were bunched up.
+- **Xeneon Edge map:** the details of cities and stations were cut off at the bottom. They now fit, split into pages.
+- **Your ship, not someone else's:** every ship and vehicle now shows its own silhouette in the cockpit, seen from above. Many used to show a Hornet. The rear view for landing and the hologram in the PC window are complete too.
+- **Easier-to-read button names:** larger text now makes them grow on small tablets too, where they used to come out smaller than at the normal size. Double buttons and status tags grow as well.
+- **12-hour clock:** pick 24 h or 12 h (AM/PM) in the PC window, under Settings. It applies to all your screens.
+- **Closing, your way:** the first time you close the PC window, it asks whether to close CommandGlass or keep it in the tray. You can change it later in Settings.
+- **More data from your own game:** each ship's cargo and type, and the refining methods, now come from your game files instead of UEX. UEX still provides prices, terminals and each refinery's yield.
+- **Telemetry passphrase:** if you pasted one by hand and later change it in the game, CommandGlass now tries the game's own passphrase instead of staying on "Passphrase rejected".
+- **Clearer error report:** it says where you installed the app from and how the last update went.
+
 ## 0.2.3-beta — 2026-12-28
 
 - **Ahora, rediseñada:** cabe entera, sin deslizar, y sus tarjetas son las de la cabina: salud con los medidores del juego, jurisdicción con armisticio y CrimeStat, y los escudos, el casco y el combustible de tu nave.
